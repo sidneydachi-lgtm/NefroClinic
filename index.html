@@ -1,0 +1,423 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>NefroClinic</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1F5FAD"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="NefroClinic"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#EEF3F9;--c:#fff;--tx:#0f1b2d;--mu:#5d6b80;--ln:#dbe3ee;--pr:#1F5FAD;--pr2:#e8f0fb;--ok:#1f8a4c;--okb:#e6f5ec;--wa:#b45309;--wab:#fdf3e2;--rd:#c0392b;--rdb:#fbe9e7;--in:#f7f9fc}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1422;--c:#162033;--tx:#e6edf7;--mu:#97a4b8;--ln:#26344c;--pr:#5b9be8;--pr2:#1a2b45;--okb:#123323;--wab:#3a2a10;--rdb:#3b1714;--in:#101a2b;--ok:#4cc77f;--wa:#f0a64a;--rd:#ff7b6b}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:600px;background:var(--bg);color:var(--tx);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+header{position:sticky;top:0;z-index:5;background:var(--c);border-bottom:1px solid var(--ln);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;gap:10px}
+header img{width:34px;height:34px;border-radius:9px}header h1{font-size:19px;margin:0;line-height:1.1}header small{display:block;color:var(--mu);font-size:12px;font-weight:400}
+main{padding:14px}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--pr);margin:18px 4px 8px}
+h2:first-child{margin-top:4px}
+.card{background:var(--c);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:10px}
+details.card{padding:0}details.card>summary{list-style:none;cursor:pointer;padding:14px 40px 14px 14px;font-weight:600;position:relative}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:translateY(-70%) rotate(45deg);transition:.2s}
+details[open].card>summary::after{transform:translateY(-30%) rotate(-135deg)}
+details.card>summary small{display:block;font-weight:400;color:var(--mu);font-size:13px}
+details.card>.bd{padding:0 14px 14px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mu);gap:3px}label.full{grid-column:1/-1}
+input,select,textarea{font:inherit;font-size:16px;color:var(--tx);background:var(--in);border:1px solid var(--ln);border-radius:10px;padding:9px 10px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pr);border-color:transparent}
+.res{margin-top:10px}
+.out{background:var(--pr2);border-radius:12px;padding:10px 12px;margin-top:6px}
+.big{font-size:26px;font-weight:700;color:var(--pr)}.big small{font-size:14px;font-weight:500;color:var(--mu)}
+.tag{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;margin:2px 4px 2px 0}
+.t-ok{background:var(--okb);color:var(--ok)}.t-wa{background:var(--wab);color:var(--wa)}.t-rd{background:var(--rdb);color:var(--rd)}.t-pr{background:var(--pr2);color:var(--pr)}
+.note{font-size:13px;color:var(--mu);margin:8px 0 0}
+ul{padding-left:20px;margin:6px 0}li{margin:3px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--ln);padding:6px 5px;text-align:left;vertical-align:top}th{color:var(--mu);font-weight:600;font-size:12px}
+tr.hit td{background:var(--pr2);font-weight:600}
+.alert{border-left:4px solid var(--rd);background:var(--rdb);padding:8px 10px;border-radius:8px;margin:8px 0;font-size:14px}
+.warn{border-left:4px solid var(--wa);background:var(--wab);padding:8px 10px;border-radius:8px;margin:8px 0;font-size:14px}
+.info{border-left:4px solid var(--pr);background:var(--pr2);padding:8px 10px;border-radius:8px;margin:8px 0;font-size:14px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--c);border-top:1px solid var(--ln);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:flex;width:100%;max-width:600px}
+nav button{flex:1;background:none;border:0;color:var(--mu);font:inherit;font-size:11px;padding:8px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button svg{width:24px;height:24px}nav button.on{color:var(--pr);font-weight:700}
+.btn{font:inherit;font-weight:600;border:0;border-radius:11px;padding:10px 14px;background:var(--pr);color:#fff;cursor:pointer}
+.btn.sec{background:var(--pr2);color:var(--pr)}.btn.dan{background:var(--rdb);color:var(--rd)}.btn.sm{padding:6px 10px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border:1px solid var(--ln);background:var(--c);color:var(--tx);border-radius:99px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}.chip.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.drug h3{margin:0 0 2px;font-size:16px}.drug .cl{font-size:12px;color:var(--mu)}
+.grid{display:grid;grid-template-columns:52px repeat(3,1fr);gap:3px;font-size:12px;text-align:center;margin-top:8px}
+.grid div{padding:7px 2px;border-radius:6px}.grid .h{color:var(--mu);font-weight:600}
+.g-g{background:#cfead8;color:#145c33}.g-y{background:#fbefb0;color:#6b5300}.g-o{background:#f8cf9f;color:#7a3d00}.g-r{background:#f2a39b;color:#6e1610}.g-dr{background:#c9483c;color:#fff}
+.grid .sel{outline:3px solid var(--tx);font-weight:800}
+.pt{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+.pt b{font-size:16px}
+#ov{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none;padding-bottom:30px}
+#ov.on{display:block}body.ovo main,body.ovo nav,body.ovo header{display:none}#ov .top{position:sticky;top:0;background:var(--c);border-bottom:1px solid var(--ln);padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;display:flex;gap:10px;align-items:center;z-index:2}
+#ov .top b{flex:1;font-size:17px}#ov .in{max-width:600px;margin:0 auto;padding:14px}
+.spark{width:100%;height:120px;display:block}
+.disc{font-size:12px;color:var(--mu);text-align:center;margin:16px 6px 4px}
+.sedi{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;border-bottom:1px solid var(--ln);padding:8px 0}
+.sedi svg{width:64px;height:64px;background:var(--in);border-radius:10px}
+.flow{border-left:3px solid var(--pr);padding-left:10px;margin:6px 0}
+</style></head><body>
+<header><img src="icon-192.png" alt=""><div><h1>NefroClinic</h1><small id="sub">Função renal</small></div></header>
+<main id="app"></main>
+<nav><div id="nav"></div></nav>
+<div id="ov"><div class="top"><button class="btn sec sm" onclick="closeOv()">‹ Voltar</button><b id="ovt"></b></div><div class="in" id="ovb"></div></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const N=v=>{if(v==null||v==="")return NaN;return parseFloat(String(v).replace(",","."))};
+const F=(n,d=1)=>Number.isFinite(n)?n.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d}):"–";
+const ok=(...a)=>a.every(Number.isFinite);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tag=(t,c="pr")=>`<span class="tag t-${c}">${t}</span>`;
+
+/* ================= CÁLCULOS ================= */
+function ckdepiCr(cr,age,sex){const f=sex==="F",k=f?.7:.9,a=f?-.241:-.302;return 142*Math.pow(Math.min(cr/k,1),a)*Math.pow(Math.max(cr/k,1),-1.2)*Math.pow(.9938,age)*(f?1.012:1)}
+function ckdepiCrCys(cr,cys,age,sex){const f=sex==="F",k=f?.7:.9,a=f?-.219:-.144;return 135*Math.pow(Math.min(cr/k,1),a)*Math.pow(Math.max(cr/k,1),-.544)*Math.pow(Math.min(cys/.8,1),-.323)*Math.pow(Math.max(cys/.8,1),-.778)*Math.pow(.9961,age)*(f?.963:1)}
+function gStage(t){return t>=90?"G1":t>=60?"G2":t>=45?"G3a":t>=30?"G3b":t>=15?"G4":"G5"}
+function aStage(a){return a<30?"A1":a<=300?"A2":"A3"}
+const RISK={G1:["g","g","o"],G2:["g","y","o"],G3a:["y","o","r"],G3b:["o","r","r"],G4:["r","r","dr"],G5:["dr","dr","dr"]};
+const FREQ={G1:["1 (se DRC)","1","2"],G2:["1 (se DRC)","1","2"],G3a:["1","2","3"],G3b:["2","3","3"],G4:["3","3","4+"],G5:["4+","4+","4+"]};
+const RISKN={g:"Baixo",y:"Moderado",o:"Alto",r:"Muito alto",dr:"Muito alto"};
+function tbwF(sex,age){return sex==="F"?(age>=65?.45:.5):(age>=65?.5:.6)}
+
+const SEX=[["M","Masculino"],["F","Feminino"]];
+const CALCS={
+tfg:{t:"TFG — CKD-EPI 2021 (creatinina)",s:"Sem coeficiente de raça",f:[["cr","Creatinina (mg/dL)"],["age","Idade (anos)"],["sex","Sexo","sel",SEX]],
+ c:v=>{if(!ok(v.cr,v.age))return"";const t=ckdepiCr(v.cr,v.age,v.sex);return`<div class="out"><div class="big">${F(t,0)} <small>mL/min/1,73 m²</small></div>${tag(gStage(t))} <span class="note">Não usar em IRA (creatinina fora do estado estável).</span></div>`}},
+tfgc:{t:"TFG — CKD-EPI 2021 (creatinina + cistatina C)",s:"Mais precisa: confirma DRC, extremos de massa muscular",f:[["cr","Creatinina (mg/dL)"],["cys","Cistatina C (mg/L)"],["age","Idade (anos)"],["sex","Sexo","sel",SEX]],
+ c:v=>{if(!ok(v.cr,v.cys,v.age))return"";const t=ckdepiCrCys(v.cr,v.cys,v.age,v.sex);return`<div class="out"><div class="big">${F(t,0)} <small>mL/min/1,73 m²</small></div>${tag(gStage(t))}</div>`}},
+cg:{t:"Clearance de creatinina — Cockcroft-Gault",s:"Referência de muitas bulas para ajuste de dose",f:[["cr","Creatinina (mg/dL)"],["age","Idade (anos)"],["wt","Peso (kg)"],["sex","Sexo","sel",SEX]],
+ c:v=>{if(!ok(v.cr,v.age,v.wt))return"";const t=(140-v.age)*v.wt/(72*v.cr)*(v.sex==="F"?.85:1);return`<div class="out"><div class="big">${F(t,0)} <small>mL/min</small></div><span class="note">Em obesos, considerar peso ajustado; superestima em idosos sarcopênicos.</span></div>`}},
+drc:{t:"Estadiamento da DRC (KDIGO)",s:"Mapa de risco TFG × albuminúria e condutas",f:[["tfg","TFG (mL/min/1,73 m²)"],["acr","Albumina/creatinina urinária (mg/g)"],["dm","Diabetes tipo 2?","sel",[["n","Não"],["s","Sim"]]],["k","Potássio (mEq/L) — opcional"]],
+ c:v=>{if(!ok(v.tfg,v.acr))return"";const g=gStage(v.tfg),a=aStage(v.acr),ai=+a[1]-1,r=RISK[g][ai];
+ const rows=["G1","G2","G3a","G3b","G4","G5"].map(G=>`<div class="h">${G}</div>`+RISK[G].map((c,i)=>`<div class="g-${c}${G===g&&i===ai?" sel":""}">${FREQ[G][i]}</div>`).join("")).join("");
+ const L=[];
+ if(v.acr>=30)L.push("<b>iECA ou BRA</b> na dose máxima tolerada (aceitar queda de até 30% da creatinina; checar K e Cr em 2–4 semanas).");
+ if(v.tfg>=20)L.push("<b>iSGLT2</b> (dapagliflozina/empagliflozina): indicado se DM2, ou RAC ≥200 mg/g, ou insuficiência cardíaca; pode iniciar com TFG ≥20 e manter até diálise.");
+ if(v.dm==="s"&&v.tfg>=25&&v.acr>=30&&!(v.k>5))L.push("<b>Finerenona</b>: DM2 + TFG ≥25 + RAC ≥30 + K normal (≤4,8 para iniciar), já em uso de iECA/BRA.");
+ if(v.dm==="s")L.push("<b>Agonista GLP-1</b> (semaglutida reduziu desfechos renais no FLOW) se necessidade de controle glicêmico/peso.");
+ L.push("<b>PA</b>: meta de PAS &lt;120 mmHg quando tolerado (KDIGO 2021).");
+ L.push("<b>Estatina</b> se ≥50 anos (ou &lt;50 com DM, DAC, AVC ou risco elevado).");
+ if(v.tfg<45)L.push("Pesquisar <b>anemia, DMO</b> (Ca, P, PTH, 25-OH-vit D) e <b>acidose</b> (tratar se HCO₃ &lt;18).");
+ if(v.tfg<30||v.acr>=300||v.tfg<15)L.push("<b>Encaminhar ao nefrologista</b> (TFG &lt;30 ou RAC ≥300).");
+ if(v.tfg<20)L.push("Planejar <b>TRS</b>: educação sobre modalidades, confecção de FAV, avaliação para transplante preemptivo.");
+ return`<div class="out"><div class="big">${g} ${a}</div>${tag("Risco "+RISKN[r],r==="g"?"ok":r==="y"||r==="o"?"wa":"rd")} ${tag("Consultas/ano: "+FREQ[g][ai])}</div>
+ <div class="grid"><div class="h"></div><div class="h">A1<br>&lt;30</div><div class="h">A2<br>30–300</div><div class="h">A3<br>&gt;300</div>${rows}</div>
+ <p class="note">Números no mapa = avaliações por ano sugeridas pelo KDIGO.</p><ul>${L.map(x=>`<li>${x}</li>`).join("")}</ul>`}},
+ira:{t:"IRA — estadiamento KDIGO",f:[["b","Creatinina basal (mg/dL)"],["a","Creatinina atual (mg/dL)"],["u","Diurese","sel",[["0","Normal / sem dado"],["1","<0,5 mL/kg/h por 6–12 h"],["2","<0,5 mL/kg/h por ≥12 h"],["3","<0,3 mL/kg/h ≥24 h ou anúria ≥12 h"]]],["t","Em diálise?","sel",[["n","Não"],["s","Sim"]]]],
+ c:v=>{if(!ok(v.b,v.a))return"";const r=v.a/v.b;let s=0;if(r>=1.5||v.a-v.b>=.3)s=1;if(r>=2)s=2;if(r>=3||(v.a>=4&&s>0)||v.t==="s")s=3;s=Math.max(s,+v.u);
+ return`<div class="out"><div class="big">${s?"Estágio "+s:"Sem critério"}</div>${tag("Cr "+F(r,1)+"× basal")} ${tag("Δ "+F(v.a-v.b,2)+" mg/dL")}</div><p class="note">Critério de Cr: aumento ≥0,3 mg/dL em 48 h ou ≥1,5× basal em 7 dias. Estágio 3: ≥3×, Cr ≥4,0 ou início de TRS.</p>`}},
+fe:{t:"FENa e FEUreia",s:"Pré-renal × necrose tubular",f:[["pna","Na plasmático (mEq/L)"],["una","Na urinário (mEq/L)"],["pcr","Creatinina plasmática"],["ucr","Creatinina urinária"],["pu","Ureia plasmática (opc.)"],["uu","Ureia urinária (opc.)"]],
+ c:v=>{if(!ok(v.pna,v.una,v.pcr,v.ucr))return"";const fe=v.una*v.pcr/(v.pna*v.ucr)*100;let h=`<div class="out"><div class="big">FENa ${F(fe,2)}%</div>${fe<1?tag("Sugere pré-renal","wa"):fe>2?tag("Sugere NTA","rd"):tag("Indeterminado")}`;
+ if(ok(v.pu,v.uu)){const fu=v.uu*v.pcr/(v.pu*v.ucr)*100;h+=`<div class="big" style="margin-top:6px">FEUreia ${F(fu,1)}%</div>${fu<35?tag("Sugere pré-renal","wa"):fu>50?tag("Sugere NTA","rd"):tag("Indeterminado")}`}
+ return h+`</div><p class="note">FENa perde valor com diurético (prefira FEUreia), DRC, contraste, mioglobinúria e sepse precoce.</p>`}},
+};
+const CALCS2={
+gaso:{t:"Gasometria — interpretação",s:"Distúrbio primário, compensação, ânion gap e delta",f:[["ph","pH"],["pco2","pCO₂ (mmHg)"],["hco3","HCO₃ (mEq/L)"],["na","Na (mEq/L)"],["cl","Cl (mEq/L)"],["alb","Albumina (g/dL, opc.)"],["cr","Evolução respiratória","sel",[["a","Aguda"],["c","Crônica"]]]],
+ c:v=>{if(!ok(v.ph,v.pco2,v.hco3))return"";const L=[];let p="";
+ const comp=(exp,obs,lo,hi,cmpTxt)=>obs>hi?cmpTxt[0]:obs<lo?cmpTxt[1]:"Compensação adequada";
+ if(v.ph<7.35){
+  if(v.hco3<22){p="Acidose metabólica";const e=1.5*v.hco3+8;L.push(`pCO₂ esperada (Winter): ${F(e-2,0)}–${F(e+2,0)} mmHg → ${comp(e,v.pco2,e-2,e+2,["Acidose respiratória associada","Alcalose respiratória associada"])}`);if(v.pco2>45)p="Acidose mista (metabólica + respiratória)"}
+  else if(v.pco2>45){p="Acidose respiratória";const d=(v.pco2-40)/10,e=24+(v.cr==="c"?3.5:1)*d;L.push(`HCO₃ esperado (${v.cr==="c"?"crônica":"aguda"}): ~${F(e,0)} mEq/L → ${comp(e,v.hco3,e-2,e+2,["Alcalose metabólica associada","Acidose metabólica associada"])}`)}
+ }else if(v.ph>7.45){
+  if(v.hco3>26){p="Alcalose metabólica";const e=40+.7*(v.hco3-24);L.push(`pCO₂ esperada: ${F(e-2,0)}–${F(e+2,0)} mmHg → ${comp(e,v.pco2,e-2,e+2,["Acidose respiratória associada","Alcalose respiratória associada"])}`);if(v.pco2<35)p="Alcalose mista (metabólica + respiratória)"}
+  else if(v.pco2<35){p="Alcalose respiratória";const d=(40-v.pco2)/10,e=24-(v.cr==="c"?4:2)*d;L.push(`HCO₃ esperado (${v.cr==="c"?"crônica":"aguda"}): ~${F(e,0)} mEq/L → ${comp(e,v.hco3,e-2,e+2,["Alcalose metabólica associada","Acidose metabólica associada"])}`)}
+ }else{p=(v.hco3<22||v.hco3>26||v.pco2<35||v.pco2>45)?"pH normal com parâmetros alterados: provável distúrbio misto":"Gasometria sem distúrbio ácido-base evidente"}
+ let ag="";if(ok(v.na,v.cl)){const a=v.na-v.cl-v.hco3,ac=Number.isFinite(v.alb)?a+2.5*(4-v.alb):a;
+  ag=`<div class="out">Ânion gap: <b>${F(a,0)}</b>${Number.isFinite(v.alb)?` · corrigido p/ albumina: <b>${F(ac,1)}</b>`:""} ${ac>12?tag("Elevado","rd"):tag("Normal","ok")}`;
+  if(ac>12&&v.hco3<24){const dr=(ac-12)/(24-v.hco3);ag+=`<br>Delta/delta: <b>${F(dr,1)}</b> → ${dr<1?"acidose hiperclorêmica associada":dr>2?"alcalose metabólica associada":"acidose com AG elevado pura"}`}
+  if(ac>12)ag+=`<p class="note">AG elevado — GOLDMARK: glicóis (etileno/propileno), oxoprolina (paracetamol), L-lactato, D-lactato, metanol, aspirina, insuficiência renal, cetoacidose.</p>`;
+  else if(v.hco3<22)ag+=`<p class="note">AG normal (hiperclorêmica): diarreia, ATR, expansão com SF, ureterossigmoidostomia. Ânion gap urinário (Na+K−Cl) negativo sugere perda GI; positivo sugere ATR.</p>`;
+  ag+="</div>"}
+ return`<div class="out"><div class="big" style="font-size:20px">${p}</div>${L.map(x=>`<div>${x}</div>`).join("")}</div>${ag}`}},
+osm:{t:"Gap osmolar",s:"Intoxicação por álcoois tóxicos",f:[["na","Na (mEq/L)"],["gl","Glicose (mg/dL)"],["ur","Ureia (mg/dL)"],["om","Osmolalidade medida (mOsm/kg)"],["et","Etanol (mg/dL, opc.)"]],
+ c:v=>{if(!ok(v.na,v.gl,v.ur))return"";const c=2*v.na+v.gl/18+v.ur/6+(Number.isFinite(v.et)?v.et/3.7:0);let h=`<div class="out">Osmolalidade calculada: <b>${F(c,0)}</b> mOsm/kg`;
+ if(Number.isFinite(v.om)){const g=v.om-c;h+=`<div class="big">Gap ${F(g,0)}</div>${g>10?tag("Elevado (>10): pensar em metanol, etilenoglicol, isopropanol, manitol","rd"):tag("Normal","ok")}`}return h+`</div><p class="note">Fórmula com ureia (÷6). Com BUN, usar BUN ÷2,8.</p>`}},
+ca:{t:"Cálcio corrigido pela albumina",f:[["ca","Cálcio total (mg/dL)"],["alb","Albumina (g/dL)"]],
+ c:v=>{if(!ok(v.ca,v.alb))return"";const c=v.ca+.8*(4-v.alb);return`<div class="out"><div class="big">${F(c,1)} <small>mg/dL</small></div></div><p class="note">Em DRC/diálise a correção é imprecisa: prefira cálcio iônico.</p>`}},
+fwd:{t:"Déficit de água livre (hipernatremia)",f:[["na","Na atual (mEq/L)"],["wt","Peso (kg)"],["age","Idade"],["sex","Sexo","sel",SEX]],
+ c:v=>{if(!ok(v.na,v.wt,v.age))return"";const tbw=v.wt*tbwF(v.sex,v.age),d=tbw*(v.na/140-1);return`<div class="out"><div class="big">${F(d,1)} <small>L</small></div>ACT estimada: ${F(tbw,1)} L</div><p class="note">Somar perdas contínuas. Na hipernatremia crônica, reduzir no máximo ~10 mEq/L em 24 h.</p>`}},
+nac:{t:"Correção do sódio — Adrogué-Madias",s:"Quanto cada litro da solução muda o Na",f:[["na","Na atual (mEq/L)"],["wt","Peso (kg)"],["age","Idade"],["sex","Sexo","sel",SEX],["sol","Solução","sel",[["513","NaCl 3% (513)"],["154","SF 0,9% (154)"],["130|4","Ringer lactato (130 + K 4)"],["77","NaCl 0,45% (77)"],["0","SG 5% (0)"]]],["meta","Variação desejada em 24 h (mEq/L)"]],
+ c:v=>{if(!ok(v.na,v.wt,v.age))return"";const tbw=v.wt*tbwF(v.sex,v.age),[sn,sk]=String(v.sol).split("|").map(Number),inf=sn+(sk||0),d=(inf-v.na)/(tbw+1);
+ let h=`<div class="out"><div class="big">${d>0?"+":""}${F(d,1)} <small>mEq/L por litro</small></div>`;
+ if(Number.isFinite(v.meta)&&Math.abs(d)>.01){const vol=v.meta/d;h+=vol>0?`Volume para ${F(v.meta,0)} mEq/L: <b>${F(vol*1000,0)} mL</b> (${F(vol*1000/24,0)} mL/h em 24 h)`:"Essa solução move o Na no sentido oposto."}
+ return h+`</div><div class="warn">Hiponatremia: limite de <b>8 mEq/L em 24 h</b> se alto risco de desmielinização (Na ≤105, etilismo, desnutrição, hipocalemia, cirrose); até 10–12 nos demais. Fórmula não considera diurese — dosar Na a cada 2–4 h.</div>`}},
+};
+const CALCS3={
+ktv:{t:"Kt/V (Daugirdas II) e URR",s:"Adequação da hemodiálise",f:[["pre","Ureia pré (mg/dL)"],["pos","Ureia pós (mg/dL)"],["t","Duração (h)"],["uf","UF (L)"],["w","Peso pós (kg)"]],
+ c:v=>{if(!ok(v.pre,v.pos))return"";const R=v.pos/v.pre,urr=(1-R)*100;let h=`<div class="out">URR: <b>${F(urr,1)}%</b> ${urr>=65?tag("≥65% ok","ok"):tag("<65%","rd")}`;
+ if(ok(v.t,v.uf,v.w)){const k=-Math.log(R-.008*v.t)+(4-3.5*R)*v.uf/v.w;h+=`<div class="big">spKt/V ${F(k,2)}</div>${k>=1.4?tag("Alvo ≥1,4 atingido","ok"):k>=1.2?tag("Mínimo 1,2 ok, abaixo do alvo 1,4","wa"):tag("<1,2 inadequado","rd")}`}
+ return h+`</div><p class="note">Coletar ureia pós com fluxo de sangue reduzido (técnica de baixo fluxo) para evitar recirculação.</p>`}},
+uf:{t:"Ultrafiltração da sessão",s:"Taxa de UF segura",f:[["pre","Peso pré (kg)"],["ps","Peso seco (kg)"],["t","Duração (h)"],["ing","Ingesta + soro na sessão (mL, opc.)"]],
+ c:v=>{if(!ok(v.pre,v.ps,v.t))return"";const uf=(v.pre-v.ps)*1000+(Number.isFinite(v.ing)?v.ing:0),r=uf/v.ps/v.t,gp=(v.pre-v.ps)/v.ps*100;
+ return`<div class="out"><div class="big">${F(uf,0)} <small>mL</small></div>Taxa: <b>${F(r,1)} mL/kg/h</b> ${r>13?tag(">13: risco de hipotensão/atordoamento miocárdico","rd"):r>10?tag("10–13: atenção","wa"):tag("≤10 ok","ok")}<br>Ganho interdialítico: <b>${F(gp,1)}%</b> do peso seco ${gp>4.5?tag("alto","rd"):""}</div><p class="note">Se taxa alta: estender o tempo, sessão extra, revisar peso seco e restrição de sal/líquidos.</p>`}},
+crrt:{t:"Dose de CRRT",s:"Efluente alvo e acúmulo de citrato",f:[["w","Peso (kg)"],["d","Dose alvo (mL/kg/h)"],["dt","Pausas previstas (%)"],["cat","Ca total (mg/dL, opc.)"],["cai","Ca iônico sistêmico (mmol/L, opc.)"]],
+ c:v=>{let h="";if(ok(v.w)){const d=Number.isFinite(v.d)?v.d:25,dt=Number.isFinite(v.dt)?v.dt:10,e=v.w*d/(1-dt/100);h+=`<div class="out">Efluente a prescrever: <div class="big">${F(e,0)} <small>mL/h</small></div>para entregar ${F(d,0)} mL/kg/h com ${F(dt,0)}% de pausas</div>`}
+ if(ok(v.cat,v.cai)){const r=(v.cat/4.008)/v.cai;h+=`<div class="out">Relação Ca total/Ca iônico: <b>${F(r,2)}</b> ${r>2.5?tag(">2,5: acúmulo de citrato","rd"):tag("Sem sinal de acúmulo","ok")}</div>`}
+ return h?h+`<p class="note">KDIGO: entregar 20–25 mL/kg/h. Acúmulo de citrato: Ca iônico baixo + Ca total subindo + acidose com AG elevado.</p>`:""}},
+};
+
+function fieldHTML([k,l,ty,opts]){return ty==="sel"?`<label>${l}<select data-k="${k}">${opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join("")}</select></label>`:`<label>${l}<input data-k="${k}" inputmode="decimal" autocomplete="off"></label>`}
+function calcsHTML(obj){return Object.entries(obj).map(([id,c])=>`<details class="card calc" data-id="${id}"><summary>${c.t}${c.s?`<small>${c.s}</small>`:""}</summary><div class="bd"><div class="fields">${c.f.map(fieldHTML).join("")}</div><div class="res"></div></div></details>`).join("")}
+const ALLC={...CALCS,...CALCS2,...CALCS3};
+document.addEventListener("input",e=>{const d=e.target.closest(".calc");if(!d)return;const c=ALLC[d.dataset.id],v={};d.querySelectorAll("[data-k]").forEach(x=>{v[x.dataset.k]=x.tagName==="SELECT"?x.value:N(x.value)});d.querySelector(".res").innerHTML=c.c(v)||""});
+document.addEventListener("change",e=>{if(e.target.closest(".calc"))e.target.dispatchEvent(new Event("input",{bubbles:true}))});
+
+/* ================= DOSES ================= */
+const D=[
+["Aciclovir IV","Antiviral",[[50,1e3,"5–10 mg/kg 8/8h"],[25,50,"5–10 mg/kg 12/12h"],[10,25,"5–10 mg/kg 24/24h"],[0,10,"2,5–5 mg/kg 24/24h"]],"2,5–5 mg/kg 24/24h, após a HD","2,5–5 mg/kg 24/24h","5–10 mg/kg 12–24h","Hidratar bem: cristalúria e neurotoxicidade."],
+["Oseltamivir","Antiviral",[[60,1e3,"75 mg 12/12h"],[30,60,"30 mg 12/12h"],[10,30,"30 mg 24/24h"],[0,10,"Não recomendado (fora de diálise)"]],"30 mg após cada HD","30 mg 1x/semana (após troca)","","Tratamento por 5 dias."],
+["Amicacina","Aminoglicosídeo",[[60,1e3,"15 mg/kg 24/24h"],[40,60,"15 mg/kg 36/36h"],[20,40,"15 mg/kg 48/48h"],[0,20,"Ataque 15 mg/kg; redoses guiadas por nível"]],"5–7,5 mg/kg após cada HD, guiar por nível pré-HD","","7,5 mg/kg 24–48h, guiar por nível","Nefro e ototóxica: evitar quando houver alternativa."],
+["Gentamicina","Aminoglicosídeo",[[60,1e3,"5–7 mg/kg 24/24h"],[40,60,"5–7 mg/kg 36/36h"],[20,40,"5–7 mg/kg 48/48h"],[0,20,"Ataque 2–3 mg/kg; redoses guiadas por nível"]],"1,5–2 mg/kg após cada HD, guiar por nível","","2–2,5 mg/kg 24–48h, guiar por nível","Nefro e ototóxica."],
+["Amoxicilina","Betalactâmico",[[30,1e3,"500 mg 8/8h ou 875 mg 12/12h"],[10,30,"250–500 mg 12/12h"],[0,10,"250–500 mg 24/24h"]],"250–500 mg 24/24h, dose após a HD","250–500 mg 24/24h","",""],
+["Amoxicilina-clavulanato","Betalactâmico",[[30,1e3,"500/125 mg 8/8h ou 875/125 mg 12/12h"],[10,30,"500/125 mg 12/12h (não usar 875)"],[0,10,"500/125 mg 24/24h"]],"500/125 mg 24/24h + dose extra após a HD","500/125 mg 24/24h","",""],
+["Ampicilina-sulbactam","Betalactâmico",[[30,1e3,"1,5–3 g 6/6h"],[15,30,"1,5–3 g 12/12h"],[0,15,"1,5–3 g 24/24h"]],"1,5–3 g 24/24h, após a HD","1,5–3 g 24/24h","3 g 8/8–12/12h",""],
+["Cefepima","Betalactâmico",[[60,1e3,"2 g 8/8h"],[30,60,"2 g 12/12h"],[11,30,"2 g 24/24h"],[0,11,"1 g 24/24h"]],"1 g no D1, depois 0,5–1 g 24/24h (após a HD)","1–2 g 48/48h","2 g 12/12h","Acúmulo causa neurotoxicidade (encefalopatia, mioclonias, estado de mal não convulsivo)."],
+["Ceftazidima","Betalactâmico",[[50,1e3,"1–2 g 8/8h"],[30,50,"1–2 g 12/12h"],[15,30,"1–2 g 24/24h"],[5,15,"0,5–1 g 24/24h"],[0,5,"0,5–1 g 48/48h"]],"1 g de ataque, depois 1 g após cada HD","0,5 g 24/24h","2 g 12/12h",""],
+["Ceftriaxona","Betalactâmico",[[0,1e3,"Sem ajuste renal"]],"Sem ajuste","Sem ajuste","Sem ajuste","Máx. 2 g/dia se disfunção renal e hepática associadas."],
+["Meropenem","Betalactâmico",[[50,1e3,"1 g 8/8h"],[26,50,"1 g 12/12h"],[10,26,"500 mg 12/12h"],[0,10,"500 mg 24/24h"]],"500 mg 24/24h, após a HD","500 mg 24/24h","1 g 8/8–12/12h","Dose de 2 g 8/8h (SNC) segue a mesma proporção."],
+["Piperacilina-tazobactam","Betalactâmico",[[40,1e3,"4,5 g 6/6h (ou 4,5 g 8/8h em infusão estendida)"],[20,40,"3,375 g 6/6h (ou 4,5 g 8/8h)"],[0,20,"2,25 g 6/6h (ou 4,5 g 12/12h)"]],"2,25 g 8/8–12/12h + 0,75 g após cada HD","2,25 g 8/8h","3,375–4,5 g 8/8h","Associação com vancomicina aumenta risco de lesão renal."],
+["Ciprofloxacino VO","Quinolona",[[50,1e3,"500–750 mg 12/12h"],[30,50,"250–500 mg 12/12h"],[0,30,"250–500 mg 18/18–24/24h"]],"250–500 mg 24/24h, após a HD","250–500 mg 24/24h","IV 400 mg 12/12–24/24h","IV: ClCr <30 → 200–400 mg 18/18–24/24h."],
+["Levofloxacino","Quinolona",[[50,1e3,"750 mg 24/24h"],[20,50,"750 mg 48/48h"],[0,20,"750 mg de ataque, depois 500 mg 48/48h"]],"750 mg de ataque, depois 500 mg 48/48h","750 mg, depois 500 mg 48/48h","750 mg, depois 500 mg 24/24–48h",""],
+["Vancomicina","Glicopeptídeo",[[0,1e3,"Ataque 20–35 mg/kg; manutenção guiada por AUC (400–600) ou vale"]],"Ataque 20–25 mg/kg; 500–1.000 mg após cada HD, guiado por nível pré-HD","Ataque 20–25 mg/kg; redose por nível","Ataque 20–25 mg/kg; 1 g 12/12–24/24h, guiar por nível","Monitorar creatinina; evitar associar outros nefrotóxicos."],
+["Sulfametoxazol-trimetoprima","Outros antimicrobianos",[[30,1e3,"Dose habitual"],[15,30,"50% da dose"],[0,15,"Evitar (se indispensável: 50% com monitorização)"]],"50% da dose, após a HD","Evitar","Dose plena com monitorização","Eleva a creatinina sem queda real da TFG (bloqueia secreção tubular) e causa hipercalemia."],
+["Nitrofurantoína","Outros antimicrobianos",[[30,1e3,"Dose habitual"],[0,30,"Evitar"]],"Evitar","Evitar","","Ineficaz e tóxica com TFG baixa."],
+["Polimixina B","Outros antimicrobianos",[[0,1e3,"Sem ajuste renal: ataque 2–2,5 mg/kg; 1,25–1,5 mg/kg 12/12h"]],"Sem ajuste","Sem ajuste","Sem ajuste","Nefrotóxica; diferente da colistina, que exige ajuste."],
+["Fluconazol","Antifúngico",[[50,1e3,"Dose habitual"],[0,50,"50% da dose (manter a dose de ataque)"]],"100% da dose após cada HD","50% da dose","Dose plena (até 800 mg/dia)","Interação forte com tacrolimo/ciclosporina."],
+["Metformina","Antidiabético",[[45,1e3,"Dose habitual"],[30,45,"Máx. 1.000 mg/dia; não iniciar"],[0,30,"Contraindicada"]],"Contraindicada","Contraindicada","Contraindicada","Suspender antes de contraste se TFG <30 ou IRA."],
+["iSGLT2 (dapagliflozina, empagliflozina)","Antidiabético",[[20,1e3,"Pode iniciar (dapagliflozina ≥25; empagliflozina ≥20)"],[0,20,"Não iniciar; se já em uso, pode manter até diálise"]],"Suspender","Suspender","Suspender","Queda inicial da TFG é esperada. Suspender em jejum prolongado/doença aguda (cetoacidose euglicêmica)."],
+["Sitagliptina","Antidiabético",[[45,1e3,"100 mg/dia"],[30,45,"50 mg/dia"],[0,30,"25 mg/dia"]],"25 mg/dia","25 mg/dia","",""],
+["Linagliptina","Antidiabético",[[0,1e3,"5 mg/dia, sem ajuste"]],"Sem ajuste","Sem ajuste","",""],
+["Sulfonilureias","Antidiabético",[[60,1e3,"Usar com cautela"],[30,60,"Gliclazida/glipizida com cautela; evitar glibenclamida"],[0,30,"Evitar (hipoglicemia prolongada)"]],"Evitar","Evitar","","Glibenclamida: evitar em qualquer DRC."],
+["Insulina","Antidiabético",[[50,1e3,"Dose habitual"],[10,50,"Reduzir ~25%"],[0,10,"Reduzir ~50%"]],"Reduzir ~50%; atenção a hipoglicemia pós-HD","Absorção de glicose do dialisato aumenta a necessidade","","Rim degrada insulina: necessidade cai com a TFG."],
+["Enoxaparina","Anticoagulante",[[30,1e3,"Tratamento 1 mg/kg 12/12h; profilaxia 40 mg/dia"],[0,30,"Tratamento 1 mg/kg 24/24h; profilaxia 20–30 mg/dia"]],"Evitar: preferir heparina não fracionada","Evitar","Evitar","Considerar anti-Xa em DRC e obesidade."],
+["Rivaroxabana (FA)","Anticoagulante",[[50,1e3,"20 mg/dia"],[15,50,"15 mg/dia"],[0,15,"Evitar"]],"Evitar (dados limitados)","Evitar","","Tomar com alimento. TEV: evitar se ClCr <15 (cautela 15–30)."],
+["Apixabana (FA)","Anticoagulante",[[25,1e3,"5 mg 12/12h; 2,5 mg se ≥2 de: idade ≥80, peso ≤60 kg, Cr ≥1,5"],[15,25,"Mesmo critério; dados limitados"],[0,15,"Dados limitados; considerar 2,5 mg 12/12h"]],"Aprovada nos EUA: 5 mg 12/12h (2,5 mg se ≥80 anos ou ≤60 kg); dados limitados","","","DOAC com menor eliminação renal (~27%)."],
+["Dabigatrana","Anticoagulante",[[50,1e3,"150 mg 12/12h"],[30,50,"150 mg 12/12h (110 mg se risco de sangramento)"],[0,30,"Contraindicada"]],"Contraindicada","Contraindicada","","Eliminação renal ~80%; dialisável."],
+["Gabapentina","Neurológico",[[60,1e3,"900–3.600 mg/dia ÷ 3x"],[30,60,"400–1.400 mg/dia ÷ 2x"],[15,30,"200–700 mg/dia 1x"],[0,15,"100–300 mg/dia 1x"]],"Dose de TFG <15 + suplemento de 125–350 mg após cada HD","100–300 mg/dia","","Sonolência, confusão e mioclonias por acúmulo."],
+["Pregabalina","Neurológico",[[60,1e3,"150–600 mg/dia ÷ 2–3x"],[30,60,"75–300 mg/dia ÷ 2–3x"],[15,30,"25–150 mg/dia ÷ 1–2x"],[0,15,"25–75 mg/dia 1x"]],"Dose de TFG <15 + suplemento de 25–150 mg após a HD","25–75 mg/dia","",""],
+["Baclofeno","Neurológico",[[80,1e3,"Dose habitual"],[50,80,"Reduzir 1/3"],[30,50,"Reduzir 1/2"],[0,30,"Evitar (ou reduzir 2/3)"]],"Evitar","Evitar","","Encefalopatia por baclofeno é causa clássica de rebaixamento em DRC."],
+["Lítio","Neurológico",[[50,1e3,"Dose habitual, guiada por nível"],[10,50,"50–75% da dose, guiada por nível"],[0,10,"Evitar"]],"Evitar; a HD trata a intoxicação","Evitar","","Causa diabetes insípido nefrogênico e nefrite intersticial crônica."],
+["Morfina","Analgésico",[[50,1e3,"Dose habitual"],[10,50,"50–75% da dose, intervalo maior"],[0,10,"Evitar (metabólitos ativos acumulam)"]],"Evitar","Evitar","","Preferir fentanil; metadona com cautela."],
+["Tramadol","Analgésico",[[30,1e3,"Dose habitual"],[0,30,"12/12h; máx. 200 mg/dia"]],"12/12h; máx. 200 mg/dia (dar após a HD)","Máx. 100 mg 12/12h","","Reduz limiar convulsivo; risco serotoninérgico."],
+["Fentanil","Analgésico",[[0,1e3,"Sem ajuste relevante"]],"Sem ajuste","Sem ajuste","Sem ajuste","Opioide preferencial na DRC avançada."],
+["AINEs","Analgésico",[[60,1e3,"Menor dose pelo menor tempo"],[30,60,"Evitar uso prolongado"],[0,30,"Evitar"]],"Evitar (lesar função residual)","Evitar (função residual)","Evitar","Evitar com iECA/BRA + diurético (\"triple whammy\")."],
+["Alopurinol","Outros",[[0,1e3,"Iniciar ≤100 mg/dia (≤50 mg se G4–G5) e titular até ácido úrico <6"]],"Iniciar 50–100 mg após a HD e titular","Iniciar 50 mg/dia","","Pesquisar HLA-B*5801 em descendentes de asiáticos."],
+["Colchicina","Outros",[[30,1e3,"Crise: 1–1,2 mg + 0,5–0,6 mg 1 h depois. Profilaxia: 0,5–0,6 mg 1–2x/dia"],[0,30,"Crise: mesma dose, não repetir em 14 dias. Profilaxia: 0,3 mg/dia"]],"Crise: 0,6 mg dose única (não repetir em 14 dias). Profilaxia: 0,3 mg 2x/semana","Evitar","","Miotoxicidade, sobretudo com estatina, claritromicina e ciclosporina."],
+["Espironolactona","Cardiovascular",[[45,1e3,"Dose habitual, K monitorado"],[30,45,"12,5–25 mg/dia ou dias alternados; K e Cr frequentes"],[0,30,"Evitar (hipercalemia)"]],"Evitar","","","Suspender se K >5,5."],
+["Digoxina","Cardiovascular",[[50,1e3,"0,125–0,25 mg/dia"],[10,50,"0,0625–0,125 mg/dia; guiar por nível"],[0,10,"0,0625 mg/dia ou dias alternados; guiar por nível"]],"0,0625 mg 3x/semana ou dias alternados; nível sérico","0,0625 mg dias alternados","","Nível alvo 0,5–0,9 ng/mL; hipocalemia potencializa toxicidade."],
+["Metoclopramida","Outros",[[40,1e3,"Dose habitual"],[0,40,"50% da dose"]],"50% da dose","50% da dose","","Risco de sintomas extrapiramidais."],
+];
+const DCL=["Todos",...new Set(D.map(d=>d[1]))];
+let dSt={q:"",cl:"Todos",mode:"tfg",tfg:""};
+function dosesHTML(){return`<div class="card"><div class="fields"><label class="full">Buscar medicamento<input id="dq" placeholder="ex.: meropenem" value="${esc(dSt.q)}" autocomplete="off"></label>
+<label>Situação<select id="dm"><option value="tfg">Pela TFG/ClCr</option><option value="hd">Hemodiálise</option><option value="dp">Diálise peritoneal</option><option value="crrt">CRRT</option></select></label>
+<label>TFG ou ClCr (mL/min)<input id="dt" inputmode="decimal" value="${esc(dSt.tfg)}" placeholder="ex.: 28"></label></div></div>
+<div class="chips" id="dcl">${DCL.map(c=>`<button class="chip${c===dSt.cl?" on":""}" data-c="${c}">${c}</button>`).join("")}</div><div id="dl"></div>
+<p class="disc">Doses para adultos. Confira sempre a bula e o protocolo da instituição; ajuste ao peso, ao sítio da infecção e ao nível sérico.</p>`}
+function renderDoses(){const q=dSt.q.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase(),t=N(dSt.tfg),m=dSt.mode;
+ const L=D.filter(d=>(dSt.cl==="Todos"||d[1]===dSt.cl)&&d[0].normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().includes(q));
+ $("#dl").innerHTML=L.length?L.map(([n,c,r,hd,dp,cr,o])=>{
+  const rows=r.map(([a,b,x])=>`<tr class="${m==="tfg"&&Number.isFinite(t)&&t>=a&&t<b?"hit":""}"><td style="white-space:nowrap;width:1%">${a===0&&b>=1e3?"Qualquer":b>=1e3?"≥ "+a:a===0?"< "+b:a+"–"+b}</td><td>${x}</td></tr>`).join("");
+  const ex=[["hd","Hemodiálise",hd],["dp","Diálise peritoneal",dp],["crrt","CRRT",cr]].filter(e=>e[2]).map(e=>`<tr class="${m===e[0]?"hit":""}"><td style="white-space:nowrap">${e[1]}</td><td>${e[2]}</td></tr>`).join("");
+  return`<div class="card drug"><h3>${n}</h3><div class="cl">${c}</div><table><tr><th>TFG/ClCr</th><th>Dose</th></tr>${rows}${ex}</table>${o?`<p class="note">${o}</p>`:""}</div>`}).join(""):`<div class="card mu">Nenhum medicamento encontrado.</div>`}
+document.addEventListener("input",e=>{if(e.target.id==="dq"){dSt.q=e.target.value;renderDoses()}if(e.target.id==="dt"){dSt.tfg=e.target.value;renderDoses()}});
+document.addEventListener("change",e=>{if(e.target.id==="dm"){dSt.mode=e.target.value;$("#dt").disabled=dSt.mode!=="tfg";renderDoses()}});
+document.addEventListener("click",e=>{const b=e.target.closest("#dcl .chip");if(!b)return;dSt.cl=b.dataset.c;document.querySelectorAll("#dcl .chip").forEach(x=>x.classList.toggle("on",x===b));renderDoses()});
+
+/* ================= HIPONATREMIA (fluxo) ================= */
+const HN=[["sym","Sintomas graves? (convulsão, rebaixamento, vômitos, desconforto respiratório)",[["","—"],["s","Sim"],["m","Moderados (náusea, confusão, cefaleia)"],["n","Não / leves"]]],
+["osm","Osmolalidade sérica",[["","—"],["b","Baixa (<275)"],["n","Normal (275–295)"],["a","Alta (>295)"]]],
+["uosm","Osmolalidade urinária",[["","—"],["b","<100 mOsm/kg"],["a","≥100 mOsm/kg"]]],
+["vol","Volemia",[["","—"],["hipo","Hipovolêmico"],["eu","Euvolêmico"],["hiper","Hipervolêmico (edema)"]]],
+["una","Na urinário",[["","—"],["b","<30 mEq/L"],["a","≥30 mEq/L"]]]];
+let hn={};
+function hnHTML(){return`<details class="card"><summary>Hiponatremia — fluxograma<small>Do tratamento de urgência à causa</small></summary><div class="bd"><div class="fields">${HN.map(([k,l,o])=>`<label class="full">${l}<select data-hn="${k}">${o.map(([v,t])=>`<option value="${v}">${t}</option>`).join("")}</select></label>`).join("")}</div><div id="hnr"></div></div></details>`}
+function hnCalc(){const s=hn,o=[];
+ if(s.sym==="s")o.push(`<div class="alert"><b>Urgência:</b> NaCl 3% <b>150 mL IV em 20 min</b>; dosar Na e repetir até 2 vezes (até 3 bolus) até elevar <b>4–6 mEq/L</b> ou melhora dos sintomas. Depois, limite de 8–10 mEq/L nas primeiras 24 h (8 se alto risco).</div><div class="info">Preparo do NaCl 3%: SF 0,9% 890 mL + NaCl 20% 110 mL (≈513 mEq/L).</div>`);
+ else if(s.sym==="m")o.push(`<div class="warn">Sintomas moderados: NaCl 3% 150 mL em 20 min, dose única, e investigar a causa. Meta: +5 mEq/L.</div>`);
+ if(s.osm==="n")o.push(`<div class="flow">Osmolalidade normal: <b>pseudo-hiponatremia</b> (hipertrigliceridemia, paraproteinemia) ou absorção de irrigação (glicina, sorbitol). Confirmar com gasometria/eletrodo direto.</div>`);
+ if(s.osm==="a")o.push(`<div class="flow">Osmolalidade alta: <b>hiperglicemia</b> (Na corrigido = Na + 2,4 × (glicose − 100)/100), manitol, contraste.</div>`);
+ if(s.osm==="b"){
+  if(s.uosm==="b")o.push(`<div class="flow">Uosm &lt;100: <b>polidipsia primária</b>, potomania de cerveja, dieta "chá com torradas" (baixo soluto). Risco alto de supercorreção — vigiar diurese aquosa.</div>`);
+  if(s.uosm==="a"){
+   if(s.vol==="hipo")o.push(`<div class="flow">Hipovolêmico: ${s.una==="b"?"<b>perdas extrarrenais</b> (vômitos, diarreia, terceiro espaço)":s.una==="a"?"<b>perdas renais</b> (diurético — sobretudo tiazídico —, insuficiência adrenal, nefropatia perdedora de sal, cerebral perdedora de sal)":"dosar Na urinário"}. Tratar com SF 0,9% e vigiar a correção: quando o volume se restaura, o ADH cai e o Na pode subir rápido.</div>`);
+   if(s.vol==="eu")o.push(`<div class="flow">Euvolêmico: <b>SIADH</b> (diagnóstico de exclusão: Uosm &gt;100, UNa &gt;30, ácido úrico baixo) — excluir <b>hipotireoidismo</b> (TSH) e <b>insuficiência adrenal</b> (cortisol). Causas: pulmão, SNC, fármacos (ISRS, carbamazepina, tiazídicos), dor, náusea, pós-operatório. Tratar: restrição hídrica &lt;800–1.000 mL/dia, ureia 15–30 g/dia ou furosemida + sal; tolvaptana em casos selecionados.</div>`);
+   if(s.vol==="hiper")o.push(`<div class="flow">Hipervolêmico: ${s.una==="a"?"<b>DRC/IRA</b> ou uso de diurético":"<b>insuficiência cardíaca, cirrose, síndrome nefrótica</b>"}. Tratar: restrição hídrica e de sal, diurético de alça; tratar a doença de base.</div>`)}}
+ if(!o.length)o.push(`<p class="note">Preencha os campos para seguir o raciocínio.</p>`);
+ o.push(`<div class="warn"><b>Supercorreção</b> (acima do limite): SG 5% 3 mL/kg/h ± desmopressina 2 mcg IV para re-reduzir.</div>`);
+ $("#hnr").innerHTML=o.join("")}
+document.addEventListener("change",e=>{const k=e.target.dataset.hn;if(!k)return;hn[k]=e.target.value;hnCalc()});
+
+const HIPERK=`<details class="card"><summary>Hipercalemia — tratamento<small>Prescrição pronta da urgência</small></summary><div class="bd">
+<div class="alert">Indica tratamento imediato: <b>K ≥6,5</b> ou alteração de ECG (T apiculada, QRS largo, perda da onda P, bradicardia).</div>
+<table><tr><th>Objetivo</th><th>Prescrição</th></tr>
+<tr><td><b>1. Estabilizar membrana</b></td><td>Gluconato de cálcio 10% <b>30 mL</b> (3 ampolas) IV em 5–10 min; repetir se o ECG não melhorar. Início 1–3 min, dura 30–60 min.</td></tr>
+<tr><td><b>2. Deslocar K para a célula</b></td><td>Insulina regular <b>10 UI IV</b> + glicose 50% <b>50 mL</b> (se glicemia &lt;250). Baixa ~0,6–1 mEq/L em 30–60 min. Glicemia capilar 1/1h por 6 h. Em DRC avançada, considerar 5 UI para reduzir hipoglicemia.</td></tr>
+<tr><td></td><td>Salbutamol <b>10–20 mg</b> nebulizado (soma efeito à insulina).</td></tr>
+<tr><td></td><td>Bicarbonato de sódio 8,4% 50–150 mEq IV apenas se acidose metabólica.</td></tr>
+<tr><td><b>3. Remover K</b></td><td>Furosemida 40–80 mg IV (se diurese e volemia permitirem).</td></tr>
+<tr><td></td><td>Ciclossilicato de zircônio sódico <b>10 g VO 8/8h</b> por até 48 h, ou poliestirenossulfonato de cálcio 30 g VO.</td></tr>
+<tr><td></td><td><b>Hemodiálise</b> se refratária, oligoanúria, DRC dialítica ou rabdomiólise.</td></tr></table>
+<p class="note">Afastar pseudo-hipercalemia (hemólise, leucocitose/trombocitose extremas). Revisar iECA/BRA, espironolactona, SMX-TMP, heparina, AINEs, betabloqueador.</p></div></details>`;
+
+/* ================= PACIENTES (diálise crônica) ================= */
+const KEY="nefroclinic_v1",TRASH_DAYS=7;
+let DB;try{DB=JSON.parse(localStorage.getItem(KEY))||{pts:[]}}catch(e){DB={pts:[]}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){alert("Não foi possível salvar no aparelho.")}};
+(function purge(){const lim=Date.now()-TRASH_DAYS*864e5,n=DB.pts.length;DB.pts=DB.pts.filter(p=>!p.del||p.del>lim);if(DB.pts.length!==n)save()})();
+const EX=[["hb","Hb","g/dL"],["fer","Ferritina","ng/mL"],["tsat","Sat. transferrina","%"],["ca","Cálcio","mg/dL"],["p","Fósforo","mg/dL"],["pth","PTH","pg/mL"],["alb","Albumina","g/dL"],["k","Potássio","mEq/L"],["ktv","Kt/V",""],["urr","URR","%"],["gid","Ganho interdialítico","kg"]];
+function judge(k,v,pt){if(!Number.isFinite(v))return null;const dp=pt.mod==="DP";
+ switch(k){case"hb":return v<10?["rd","<10: ajustar AEE/ferro"]:v>13?["rd",">13: reduzir AEE"]:v>11.5?["wa","Acima de 11,5"]:["ok","Na meta"];
+ case"fer":return v<(dp?100:200)?["rd","Baixa: repor ferro"]:v>500?["wa",">500: rever reposição"]:["ok","Ok"];
+ case"tsat":return v<20?["rd","<20%: ferro"]:v<=30?["wa","20–30%"]:["ok","Ok"];
+ case"ca":return v>10.2?["rd","Hipercalcemia"]:v<8.4?["wa","Baixo"]:["ok","Ok"];
+ case"p":return v>5.5?["rd","Hiperfosfatemia"]:v<3.5?["wa","Baixo"]:["ok","Ok"];
+ case"pth":return v>585?["rd",">9× LSN"]:v<130?["wa","<2× LSN (doença adinâmica?)"]:["ok","2–9× LSN"];
+ case"alb":return v<3.5?["rd","Desnutrição/inflamação"]:v<3.8?["wa","Limítrofe"]:["ok","Ok"];
+ case"k":return v>6?["rd",">6: risco"]:v>5.5?["wa","Alto"]:v<3.5?["wa","Baixo"]:["ok","Ok"];
+ case"ktv":return dp?(v<1.7?["rd","Kt/V semanal <1,7"]:["ok","Ok"]):(v<1.2?["rd","<1,2"]:v<1.4?["wa","Abaixo do alvo 1,4"]:["ok","Ok"]);
+ case"urr":return dp?null:v<65?["rd","<65%"]:["ok","Ok"];
+ case"gid":{if(dp||!Number.isFinite(pt.ps))return null;const pc=v/pt.ps*100;return pc>4.5?["rd",F(pc,1)+"% do peso seco"]:pc>3?["wa",F(pc,1)+"% do peso seco"]:["ok",F(pc,1)+"%"]}}return null}
+const last=p=>p.ex&&p.ex.length?[...p.ex].sort((a,b)=>a.d<b.d?1:-1)[0]:null;
+const nAlerts=p=>{const l=last(p);return l?EX.filter(([k])=>{const j=judge(k,l[k],p);return j&&j[0]==="rd"}).length:0};
+const fmtD=d=>d?d.split("-").reverse().join("/"):"";
+function ptsHTML(){const act=DB.pts.filter(p=>!p.del),tr=DB.pts.filter(p=>p.del);
+ return`<div class="row" style="margin-bottom:10px"><button class="btn" onclick="editPt()">+ Paciente</button><button class="btn sec" onclick="exportDB()">Exportar</button><button class="btn sec" onclick="$('#imp').click()">Importar</button><input type="file" id="imp" accept=".json,application/json" hidden onchange="importDB(this)"></div>
+ ${act.length?act.sort((a,b)=>a.nome.localeCompare(b.nome)).map(p=>{const l=last(p),n=nAlerts(p);return`<div class="card pt" onclick="openPt('${p.id}')"><div><b>${esc(p.nome)}</b><div class="note" style="margin:0">${esc(p.mod)}${p.ac?" · "+esc(p.ac):""}${l?" · exames "+fmtD(l.d):" · sem exames"}</div></div>${n?tag(n+" fora da meta","rd"):l?tag("Em dia","ok"):""}</div>`}).join(""):`<div class="card mu">Nenhum paciente. Cadastre com o primeiro nome e as iniciais (ex.: Maria A. S.).</div>`}
+ ${tr.length?`<details class="card"><summary>Lixeira (${tr.length})<small>Apagados de vez após ${TRASH_DAYS} dias</small></summary><div class="bd">${tr.map(p=>`<div class="row" style="justify-content:space-between;margin:6px 0"><span>${esc(p.nome)} <span class="note">apaga em ${Math.max(0,Math.ceil((p.del+TRASH_DAYS*864e5-Date.now())/864e5))} d</span></span><button class="btn sec sm" onclick="restorePt('${p.id}')">Restaurar</button></div>`).join("")}</div></details>`:""}
+ <p class="note">Os dados ficam só neste aparelho. Use "Exportar" para backup.</p>`}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function openOv(t,h){$("#ovt").textContent=t;$("#ovb").innerHTML=h;$("#ov").classList.add("on");document.body.classList.add("ovo");$("#ov").scrollTop=0}
+function closeOv(){$("#ov").classList.remove("on");document.body.classList.remove("ovo");if(cur==="dial")go("dial",true)}
+function editPt(id){const p=DB.pts.find(x=>x.id===id)||{mod:"HD"};
+ openOv(id?"Editar paciente":"Novo paciente",`<div class="card"><div class="fields">
+ <label class="full">Nome (primeiro nome + iniciais)<input id="pn" value="${esc(p.nome)}" placeholder="Maria A. S."></label>
+ <label>Modalidade<select id="pm">${["HD","DP","HDF"].map(m=>`<option${p.mod===m?" selected":""}>${m}</option>`).join("")}</select></label>
+ <label>Acesso<select id="pa">${["","FAV","Prótese (PTFE)","CDL temporário","Permcath","Tenckhoff"].map(m=>`<option${p.ac===m?" selected":""}>${m}</option>`).join("")}</select></label>
+ <label>Peso seco (kg)<input id="pps" inputmode="decimal" value="${Number.isFinite(p.ps)?F(p.ps,1):""}"></label>
+ <label>Turno / dias<input id="pt" value="${esc(p.tu)}" placeholder="2ª/4ª/6ª manhã"></label>
+ <label class="full">Observações<textarea id="po" rows="3" placeholder="Etiologia, sorologias, alergias, prescrição...">${esc(p.obs)}</textarea></label></div>
+ <div class="row" style="margin-top:10px"><button class="btn" onclick="savePt('${id||""}')">Salvar</button>${id?`<button class="btn dan" onclick="delPt('${id}')">Excluir</button>`:""}</div></div>`)}
+function savePt(id){const nome=$("#pn").value.trim();if(!nome)return alert("Informe o nome.");let p=DB.pts.find(x=>x.id===id);if(!p){p={id:uid(),ex:[]};DB.pts.push(p)}
+ Object.assign(p,{nome,mod:$("#pm").value,ac:$("#pa").value,ps:N($("#pps").value),tu:$("#pt").value.trim(),obs:$("#po").value.trim()});save();openPt(p.id)}
+function delPt(id){if(!confirm("Mover para a lixeira? Dá para restaurar por "+TRASH_DAYS+" dias."))return;DB.pts.find(x=>x.id===id).del=Date.now();save();closeOv()}
+function restorePt(id){delete DB.pts.find(x=>x.id===id).del;save();go("dial",true)}
+let trendK="hb";
+function openPt(id){const p=DB.pts.find(x=>x.id===id);if(!p)return;const l=last(p),ex=[...(p.ex||[])].sort((a,b)=>a.d<b.d?1:-1);
+ const sum=l?`<table><tr><th>Exame</th><th>${fmtD(l.d)}</th><th></th></tr>${EX.map(([k,n,u])=>{const j=judge(k,l[k],p);return Number.isFinite(l[k])?`<tr><td>${n}</td><td><b>${F(l[k],k==="ktv"?2:1)}</b> ${u}</td><td>${j?tag(j[1],j[0]):""}</td></tr>`:""}).join("")}</table>`:`<p class="mu">Nenhum exame lançado.</p>`;
+ openOv(p.nome,`<div class="card"><div class="row" style="justify-content:space-between"><div>${tag(p.mod)}${p.ac?tag(p.ac):""}${Number.isFinite(p.ps)?tag("Peso seco "+F(p.ps,1)+" kg"):""}${p.tu?tag(p.tu):""}</div><button class="btn sec sm" onclick="editPt('${p.id}')">Editar</button></div>${p.obs?`<p class="note" style="white-space:pre-wrap">${esc(p.obs)}</p>`:""}</div>
+ <h2>Últimos exames</h2><div class="card">${sum}</div>
+ ${ex.length>1?`<h2>Tendência</h2><div class="card"><select id="tk" onchange="trendK=this.value;drawTrend('${p.id}')">${EX.map(([k,n])=>`<option value="${k}"${k===trendK?" selected":""}>${n}</option>`).join("")}</select><div id="trend"></div></div>`:""}
+ <h2>Lançar exames do mês</h2><div class="card"><div class="fields"><label class="full">Data<input type="date" id="ed" value="${new Date().toISOString().slice(0,10)}"></label>${EX.map(([k,n,u])=>`<label>${n}${u?" ("+u+")":""}<input data-ex="${k}" inputmode="decimal"></label>`).join("")}</div><button class="btn" style="margin-top:10px" onclick="addEx('${p.id}')">Salvar exames</button></div>
+ ${ex.length?`<h2>Histórico</h2><div class="card" style="overflow-x:auto"><table><tr><th>Data</th>${EX.map(([,n])=>`<th>${n.split(" ")[0]}</th>`).join("")}<th></th></tr>${ex.map(e=>`<tr><td style="white-space:nowrap">${fmtD(e.d)}</td>${EX.map(([k])=>`<td>${Number.isFinite(e[k])?F(e[k],k==="ktv"?2:1):""}</td>`).join("")}<td><button class="btn dan sm" onclick="delEx('${p.id}','${e.id}')">×</button></td></tr>`).join("")}</table></div>`:""}`);
+ if(ex.length>1)drawTrend(p.id)}
+function addEx(id){const p=DB.pts.find(x=>x.id===id),e={id:uid(),d:$("#ed").value||new Date().toISOString().slice(0,10)};let n=0;document.querySelectorAll("[data-ex]").forEach(i=>{const v=N(i.value);if(Number.isFinite(v)){e[i.dataset.ex]=v;n++}});if(!n)return alert("Preencha ao menos um exame.");(p.ex=p.ex||[]).push(e);save();openPt(id)}
+function delEx(id,eid){if(!confirm("Apagar este lançamento?"))return;const p=DB.pts.find(x=>x.id===id);p.ex=p.ex.filter(e=>e.id!==eid);save();openPt(id)}
+const TGT={hb:[10,11.5],fer:[200,500],tsat:[20,50],ca:[8.4,10.2],p:[3.5,5.5],pth:[130,585],alb:[3.8,5],k:[3.5,5.5],ktv:[1.2,2],urr:[65,85]};
+function drawTrend(id){const p=DB.pts.find(x=>x.id===id),pts=[...p.ex].filter(e=>Number.isFinite(e[trendK])).sort((a,b)=>a.d<b.d?-1:1);const el=$("#trend");
+ if(pts.length<2){el.innerHTML=`<p class="note">Precisa de 2 ou mais lançamentos deste exame.</p>`;return}
+ const W=320,H=120,pl=34,pr=10,pt=10,pb=22,vs=pts.map(e=>e[trendK]),t=TGT[trendK];let lo=Math.min(...vs,t?t[0]:Infinity),hi=Math.max(...vs,t?t[1]:-Infinity);const pad=(hi-lo)*.12||1;lo-=pad;hi+=pad;
+ const x=i=>pl+i*(W-pl-pr)/(pts.length-1),y=v=>pt+(hi-v)*(H-pt-pb)/(hi-lo);
+ const band=t?`<rect x="${pl}" y="${y(t[1])}" width="${W-pl-pr}" height="${y(t[0])-y(t[1])}" fill="var(--okb)"/>`:"";
+ el.innerHTML=`<svg class="spark" viewBox="0 0 ${W} ${H}">${band}<text x="2" y="${y(hi-pad)+4}" font-size="10" fill="var(--mu)">${F(hi-pad,1)}</text><text x="2" y="${y(lo+pad)+4}" font-size="10" fill="var(--mu)">${F(lo+pad,1)}</text>
+ <polyline fill="none" stroke="var(--pr)" stroke-width="2.5" points="${pts.map((e,i)=>x(i)+","+y(e[trendK])).join(" ")}"/>${pts.map((e,i)=>`<circle cx="${x(i)}" cy="${y(e[trendK])}" r="3.5" fill="var(--pr)"/>`).join("")}
+ <text x="${pl}" y="${H-6}" font-size="10" fill="var(--mu)">${fmtD(pts[0].d)}</text><text x="${W-pr}" y="${H-6}" font-size="10" fill="var(--mu)" text-anchor="end">${fmtD(pts[pts.length-1].d)}</text></svg>${t?`<p class="note">Faixa verde = meta.</p>`:""}`}
+function exportDB(){const b=new Blob([JSON.stringify(DB,null,1)],{type:"application/json"}),f=new File([b],"nefroclinic-backup-"+new Date().toISOString().slice(0,10)+".json",{type:"application/json"});
+ if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:"Backup NefroClinic"}).catch(()=>{});else{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click()}}
+function importDB(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.pts))throw 0;if(!confirm("Substituir os pacientes deste aparelho pelos do backup ("+d.pts.length+")?"))return;DB=d;save();go("dial",true)}catch(e){alert("Arquivo inválido.")}};r.readAsText(f)}
+
+const METAS=`<details class="card"><summary>Metas KDIGO no paciente dialítico<small>Anemia, DMO, adequação, nutrição</small></summary><div class="bd"><table>
+<tr><th>Parâmetro</th><th>Meta / conduta</th></tr>
+<tr><td>Hemoglobina</td><td>Iniciar AEE se Hb &lt;10; manter 10–11,5; não buscar &gt;13 (AVC, trombose de acesso).</td></tr>
+<tr><td>Ferro</td><td>Repor ferro IV se Sat ≤30% e ferritina ≤500 (HD). Ferro deficiente: Sat &lt;20% ou ferritina &lt;200 (HD) / &lt;100 (DP).</td></tr>
+<tr><td>Fósforo</td><td>Reduzir em direção ao normal (3,5–5,5): dieta, quelante (sevelamer, carbonato de cálcio), adequação dialítica.</td></tr>
+<tr><td>Cálcio</td><td>Evitar hipercalcemia; banho de Ca 2,5–3,0 mEq/L.</td></tr>
+<tr><td>PTH</td><td>2–9× o limite superior (≈130–585 pg/mL): calcitriol/paricalcitol, cinacalcete; paratireoidectomia se refratário.</td></tr>
+<tr><td>Kt/V (HD 3x/sem)</td><td>spKt/V mínimo 1,2; alvo 1,4. URR ≥65%.</td></tr>
+<tr><td>Kt/V (DP)</td><td>Kt/V semanal ≥1,7 (diálise + função residual).</td></tr>
+<tr><td>Ganho interdialítico</td><td>Idealmente &lt;3–4,5% do peso seco; taxa de UF ≤10–13 mL/kg/h.</td></tr>
+<tr><td>Albumina</td><td>≥3,8–4,0 g/dL; queda sugere desnutrição/inflamação.</td></tr>
+<tr><td>Bicarbonato pré-HD</td><td>≥22 mEq/L.</td></tr></table>
+<h3 style="font-size:15px;margin:12px 0 4px">Rotina de exames</h3><ul><li>Mensal: Hb, Ca, P, K, Na, ureia pré/pós (Kt/V), albumina (trimestral em alguns serviços).</li><li>Trimestral: ferritina, Sat. transferrina, PTH, fosfatase alcalina.</li><li>Semestral: HBsAg, anti-HBs, anti-HCV, HIV (conforme RDC/serviço); anti-HBs para reforço vacinal.</li></ul></div></details>
+<details class="card"><summary>Prescrição de hemodiálise — referência<small>Parâmetros usuais de partida</small></summary><div class="bd"><table>
+<tr><td>Fluxo de sangue (Qb)</td><td>300–400 mL/min (FAV); 250–350 em cateter. 1ª sessão: 150–250 mL/min, 2 h (prevenir síndrome do desequilíbrio).</td></tr>
+<tr><td>Fluxo de dialisato (Qd)</td><td>500 mL/min (1,5–2× Qb).</td></tr>
+<tr><td>Tempo</td><td>≥4 h, 3x/semana.</td></tr>
+<tr><td>Banho de K</td><td>2 mEq/L se K pré &gt;5,5; 3 se K normal ou uso de digital; evitar 0–1.</td></tr>
+<tr><td>Banho de Na / bic.</td><td>Na 136–140; bicarbonato 32–35.</td></tr>
+<tr><td>Anticoagulação</td><td>Heparina 1.000–2.000 UI em bolus + 500–1.000 UI/h (suspender 30–60 min antes do fim); sem heparina se sangramento.</td></tr>
+<tr><td>Temperatura</td><td>35,5–36 °C se hipotensão intradialítica.</td></tr></table></div></details>`;
+
+/* ================= GUIAS ================= */
+const AEIOU=`<details class="card"><summary>Indicações de diálise de urgência (AEIOU)</summary><div class="bd"><ul>
+<li><b>A</b>cidose metabólica grave (pH &lt;7,1–7,15) refratária.</li>
+<li><b>E</b>letrólitos: hipercalemia refratária (K &gt;6,5 ou com ECG alterado).</li>
+<li><b>I</b>ntoxicações dialisáveis: metanol, etilenoglicol, lítio, salicilato, metformina (acidose lática), valproato. Mnemônico: "BLAST ME".</li>
+<li><b>O</b>verload: hipervolemia/edema agudo de pulmão refratário a diurético.</li>
+<li><b>U</b>remia sintomática: pericardite, encefalopatia, sangramento urêmico.</li></ul>
+<p class="note">Fora dessas situações, iniciar precocemente não reduziu mortalidade (STARRT-AKI, AKIKI).</p></div></details>
+<details class="card"><summary>IRA — abordagem<small>Pré-renal, renal e pós-renal</small></summary><div class="bd">
+<div class="flow"><b>Pré-renal:</b> hipovolemia, IC, cirrose (síndrome hepatorrenal), iECA/BRA, AINE. FENa &lt;1%, FEUreia &lt;35%, ureia/creatinina &gt;40, sedimento inocente.</div>
+<div class="flow"><b>Renal:</b> NTA (isquemia, sepse, contraste, aminoglicosídeo, rabdomiólise) — cilindros granulosos "marrom-barrento"; NIA (betalactâmicos, IBP, AINE) — leucocitúria, cilindros leucocitários, eosinofilia; GN — hematúria dismórfica, cilindros hemáticos; vascular — microangiopatia trombótica, ateroembolismo.</div>
+<div class="flow"><b>Pós-renal:</b> USG de rins e vias urinárias em toda IRA sem causa clara; sondagem vesical se retenção (HPB, bexiga neurogênica).</div>
+<h3 style="font-size:15px;margin:12px 0 4px">Bundle KDIGO</h3><ul><li>Suspender nefrotóxicos e ajustar doses.</li><li>Otimizar volemia e PAM (≥65 mmHg).</li><li>Evitar hiperglicemia; evitar contraste desnecessário.</li><li>Monitorar Cr e diurese; vigiar K, HCO₃ e volume.</li></ul></div></details>`;
+
+const SVGC=(inner)=>`<svg viewBox="0 0 64 64">${inner}</svg>`;
+const cast=(fill,dots)=>SVGC(`<rect x="10" y="22" width="44" height="20" rx="10" fill="${fill}" stroke="#6b7a90" stroke-width="1.5"/>${dots||""}`);
+const dotsF=(c,n=7,r=2.6)=>Array.from({length:n},(_,i)=>`<circle cx="${17+i*5}" cy="${28+(i%2)*8}" r="${r}" fill="${c}"/>`).join("");
+const SEDI=[
+[cast("#e9eef5"),"Cilindro hialino","Proteína de Tamm-Horsfall. Normal em pequeno número; aumenta com desidratação, exercício e diurético."],
+[cast("#d9c3a3",dotsF("#8a6a40",8,2)),"Cilindro granuloso (\"marrom-barrento\")","Células tubulares degeneradas: <b>necrose tubular aguda</b>."],
+[cast("#f6dede",dotsF("#c0392b",7,3)),"Cilindro hemático","Sangramento glomerular: <b>glomerulonefrite</b> (achado patognomônico)."],
+[cast("#e8eef8",dotsF("#5577aa",6,3.4)),"Cilindro leucocitário","Inflamação intersticial: <b>pielonefrite</b> ou <b>nefrite intersticial aguda</b>."],
+[SVGC(`<rect x="10" y="22" width="44" height="20" rx="3" fill="#f3ecd2" stroke="#8d7a3d" stroke-width="1.5"/><path d="M22 22l3 6-3 4 4 10M38 22l-2 7 3 5-3 8" stroke="#8d7a3d" stroke-width="1.2" fill="none"/>`),"Cilindro céreo","Bordas rombas e fissuras: estase tubular, <b>DRC avançada</b>."],
+[cast("#f4f1e6",dotsF("#c9a227",7,2.8)),"Cilindro graxo (\"cruz de malta\" na luz polarizada)","Lipidúria: <b>síndrome nefrótica</b>."],
+[SVGC(`<circle cx="32" cy="32" r="13" fill="#f6dede" stroke="#c0392b" stroke-width="1.5"/><circle cx="44" cy="22" r="4" fill="#f6dede" stroke="#c0392b" stroke-width="1.5"/><circle cx="21" cy="43" r="3.5" fill="#f6dede" stroke="#c0392b" stroke-width="1.5"/>`),"Hemácias dismórficas / acantócitos","Acantócitos ≥5% (hemácias com vesículas): origem <b>glomerular</b>."],
+[SVGC(`<path d="M32 14L48 32 32 50 16 32Z" fill="#eef3f8" stroke="#55708f" stroke-width="1.5"/><path d="M16 32H48M32 14V50" stroke="#55708f" stroke-width="1"/>`),"Oxalato de cálcio di-hidratado (\"envelope\")","Litíase comum; também dieta rica em oxalato."],
+[SVGC(`<rect x="22" y="14" width="20" height="36" rx="3" fill="#eef3f8" stroke="#55708f" stroke-width="1.5"/>`),"Oxalato de cálcio mono-hidratado (\"haltere\"/agulha)","Em IRA com acidose e gap osmolar: <b>etilenoglicol</b>."],
+[SVGC(`<path d="M18 40C22 22 42 22 46 40C40 34 24 34 18 40Z" fill="#f6e7b8" stroke="#b08a1e" stroke-width="1.5"/><path d="M22 44C26 30 40 30 44 44" fill="none" stroke="#b08a1e" stroke-width="1.5"/>`),"Ácido úrico (losangos/rosetas amarelados)","Urina ácida, <b>síndrome de lise tumoral</b>, gota."],
+[SVGC(`<path d="M18 24H46L52 32 46 40H18L12 32Z" fill="#eef3f8" stroke="#55708f" stroke-width="1.5"/><path d="M18 24L24 32 18 40M46 24L40 32 46 40" stroke="#55708f" fill="none"/>`),"Estruvita (\"tampa de caixão\")","Infecção por germe produtor de urease (<i>Proteus</i>): cálculo coraliforme."],
+[SVGC(`<path d="M32 14L47 23V41L32 50 17 41V23Z" fill="#eef3f8" stroke="#55708f" stroke-width="1.5"/>`),"Cistina (hexagonal)","Patognomônico de <b>cistinúria</b>."],
+];
+const GUIAS=`<details class="card"><summary>Síndrome nefrítica × nefrótica<small>Achados, causas e investigação</small></summary><div class="bd"><table>
+<tr><th></th><th>Nefrítica</th><th>Nefrótica</th></tr>
+<tr><td>Achados</td><td>Hematúria dismórfica, cilindros hemáticos, HAS, edema, oligúria, proteinúria &lt;3,5 g/dia</td><td>Proteinúria &gt;3,5 g/dia, albumina &lt;3 g/dL, edema, dislipidemia, lipidúria</td></tr>
+<tr><td>Complemento baixo</td><td>GN pós-estreptocócica (C3), lúpus (C3 e C4), GN membranoproliferativa/C3, crioglobulinemia (C4), endocardite</td><td>Raramente (lúpus classe V)</td></tr>
+<tr><td>Complemento normal</td><td>Nefropatia por IgA, vasculite ANCA, anti-MBG (Goodpasture)</td><td>Lesão mínima, GESF, membranosa, diabetes, amiloidose</td></tr></table>
+<h3 style="font-size:15px;margin:12px 0 4px">Investigação</h3><ul><li>EAS com dismorfismo, RAC ou proteinúria de 24 h, função renal, albumina, lipidograma.</li><li>C3, C4, FAN, anti-DNA, ANCA (MPO/PR3), anti-MBG, ASLO, crioglobulinas.</li><li>Sorologias: HBV, HCV, HIV, sífilis.</li><li>Eletroforese e imunofixação de proteínas séricas e urinárias + cadeias leves livres (≥50 anos ou suspeita de amiloidose/mieloma).</li><li>Anti-PLA2R (membranosa: positivo em ~70–80%; títulos altos podem dispensar biópsia).</li></ul>
+<div class="alert"><b>GN rapidamente progressiva</b> (perda de função em dias a semanas + sedimento nefrítico): urgência. Pedir ANCA e anti-MBG, biopsiar cedo e considerar pulso de metilprednisolona antes do resultado.</div>
+<h3 style="font-size:15px;margin:12px 0 4px">Quando biopsiar</h3><ul><li>Síndrome nefrótica no adulto (exceto diabetes típico ou anti-PLA2R com títulos altos e TFG preservada).</li><li>Síndrome nefrítica / GNRP.</li><li>IRA sem causa definida ou que não recupera.</li><li>Proteinúria &gt;0,5–1 g/dia persistente ou hematúria glomerular com proteinúria.</li><li>Disfunção do enxerto renal.</li></ul>
+<p class="note">Contraindicações relativas: rim único nativo, rins pequenos (&lt;9 cm), coagulopatia, PA não controlada, hidronefrose, infecção ativa.</p></div></details>
+<details class="card"><summary>Exame de urina e sedimento<small>Cilindros e cristais com desenho</small></summary><div class="bd">${SEDI.map(([s,t,d])=>`<div class="sedi">${s}<div><b>${t}</b><div class="note" style="margin:0">${d}</div></div></div>`).join("")}
+<p class="note">Desenhos esquemáticos para reconhecimento rápido; não substituem a microscopia.</p></div></details>
+<details class="card"><summary>Transplante renal<small>Tacrolimo, interações e profilaxias</small></summary><div class="bd">
+<h3 style="font-size:15px;margin:0 0 4px">Nível de tacrolimo (vale, ng/mL)</h3><table><tr><td>0–3 meses</td><td>8–12</td></tr><tr><td>3–12 meses</td><td>6–10</td></tr><tr><td>&gt;12 meses</td><td>5–8</td></tr></table><p class="note">Faixas usuais; seguir o protocolo do centro transplantador (indução, risco imunológico, esquema associado).</p>
+<h3 style="font-size:15px;margin:12px 0 4px">Interações que importam</h3>
+<div class="alert"><b>Aumentam</b> o nível (inibem CYP3A4/P-gp): fluconazol, voriconazol, posaconazol, claritromicina, eritromicina, diltiazem, verapamil, amiodarona, <b>nirmatrelvir/ritonavir</b> (pode elevar dramaticamente: discutir com o centro), letermovir, suco de toranja.</div>
+<div class="warn"><b>Reduzem</b> o nível (induzem CYP3A4): rifampicina, carbamazepina, fenitoína, fenobarbital, erva-de-são-joão.</div>
+<div class="info"><b>Somam nefrotoxicidade:</b> AINEs, aminoglicosídeos, anfotericina, contraste, vancomicina. <b>Somam mielotoxicidade</b> com micofenolato: valganciclovir, SMX-TMP, alopurinol + azatioprina (contraindicado).</div>
+<h3 style="font-size:15px;margin:12px 0 4px">Profilaxias usuais</h3><ul><li><b>Pneumocistose:</b> SMX-TMP 400/80 mg/dia por 6–12 meses.</li><li><b>CMV:</b> D+/R− → valganciclovir 3–6 meses (ajustar à TFG); R+ → profilaxia 3 meses ou terapia preemptiva por PCR.</li><li><b>Fungos:</b> nistatina oral nos primeiros meses (conforme centro).</li><li>Vacinas: sem vacinas de vírus vivo após o transplante.</li></ul>
+<h3 style="font-size:15px;margin:12px 0 4px">Disfunção do enxerto</h3><ul><li>Pré-renal/toxicidade por inibidor de calcineurina (checar nível), rejeição (celular/anticorpo — DSA), infecção (ITU, BK vírus), obstrução, estenose de artéria renal, recidiva da doença de base.</li><li>Biópsia do enxerto se causa não definida.</li></ul></div></details>
+<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 1.0 · ${new Date().getFullYear()}</p></div></details>`;
+
+/* ================= PÁGINAS / NAVEGAÇÃO ================= */
+const IC={
+renal:'<path d="M15 3c-3 0-6 2.5-6 7 0 2 1 3 1 4s-1 2-1 3.5C9 20 11 21 13 21c3 0 6-4 6-9s-1.5-9-4-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12H5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+dose:'<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12.5)" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5l4 6" stroke="currentColor" stroke-width="2"/>',
+ele:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 15h5M12 12.5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+dial:'<rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h3M13 12h3M8 16h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+guia:'<path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9h6M9 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
+const PAGES={
+renal:["Função renal","Renal",()=>`<h2>Taxa de filtração</h2>${calcsHTML({tfg:CALCS.tfg,tfgc:CALCS.tfgc,cg:CALCS.cg})}<h2>Doença renal crônica</h2>${calcsHTML({drc:CALCS.drc})}<h2>Injúria renal aguda</h2>${calcsHTML({ira:CALCS.ira,fe:CALCS.fe})}${AEIOU}`],
+dose:["Ajuste de dose","Doses",()=>dosesHTML(),()=>{$("#dm").value=dSt.mode;$("#dt").disabled=dSt.mode!=="tfg";renderDoses()}],
+ele:["Eletrólitos e ácido-base","Distúrbios",()=>`<h2>Ácido-base</h2>${calcsHTML({gaso:CALCS2.gaso,osm:CALCS2.osm})}<h2>Sódio</h2>${hnHTML()}${calcsHTML({nac:CALCS2.nac,fwd:CALCS2.fwd})}<h2>Potássio e cálcio</h2>${HIPERK}${calcsHTML({ca:CALCS2.ca})}`,()=>{hn={};hnCalc()}],
+dial:["Diálise","Diálise",()=>`<h2>Meus pacientes</h2>${ptsHTML()}<h2>Calculadoras</h2>${calcsHTML(CALCS3)}<h2>Referência</h2>${METAS}`],
+guia:["Guias","Guias",()=>GUIAS]};
+let cur="renal";
+function go(p,keep){const y=keep?scrollY:0;cur=p;const P=PAGES[p];$("#sub").textContent=P[0];$("#app").innerHTML=P[2]();P[3]&&P[3]();document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));scrollTo(0,y);try{localStorage.setItem(KEY+"_tab",p)}catch(e){}}
+$("#nav").innerHTML=Object.entries(PAGES).map(([k,v])=>`<button data-p="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${v[1]}</button>`).join("");
+$("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.p)});
+let t0;try{t0=localStorage.getItem(KEY+"_tab")}catch(e){}go(PAGES[t0]?t0:"renal");
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script></body></html>
