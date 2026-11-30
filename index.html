@@ -3,7 +3,7 @@
 :root{--bg:#F6F4F2;--c:#fff;--tx:#1c1917;--mu:#6b6560;--ln:#e7e2dd;--pr:#C2410C;--pr2:#FFF1E7;--ok:#1f8a4c;--okb:#e6f5ec;--wa:#8a6100;--wab:#fdf6d8;--rd:#b91c1c;--rdb:#fdeaea;--in:#faf8f6}
 @media(prefers-color-scheme:dark){:root{--bg:#141110;--c:#1f1a17;--tx:#f2ece7;--mu:#a8a09a;--ln:#352d28;--pr:#FB923C;--pr2:#3a2416;--okb:#123323;--wab:#35300f;--rdb:#3b1714;--in:#191513;--ok:#4cc77f;--wa:#e3c34a;--rd:#ff7b6b}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0 auto;max-width:600px;background:var(--bg);color:var(--tx);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body{margin:0 auto;max-width:600px;background:var(--bg);color:var(--tx);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:calc(136px + env(safe-area-inset-bottom,0px))}
 header{position:sticky;top:0;z-index:5;background:var(--c);border-bottom:1px solid var(--ln);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;gap:10px}
 header img{width:34px;height:34px;border-radius:9px}header h1{font-size:19px;margin:0;line-height:1.1}header small{display:block;color:var(--mu);font-size:12px;font-weight:400}
 main{padding:14px}
@@ -56,6 +56,9 @@ nav button svg{width:24px;height:24px}nav button.on{color:var(--pr);font-weight:
 .sedi{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;border-bottom:1px solid var(--ln);padding:8px 0}
 .sedi svg{width:64px;height:64px;background:var(--in);border-radius:10px}
 .flow{border-left:3px solid var(--pr);padding-left:10px;margin:6px 0}
+.rx{border:2px solid var(--pr);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--c)}.rxh{font-size:11px;letter-spacing:.08em;font-weight:800;color:var(--pr)}.rxl{font-size:18px;margin:3px 0}.rxp{margin-top:6px;padding-top:6px;border-top:1px dashed var(--ln)}
+#askb{position:fixed;right:max(14px,calc(50% - 286px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:11px 15px;background:var(--pr);color:#fff;font:inherit;font-weight:700;font-size:14px;box-shadow:0 4px 14px #0004;cursor:pointer}
+#askb svg{width:18px;height:18px}body.ovo #askb{display:none}
 .fn{border:2px solid var(--ln);border-radius:14px;padding:11px 12px;background:var(--c);font-size:15px}
 .fn.cur{border-color:var(--pr);box-shadow:0 0 0 3px var(--pr2)}.fq{font-weight:700;margin-bottom:6px}
 .fn.done{cursor:pointer;background:var(--in)}.fn.done .fq{font-weight:600;color:var(--mu);font-size:14px;margin-bottom:3px}.fa{font-weight:700;color:var(--pr)}.fa span{font-weight:500;font-size:12px;color:var(--mu);text-decoration:underline;margin-left:4px}
@@ -69,6 +72,7 @@ nav button svg{width:24px;height:24px}nav button.on{color:var(--pr);font-weight:
 <header><img src="icon-192.png" alt=""><div><h1>NefroClinic</h1><small id="sub">Função renal</small></div></header>
 <main id="app"></main>
 <nav><div id="nav"></div></nav>
+<button id="askb" onclick="openAsk()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Pergunte ao Claude</button>
 <div id="ov"><div class="top"><button class="btn sec sm" onclick="closeOv()">‹ Voltar</button><b id="ovt"></b></div><div class="in" id="ovb"></div></div>
 <script>
 "use strict";
@@ -146,11 +150,21 @@ ca:{t:"Cálcio corrigido pela albumina",f:[["ca","Cálcio total (mg/dL)"],["alb"
  c:v=>{if(!ok(v.ca,v.alb))return"";const c=v.ca+.8*(4-v.alb);return`<div class="out"><div class="big">${F(c,1)} <small>mg/dL</small></div></div><p class="note">Em DRC/diálise a correção é imprecisa: prefira cálcio iônico.</p>`}},
 fwd:{t:"Déficit de água livre (hipernatremia)",f:[["na","Na atual (mEq/L)"],["wt","Peso (kg)"],["age","Idade"],["sex","Sexo","sel",SEX]],
  c:v=>{if(!ok(v.na,v.wt,v.age))return"";const tbw=v.wt*tbwF(v.sex,v.age),d=tbw*(v.na/140-1);return`<div class="out"><div class="big">${F(d,1)} <small>L</small></div>ACT estimada: ${F(tbw,1)} L</div><p class="note">Somar perdas contínuas. Na hipernatremia crônica, reduzir no máximo ~10 mEq/L em 24 h.</p>`}},
-nac:{t:"Correção do sódio — Adrogué-Madias",s:"Quanto cada litro da solução muda o Na",f:[["na","Na atual (mEq/L)"],["wt","Peso (kg)"],["age","Idade"],["sex","Sexo","sel",SEX],["sol","Solução","sel",[["513","NaCl 3% (513)"],["154","SF 0,9% (154)"],["130|4","Ringer lactato (130 + K 4)"],["77","NaCl 0,45% (77)"],["0","SG 5% (0)"]]],["meta","Variação desejada em 24 h (mEq/L)"]],
- c:v=>{if(!ok(v.na,v.wt,v.age))return"";const tbw=v.wt*tbwF(v.sex,v.age),[sn,sk]=String(v.sol).split("|").map(Number),inf=sn+(sk||0),d=(inf-v.na)/(tbw+1);
- let h=`<div class="out"><div class="big">${d>0?"+":""}${F(d,1)} <small>mEq/L por litro</small></div>`;
- if(Number.isFinite(v.meta)&&Math.abs(d)>.01){const vol=v.meta/d;h+=vol>0?`Volume para ${F(v.meta,0)} mEq/L: <b>${F(vol*1000,0)} mL</b> (${F(vol*1000/24,0)} mL/h em 24 h)`:"Essa solução move o Na no sentido oposto."}
- return h+`</div><div class="warn">Hiponatremia: limite de <b>8 mEq/L em 24 h</b> se alto risco de desmielinização (Na ≤105, etilismo, desnutrição, hipocalemia, cirrose); até 10–12 nos demais. Fórmula não considera diurese — dosar Na a cada 2–4 h.</div>`}},
+nac:{t:"Correção do sódio — Adrogué-Madias",s:"Calcula a prescrição: soro, volume e velocidade",f:[["na","Na atual (mEq/L)"],["wt","Peso (kg)"],["age","Idade"],["sex","Sexo","sel",SEX],["sol","Solução","sel",[["513","NaCl 3% (513)"],["154","SF 0,9% (154)"],["130|4","Ringer lactato (130 + K 4)"],["77","NaCl 0,45% (77)"],["0","SG 5% (0)"]]],["meta","Quanto quer mudar o Na (mEq/L; negativo para baixar)"],["h","Em quantas horas (padrão 24)"]],
+ c:v=>{if(!ok(v.na,v.wt,v.age))return"";const SN={"513":"NaCl 3%","154":"SF 0,9%","130|4":"Ringer lactato","77":"NaCl 0,45%","0":"SG 5%"},nome=SN[v.sol];
+ const tbw=v.wt*tbwF(v.sex,v.age),[sn,sk]=String(v.sol).split("|").map(Number),inf=sn+(sk||0),d=(inf-v.na)/(tbw+1),h=Number.isFinite(v.h)&&v.h>0?v.h:24;
+ let o=`<div class="out">Cada 1 litro de <b>${nome}</b> muda o Na em <b>${d>0?"+":""}${F(d,1)} mEq/L</b> <span class="note">(água corporal total estimada: ${F(tbw,1)} L)</span></div>`;
+ if(!Number.isFinite(v.meta))return o+`<p class="note">Informe quanto quer mudar o Na para ver a prescrição pronta.</p>`;
+ if(Math.abs(d)<.01||v.meta/d<=0)return o+`<div class="alert">${nome} move o Na no sentido <b>contrário</b> ao desejado (Na do soro ${v.meta>0?"menor":"maior"} que o do paciente). Escolha outra solução.</div>`;
+ const vol=Math.ceil(v.meta/d*1000/10)*10,rate=vol/h;
+ o+=`<div class="rx"><div class="rxh">PRESCRIÇÃO SUGERIDA</div><div class="rxl"><b>${nome} ${F(vol,0)} mL IV em ${F(h,0)} h</b></div><div>Bomba de infusão a <b>${F(rate,0)} mL/h</b></div><div class="note" style="margin-top:4px">Objetivo: Na de ${F(v.na,0)} → ${F(v.na+v.meta,0)} mEq/L</div>`;
+ if(v.sol==="513"){const x=Math.round(vol*.1099),y=vol-x;o+=`<div class="rxp"><b>Preparo:</b> SF 0,9% ${F(y,0)} mL + NaCl 20% ${F(x,0)} mL <span class="note">(≈ 3%)</span></div>`}
+ o+=`</div>`;
+ const lim=v.meta>0?8:10;if(Math.abs(v.meta)>lim)o+=`<div class="alert">Meta acima do limite seguro: ${v.meta>0?"na hiponatremia, até <b>8 mEq/L em 24 h</b> se alto risco (Na ≤105, etilismo, desnutrição, hipocalemia, cirrose) e 10–12 nos demais":"na hipernatremia crônica, reduzir no máximo <b>~10 mEq/L em 24 h</b>"}.</div>`;
+ if(v.sol==="513")o+=`<div class="info">NaCl 3% contínuo é para hiponatremia <b>moderada a grave sintomática</b>. Convulsão ou rebaixamento: usar o <b>bolus de 150 mL em 20 min</b> (fluxograma de hiponatremia), não esta infusão. Pode correr em acesso periférico.</div>`;
+ if(v.sol==="154"&&v.meta>0)o+=`<div class="info">SF 0,9% só corrige se a hiponatremia for <b>hipovolêmica</b>. Na SIADH pode piorar o Na — trate com restrição hídrica.</div>`;
+ o+=`<div class="warn"><b>Reavaliar:</b> dosar Na ${v.sol==="513"?"a cada 2–4 h":"a cada 4–6 h"}. A fórmula não conta a diurese: se o Na subir mais que o previsto (diurese aquosa), parar a infusão e reavaliar. Somar perdas contínuas na hipernatremia.</div>`;
+ return o}},
 };
 const CALCS3={
 ktv:{t:"Kt/V (Daugirdas II) e URR",s:"Adequação da hemodiálise",f:[["pre","Ureia pré (mg/dL)"],["pos","Ureia pós (mg/dL)"],["t","Duração (h)"],["uf","UF (L)"],["w","Peso pós (kg)"]],
@@ -410,7 +424,7 @@ function ptsHTML(){const act=DB.pts.filter(p=>!p.del),tr=DB.pts.filter(p=>p.del)
  <p class="note">Os dados ficam só neste aparelho. Use "Exportar" para backup.</p>`}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function openOv(t,h){$("#ovt").textContent=t;$("#ovb").innerHTML=h;$("#ov").classList.add("on");document.body.classList.add("ovo");$("#ov").scrollTop=0}
-function closeOv(){$("#ov").classList.remove("on");document.body.classList.remove("ovo");if(cur==="dial")go("dial",true)}
+function closeOv(){$("#ov").classList.remove("on");document.body.classList.remove("ovo");if(cur==="dial"&&$("#ovt").textContent!=="Pergunte ao Claude")go("dial",true)}
 function editPt(id){const p=DB.pts.find(x=>x.id===id)||{mod:"HD"};
  openOv(id?"Editar paciente":"Novo paciente",`<div class="card"><div class="fields">
  <label class="full">Nome (primeiro nome + iniciais)<input id="pn" value="${esc(p.nome)}" placeholder="Maria A. S."></label>
@@ -519,7 +533,27 @@ const GUIAS=`<details class="card"><summary>Síndrome nefrítica × nefrótica<s
 <div class="info"><b>Somam nefrotoxicidade:</b> AINEs, aminoglicosídeos, anfotericina, contraste, vancomicina. <b>Somam mielotoxicidade</b> com micofenolato: valganciclovir, SMX-TMP, alopurinol + azatioprina (contraindicado).</div>
 <h3 style="font-size:15px;margin:12px 0 4px">Profilaxias usuais</h3><ul><li><b>Pneumocistose:</b> SMX-TMP 400/80 mg/dia por 6–12 meses.</li><li><b>CMV:</b> D+/R− → valganciclovir 3–6 meses (ajustar à TFG); R+ → profilaxia 3 meses ou terapia preemptiva por PCR.</li><li><b>Fungos:</b> nistatina oral nos primeiros meses (conforme centro).</li><li>Vacinas: sem vacinas de vírus vivo após o transplante.</li></ul>
 <h3 style="font-size:15px;margin:12px 0 4px">Disfunção do enxerto</h3><ul><li>Pré-renal/toxicidade por inibidor de calcineurina (checar nível), rejeição (celular/anticorpo — DSA), infecção (ITU, BK vírus), obstrução, estenose de artéria renal, recidiva da doença de base.</li><li>Biópsia do enxerto se causa não definida.</li></ul></div></details>
-<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 1.3 · ${new Date().getFullYear()}</p></div></details>`;
+<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 1.4 · ${new Date().getFullYear()}</p></div></details>`;
+
+
+/* ================= PERGUNTE AO CLAUDE ================= */
+function screenCtx(){const out=[];
+ document.querySelectorAll("#app details.calc[open]").forEach(d=>{const t=d.querySelector("summary").childNodes[0].textContent.trim(),f=[];
+  d.querySelectorAll("label").forEach(l=>{const i=l.querySelector("[data-k]");if(!i)return;const val=i.tagName==="SELECT"?i.options[i.selectedIndex].text:i.value;if(val)f.push(l.childNodes[0].textContent.trim()+": "+val)});
+  const r=d.querySelector(".res").innerText.trim();if(f.length||r)out.push("["+t+"]\n"+f.join("; ")+(r?"\nResultado no app: "+r.replace(/\n+/g," | "):""))});
+ document.querySelectorAll("#app [id^=fl_]").forEach(el=>{if(!el.closest("details").open)return;const id=el.id.slice(3),st=FS[id];if(!st||st.p.length<2)return;const f=FLOWS[id];
+  out.push("[Fluxograma: "+f.t+"]\n"+st.p.map((k,i)=>{const n=f.N[k];return n.q?(st.c[i]?n.q+" → "+st.c[i]:""):""}).filter(Boolean).join("\n"))});
+ return out.join("\n\n")}
+function askPrompt(){const q=$("#aq").value.trim(),inc=$("#aqi")&&$("#aqi").checked,c=inc?ASKC:"";
+ return"Sou médico residente de clínica médica no Brasil e estou usando um app de apoio em nefrologia. Responda em português, de forma prática e objetiva, citando diretrizes (KDIGO etc.) quando relevante e deixando claras as incertezas."+(c?"\n\nO QUE ESTÁ NA TELA DO APP (sem identificação de paciente):\n"+c:"")+"\n\nPERGUNTA:\n"+(q||"(escreva aqui a pergunta)")}
+let ASKC="";
+function openAsk(){const c=ASKC=screenCtx();openOv("Pergunte ao Claude",`<div class="card"><label class="full">Sua dúvida<textarea id="aq" rows="5" placeholder="Ex.: Posso usar NaCl 3% em acesso periférico? Como ajusto se o Na subir rápido?"></textarea></label>
+ ${c?`<label style="flex-direction:row;align-items:center;gap:8px;margin-top:10px;color:var(--tx)"><input type="checkbox" id="aqi" checked style="width:auto">Incluir o que está aberto na tela</label><pre class="note" style="white-space:pre-wrap;background:var(--in);padding:8px;border-radius:8px;max-height:160px;overflow:auto">${esc(c)}</pre>`:`<p class="note">Dica: se abrir uma calculadora ou fluxograma antes, os dados vão junto com a pergunta.</p>`}
+ <button class="btn" style="margin-top:10px;width:100%" onclick="askGo()">Abrir no Claude</button>
+ <p class="note">Abre o app ou o site do Claude com a pergunta pronta. Não coloque nome nem dados que identifiquem o paciente.</p></div>`);setTimeout(()=>$("#aq").focus(),50)}
+async function askGo(){if(!$("#aq").value.trim()){alert("Escreva a pergunta.");return}const q=askPrompt(),u="https://claude.ai/new?q="+encodeURIComponent(q);
+ if(u.length>7000){try{await navigator.clipboard.writeText(q)}catch(e){}alert("Texto longo: foi copiado. No Claude, cole e envie.");window.open("https://claude.ai/new","_blank","noopener");return}
+ window.open(u,"_blank","noopener")}
 
 /* ================= PÁGINAS / NAVEGAÇÃO ================= */
 const IC={

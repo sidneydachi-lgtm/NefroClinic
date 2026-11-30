@@ -1,5 +1,5 @@
 // NefroClinic — service worker. Para publicar uma versão nova, basta trocar o index.html (rede primeiro).
-const V = "nefroclinic-v6";
+const V = "nefroclinic-v7";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
