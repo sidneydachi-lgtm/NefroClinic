@@ -41,7 +41,7 @@ nav button svg{width:24px;height:24px}nav button.on{color:var(--pr);font-weight:
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{white-space:nowrap;border:1px solid var(--ln);background:var(--c);color:var(--tx);border-radius:99px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}.chip.on{background:var(--pr);color:#fff;border-color:var(--pr)}
-.drug h3{margin:0 0 2px;font-size:16px}.drug .cl{font-size:12px;color:var(--mu)}
+.drug{margin-bottom:6px}.drug>summary{padding-top:10px!important;padding-bottom:10px!important}.cdose{display:block;margin-top:5px;font-weight:600;font-size:14px;color:var(--pr);background:var(--pr2);border-radius:8px;padding:5px 8px}.cdose.nd{color:var(--mu);font-weight:500}
 .grid{display:grid;grid-template-columns:52px repeat(3,1fr);gap:3px;font-size:12px;text-align:center;margin-top:8px}
 .grid div{padding:7px 2px;border-radius:6px}.grid .h{color:var(--mu);font-weight:600}
 .g-g{background:#cfead8;color:#145c33}.g-y{background:#fbefb0;color:#6b5300}.g-o{background:#f8cf9f;color:#7a3d00}.g-r{background:#f2a39b;color:#6e1610}.g-dr{background:#c9483c;color:#fff}
@@ -216,8 +216,42 @@ const D=[
 ["Espironolactona","Cardiovascular",[[45,1e3,"Dose habitual, K monitorado"],[30,45,"12,5–25 mg/dia ou dias alternados; K e Cr frequentes"],[0,30,"Evitar (hipercalemia)"]],"Evitar","","","Suspender se K >5,5."],
 ["Digoxina","Cardiovascular",[[50,1e3,"0,125–0,25 mg/dia"],[10,50,"0,0625–0,125 mg/dia; guiar por nível"],[0,10,"0,0625 mg/dia ou dias alternados; guiar por nível"]],"0,0625 mg 3x/semana ou dias alternados; nível sérico","0,0625 mg dias alternados","","Nível alvo 0,5–0,9 ng/mL; hipocalemia potencializa toxicidade."],
 ["Metoclopramida","Outros",[[40,1e3,"Dose habitual"],[0,40,"50% da dose"]],"50% da dose","50% da dose","","Risco de sintomas extrapiramidais."],
+["Valaciclovir (zóster 1 g 8/8h)","Antiviral",[[50,1e3,"1 g 8/8h"],[30,50,"1 g 12/12h"],[10,30,"1 g 24/24h"],[0,10,"500 mg 24/24h"]],"500 mg 24/24h, após a HD","500 mg 24/24h","","Neurotoxicidade (confusão, alucinações) em DRC com dose cheia."],
+["Ganciclovir IV (indução 5 mg/kg 12/12h)","Antiviral",[[70,1e3,"5 mg/kg 12/12h"],[50,70,"2,5 mg/kg 12/12h"],[25,50,"2,5 mg/kg 24/24h"],[10,25,"1,25 mg/kg 24/24h"],[0,10,"1,25 mg/kg 3x/semana"]],"1,25 mg/kg 3x/semana, após a HD","1,25 mg/kg 3x/semana","2,5 mg/kg 24/24h","Mielotóxico; manutenção = metade das doses de indução."],
+["Valganciclovir (profilaxia 900 mg/dia)","Antiviral",[[60,1e3,"900 mg 24/24h"],[40,60,"450 mg 24/24h"],[25,40,"450 mg 48/48h"],[10,25,"450 mg 2x/semana"],[0,10,"Comprimido não recomendado (ver bula da solução oral)"]],"Comprimido não recomendado; preferir ganciclovir IV","","","Tratamento (indução) = dobro das doses de profilaxia."],
+["Tenofovir (TDF)","Antiviral",[[50,1e3,"300 mg 24/24h"],[30,50,"300 mg 48/48h"],[10,30,"300 mg 2x/semana (a cada 72–96 h)"],[0,10,"Não recomendado (fora de diálise)"]],"300 mg 1x/semana, após a HD","","","Nefrotóxico (Fanconi, ATR proximal). TAF tem menos toxicidade renal."],
+["Cefazolina","Betalactâmico",[[35,1e3,"1–2 g 8/8h"],[11,35,"1 g 12/12h"],[0,11,"1 g 24/24h"]],"2 g após cada HD (3x/semana)","0,5 g 12/12h","1–2 g 12/12h",""],
+["Ertapenem","Betalactâmico",[[30,1e3,"1 g 24/24h"],[0,30,"500 mg 24/24h"]],"500 mg 24/24h (se dado até 6 h antes da HD, suplementar 150 mg após)","500 mg 24/24h","",""],
+["Claritromicina","Outros antimicrobianos",[[30,1e3,"Dose habitual"],[0,30,"50% da dose"]],"50% da dose, após a HD","50% da dose","","Inibe CYP3A4: eleva tacrolimo, colchicina, estatinas."],
+["Daptomicina","Outros antimicrobianos",[[30,1e3,"4–6 mg/kg 24/24h"],[0,30,"4–6 mg/kg 48/48h"]],"4–6 mg/kg 48/48h, após a HD","4–6 mg/kg 48/48h","8 mg/kg 48/48h","Dosar CPK semanal; suspender estatina."],
+["Sem ajuste renal (antimicrobianos)","Outros antimicrobianos",[[0,1e3,"Oxacilina, ceftriaxona, clindamicina, azitromicina, doxiciclina, linezolida, moxifloxacino, metronidazol, micafungina, isoniazida, rifampicina"]],"Sem ajuste; dar após a HD os que são dialisáveis (metronidazol)","Sem ajuste","Sem ajuste","Linezolida: plaquetopenia mais frequente em DRC."],
+["Tuberculose (etambutol, pirazinamida)","Outros antimicrobianos",[[30,1e3,"Dose diária habitual"],[0,30,"Etambutol 15–25 mg/kg 3x/semana; pirazinamida 25–35 mg/kg 3x/semana"]],"Mesmas doses 3x/semana, após a HD","","","Isoniazida e rifampicina sem ajuste. Etambutol acumula: risco de neurite óptica."],
+["Voriconazol","Antifúngico",[[50,1e3,"Dose habitual (IV ou VO)"],[0,50,"Preferir VO; IV acumula o veículo (ciclodextrina)"]],"Preferir VO","Preferir VO","","Interação forte com tacrolimo."],
+["Anfotericina B","Antifúngico",[[0,1e3,"Sem ajuste de dose; nefrotóxica"]],"Sem ajuste","Sem ajuste","Sem ajuste","Preferir formulação lipossomal; hidratar com SF; repor K e Mg."],
+["Edoxabana (FA)","Anticoagulante",[[50,1e3,"60 mg/dia"],[15,50,"30 mg/dia"],[0,15,"Evitar"]],"Evitar","Evitar","","Nos EUA, não recomendada com ClCr >95 (menor eficácia)."],
+["Fondaparinux","Anticoagulante",[[50,1e3,"Dose habitual"],[30,50,"Cautela (profilaxia: considerar 1,5 mg/dia)"],[0,30,"Contraindicado"]],"Contraindicado","Contraindicado","",""],
+["Heparina não fracionada / varfarina","Anticoagulante",[[0,1e3,"Sem ajuste renal"]],"Sem ajuste","Sem ajuste","Sem ajuste","Anticoagulantes de escolha na DRC avançada. Varfarina: INR mais lábil."],
+["Levetiracetam","Neurológico",[[80,1e3,"500–1.500 mg 12/12h"],[50,80,"500–1.000 mg 12/12h"],[30,50,"250–750 mg 12/12h"],[0,30,"250–500 mg 12/12h"]],"500–1.000 mg 24/24h + 250–500 mg após cada HD","500–1.000 mg 24/24h","250–750 mg 12/12h",""],
+["Lacosamida","Neurológico",[[30,1e3,"Dose habitual"],[0,30,"Máx. 300 mg/dia"]],"Máx. 300 mg/dia + suplemento de até 50% após a HD","Máx. 300 mg/dia","",""],
+["Topiramato","Neurológico",[[70,1e3,"Dose habitual"],[0,70,"50% da dose"]],"50% da dose + suplemento após a HD","","","Favorece litíase e acidose metabólica."],
+["Memantina","Neurológico",[[30,1e3,"Até 10 mg 12/12h"],[5,30,"Máx. 5 mg 12/12h"],[0,5,"Evitar"]],"Evitar","","",""],
+["Risperidona","Neurológico",[[30,1e3,"Dose habitual"],[0,30,"Iniciar 0,5 mg 12/12h; titular devagar"]],"Iniciar 0,5 mg 12/12h","","",""],
+["Paracetamol","Analgésico",[[10,1e3,"Sem ajuste"],[0,10,"Intervalo mínimo de 6/6h"]],"Sem ajuste (intervalo mínimo 6/6h)","Sem ajuste","Sem ajuste","Analgésico de escolha na DRC."],
+["Codeína","Analgésico",[[30,1e3,"Cautela"],[0,30,"Evitar (metabólitos acumulam)"]],"Evitar","Evitar","",""],
+["Oxicodona / hidromorfona","Analgésico",[[30,1e3,"Dose habitual"],[0,30,"Reduzir 25–50% e aumentar intervalo"]],"Hidromorfona com cautela; oxicodona: evitar","Cautela","","Preferir fentanil ou metadona na DRC avançada."],
+["Famotidina","Outros",[[50,1e3,"Dose habitual"],[0,50,"50% da dose (ou intervalo de 36–48 h)"]],"20 mg 24/24h ou 48/48h","20 mg 24/24h","","Confusão mental por acúmulo em idosos."],
+["Metotrexato (dose baixa)","Outros",[[60,1e3,"Dose habitual"],[30,60,"Reduzir 50%"],[0,30,"Evitar"]],"Contraindicado","Contraindicado","","Mielotoxicidade grave por acúmulo."],
+["Febuxostate","Outros",[[30,1e3,"40–80 mg/dia"],[0,30,"Máx. 40 mg/dia"]],"Máx. 40 mg/dia","","","Alternativa ao alopurinol."],
+["Bisfosfonatos","Outros",[[35,1e3,"Dose habitual"],[0,35,"Evitar (alendronato, ácido zoledrônico)"]],"Evitar","Evitar","","Na DRC G4–G5, investigar doença óssea antes (DMO-DRC)."],
+["Antiácidos e laxantes com Mg, Al ou fosfato","Outros",[[30,1e3,"Uso eventual"],[0,30,"Evitar"]],"Evitar","Evitar","","Hipermagnesemia, toxicidade por alumínio; enema de fosfato causa nefropatia aguda por fosfato."],
+["Atenolol","Cardiovascular",[[35,1e3,"Dose habitual"],[15,35,"Máx. 50 mg/dia"],[0,15,"Máx. 25 mg/dia"]],"25–50 mg após a HD","","","Metoprolol e carvedilol não precisam de ajuste."],
+["iECA (enalapril, captopril)","Cardiovascular",[[30,1e3,"Dose habitual"],[0,30,"Iniciar com dose baixa (enalapril 2,5 mg/dia) e titular com K e Cr"]],"Dialisáveis: dar após a HD","","","Aceitar queda de até 30% da creatinina. BRA não precisam de ajuste de dose."],
+["Furosemida","Cardiovascular",[[60,1e3,"Dose habitual"],[30,60,"Doses maiores para o mesmo efeito"],[0,30,"Dose-teto maior (até 160–200 mg IV em bolus)"]],"Útil só com diurese residual","Útil com diurese residual","","Com TFG baixa, menos droga chega ao túbulo: aumentar a dose, não a frequência."],
+["Tiazídicos","Cardiovascular",[[30,1e3,"Dose habitual"],[0,30,"Hidroclorotiazida pouco eficaz isolada; clortalidona 12,5–50 mg funciona até G4"]],"Ineficazes","","","Clortalidona reduziu PA em DRC G4 (CLICK). Vigiar hiponatremia e hipocalemia."],
+["Agonistas GLP-1 (semaglutida, liraglutida, dulaglutida)","Antidiabético",[[0,1e3,"Sem ajuste de dose"]],"Sem ajuste (dados limitados)","","","Exenatida: evitar se ClCr <30. Náusea e vômitos podem precipitar IRA pré-renal."],
 ];
-const DCL=["Todos",...new Set(D.map(d=>d[1]))];
+D.sort((a,b)=>a[0].localeCompare(b[0],"pt"));
+const DCL=["Todos",...[...new Set(D.map(d=>d[1]))].sort((a,b)=>a.localeCompare(b,"pt"))];
 let dSt={q:"",cl:"Todos",mode:"tfg",tfg:""};
 function dosesHTML(){return`<div class="card"><div class="fields"><label class="full">Buscar medicamento<input id="dq" placeholder="ex.: meropenem" value="${esc(dSt.q)}" autocomplete="off"></label>
 <label>Situação<select id="dm"><option value="tfg">Pela TFG/ClCr</option><option value="hd">Hemodiálise</option><option value="dp">Diálise peritoneal</option><option value="crrt">CRRT</option></select></label>
@@ -226,10 +260,13 @@ function dosesHTML(){return`<div class="card"><div class="fields"><label class="
 <p class="disc">Doses para adultos. Confira sempre a bula e o protocolo da instituição; ajuste ao peso, ao sítio da infecção e ao nível sérico.</p>`}
 function renderDoses(){const q=dSt.q.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase(),t=N(dSt.tfg),m=dSt.mode;
  const L=D.filter(d=>(dSt.cl==="Todos"||d[1]===dSt.cl)&&d[0].normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().includes(q));
- $("#dl").innerHTML=L.length?L.map(([n,c,r,hd,dp,cr,o])=>{
+ const curDose=(r,hd,dp,cr)=>m==="hd"?hd:m==="dp"?dp:m==="crrt"?cr:Number.isFinite(t)?(r.find(([a,b])=>t>=a&&t<b)||[])[2]:"";
+ const open=q&&L.length<=2;
+ $("#dl").innerHTML=(L.length?`<p class="note" style="margin:0 4px 8px">${L.length} medicamento${L.length>1?"s":""}${Number.isFinite(t)||m!=="tfg"?" · a dose da situação escolhida aparece embaixo do nome":" · informe a TFG para ver a dose sem abrir"}</p>`:"")+(L.length?L.map(([n,c,r,hd,dp,cr,o])=>{
+  const cd=curDose(r,hd,dp,cr);
   const rows=r.map(([a,b,x])=>`<tr class="${m==="tfg"&&Number.isFinite(t)&&t>=a&&t<b?"hit":""}"><td style="white-space:nowrap;width:1%">${a===0&&b>=1e3?"Qualquer":b>=1e3?"≥ "+a:a===0?"< "+b:a+"–"+b}</td><td>${x}</td></tr>`).join("");
   const ex=[["hd","Hemodiálise",hd],["dp","Diálise peritoneal",dp],["crrt","CRRT",cr]].filter(e=>e[2]).map(e=>`<tr class="${m===e[0]?"hit":""}"><td style="white-space:nowrap">${e[1]}</td><td>${e[2]}</td></tr>`).join("");
-  return`<div class="card drug"><h3>${n}</h3><div class="cl">${c}</div><table><tr><th>TFG/ClCr</th><th>Dose</th></tr>${rows}${ex}</table>${o?`<p class="note">${o}</p>`:""}</div>`}).join(""):`<div class="card mu">Nenhum medicamento encontrado.</div>`}
+  return`<details class="card drug"${open?" open":""}><summary>${n}<small>${c}</small>${cd?`<span class="cdose">${cd}</span>`:(m!=="tfg"?`<span class="cdose nd">Sem dado para esta situação — veja a bula</span>`:"")}</summary><div class="bd"><table><tr><th>TFG/ClCr</th><th>Dose</th></tr>${rows}${ex}</table>${o?`<p class="note">${o}</p>`:""}</div></details>`}).join(""):`<div class="card mu">Nenhum medicamento encontrado.</div>`)}
 document.addEventListener("input",e=>{if(e.target.id==="dq"){dSt.q=e.target.value;renderDoses()}if(e.target.id==="dt"){dSt.tfg=e.target.value;renderDoses()}});
 document.addEventListener("change",e=>{if(e.target.id==="dm"){dSt.mode=e.target.value;$("#dt").disabled=dSt.mode!=="tfg";renderDoses()}});
 document.addEventListener("click",e=>{const b=e.target.closest("#dcl .chip");if(!b)return;dSt.cl=b.dataset.c;document.querySelectorAll("#dcl .chip").forEach(x=>x.classList.toggle("on",x===b));renderDoses()});
@@ -480,7 +517,7 @@ const GUIAS=`<details class="card"><summary>Síndrome nefrítica × nefrótica<s
 <div class="info"><b>Somam nefrotoxicidade:</b> AINEs, aminoglicosídeos, anfotericina, contraste, vancomicina. <b>Somam mielotoxicidade</b> com micofenolato: valganciclovir, SMX-TMP, alopurinol + azatioprina (contraindicado).</div>
 <h3 style="font-size:15px;margin:12px 0 4px">Profilaxias usuais</h3><ul><li><b>Pneumocistose:</b> SMX-TMP 400/80 mg/dia por 6–12 meses.</li><li><b>CMV:</b> D+/R− → valganciclovir 3–6 meses (ajustar à TFG); R+ → profilaxia 3 meses ou terapia preemptiva por PCR.</li><li><b>Fungos:</b> nistatina oral nos primeiros meses (conforme centro).</li><li>Vacinas: sem vacinas de vírus vivo após o transplante.</li></ul>
 <h3 style="font-size:15px;margin:12px 0 4px">Disfunção do enxerto</h3><ul><li>Pré-renal/toxicidade por inibidor de calcineurina (checar nível), rejeição (celular/anticorpo — DSA), infecção (ITU, BK vírus), obstrução, estenose de artéria renal, recidiva da doença de base.</li><li>Biópsia do enxerto se causa não definida.</li></ul></div></details>
-<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 1.1 · ${new Date().getFullYear()}</p></div></details>`;
+<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 1.2 · ${new Date().getFullYear()}</p></div></details>`;
 
 /* ================= PÁGINAS / NAVEGAÇÃO ================= */
 const IC={
