@@ -574,4 +574,5 @@ $("#nav").innerHTML=Object.entries(PAGES).map(([k,v])=>`<button data-p="${k}"><s
 $("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.p)});
 let t0;try{t0=localStorage.getItem(KEY+"_tab")}catch(e){}go(PAGES[t0]?t0:"renal");
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-</script></body></html>
+</script><a id="hubBack" href="/" aria-label="Voltar ao início dos apps" style="position:fixed;left:0;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;align-items:center;gap:4px;padding:6px 10px 6px 7px;background:rgba(15,21,32,.7);color:#fff;font:600 12px/1 system-ui,sans-serif;text-decoration:none;border-radius:0 20px 20px 0;box-shadow:0 2px 8px rgba(0,0,0,.25)">← Início</a>
+</body></html>
