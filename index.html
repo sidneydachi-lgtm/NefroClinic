@@ -590,7 +590,7 @@ const GUIAS=`<details class="card"><summary>Síndrome nefrítica × nefrótica<s
 <div class="info"><b>Somam nefrotoxicidade:</b> AINEs, aminoglicosídeos, anfotericina, contraste, vancomicina. <b>Somam mielotoxicidade</b> com micofenolato: valganciclovir, SMX-TMP, alopurinol + azatioprina (contraindicado).</div>
 <h3 style="font-size:15px;margin:12px 0 4px">Profilaxias usuais</h3><ul><li><b>Pneumocistose:</b> SMX-TMP 400/80 mg/dia por 6–12 meses.</li><li><b>CMV:</b> D+/R− → valganciclovir 3–6 meses (ajustar à TFG); R+ → profilaxia 3 meses ou terapia preemptiva por PCR.</li><li><b>Fungos:</b> nistatina oral nos primeiros meses (conforme centro).</li><li>Vacinas: sem vacinas de vírus vivo após o transplante.</li></ul>
 <h3 style="font-size:15px;margin:12px 0 4px">Disfunção do enxerto</h3><ul><li>Pré-renal/toxicidade por inibidor de calcineurina (checar nível), rejeição (celular/anticorpo — DSA), infecção (ITU, BK vírus), obstrução, estenose de artéria renal, recidiva da doença de base.</li><li>Biópsia do enxerto se causa não definida.</li></ul></div></details>
-<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 3.2 · ${new Date().getFullYear()}</p></div></details>`;
+<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 3.3 · ${new Date().getFullYear()}</p></div></details>`;
 
 
 /* ================= PERGUNTE AO CLAUDE ================= */
@@ -1083,25 +1083,126 @@ ln:{n:"Nefrite lúpica classe III/IV",pron:1,
   tox:["É inibidor de calcineurina: vigiar TFG e pressão","Não iniciar com TFG abaixo de 45","Interações pelo CYP3A4"]}],
  man:"Manutenção depois da indução: micofenolato ou azatioprina por pelo menos 3 anos. No ALMS, o micofenolato foi superior à azatioprina para evitar falha de tratamento ao longo de 3 anos. Hidroxicloroquina para todos.",
  vigiar:["Proteinúria, creatinina e sedimento a cada 1 a 3 meses no primeiro ano","C3, C4 e anti-DNA: costumam normalizar antes da proteinúria","Potássio e pressão, sobretudo com inibidor de calcineurina","Rastrear infecção antes de imunossuprimir: HBV, HCV, HIV, tuberculose, estrongiloidíase","Hidroxicloroquina reduz recidiva e deve ser mantida"],
- fonte:"KDIGO 2024 (nefrite lúpica), ALMS, Euro-Lupus, BLISS-LN e AURORA 1/2."}};
+ fonte:"KDIGO 2024 (nefrite lúpica), ALMS, Euro-Lupus, BLISS-LN e AURORA 1/2"}};
+Object.assign(GLOM,{
+iga:{n:"Nefropatia por IgA",alvoP:1,modo:"slope",
+ rot:["Queda da proteinúria em 9 a 12 meses","Proteinúria abaixo de 1 g/g em 12 meses","Declínio da TFG (mL/min por ano)"],
+ caso:"Hematúria recorrente após infecção de via aérea, proteinúria persistente e hipertensão. Biópsia com depósitos mesangiais de IgA. Complemento normal.",
+ p0:1.5,g0:55,
+ alvo:[["Alvo de proteinúria","Abaixo de 1 g/dia, e idealmente abaixo de 0,5 g/dia. É o marcador que melhor prevê a perda de função."],
+  ["Resposta ao suporte","Reavaliar após 3 a 6 meses de suporte otimizado antes de decidir por imunossupressão."],
+  ["Alto risco","Proteinúria acima de 1 g/dia apesar do suporte, ou queda de TFG em curso."]],
+ esq:[
+ {id:"nada",n:"Sem tratamento",tau:0,sobe:1,slope:-5,rr6:0,crr12:0,crr24:-5,
+  d:"Só para comparação. Proteinúria persistente acima de 1 g/dia é o principal preditor de progressão.",tox:[]},
+ {id:"sup",n:"Suporte: iECA/BRA na dose máxima",tau:12,piso:.72,slope:-3.8,rr6:.28,crr12:.3,crr24:-3.8,
+  d:"Base de tudo: bloqueio do SRAA na maior dose tolerada, PA controlada, restrição de sal, parar de fumar. No PROTECT, o braço com irbesartana perdeu 3,8 mL/min por ano.",
+  tox:["Vigiar potássio e creatinina 2 a 4 semanas após cada aumento de dose"]},
+ {id:"sglt",n:"Suporte + iSGLT2",tau:10,piso:.6,slope:-2.4,rr6:.4,crr12:.45,crr24:-2.4,
+  d:"Acrescentado ao bloqueio do SRAA. É hoje parte do suporte, não terapia de exceção.",
+  tox:["Queda inicial esperada da TFG","Suspender em doença aguda ou jejum (cetoacidose euglicêmica)","Infecção genital fúngica"]},
+ {id:"spa",n:"Sparsentana (no lugar do BRA)",tau:6,piso:.55,slope:-2.7,rr6:.43,crr12:.5,crr24:-2.7,
+  d:"Antagonista duplo de endotelina A e de angiotensina. No PROTECT, cerca de 40% menos proteinúria que a irbesartana e declínio crônico de 2,7 contra 3,8 mL/min por ano.",
+  tox:["Hepatotoxicidade: monitorar transaminases","Retenção de líquido e edema","Teratogênico"]},
+ {id:"nef",n:"Suporte + Nefecon (budesonida de liberação alvo)",tau:5,piso:.55,slope:-1.6,rr6:.5,crr12:.5,crr24:-1.6,
+  d:"Age no tecido linfoide do intestino, onde nasce a IgA1 deficiente em galactose. No NefIgArd, queda de proteinúria de cerca de 31% contra 5% do placebo, e TFG média 5,05 mL/min melhor em 2 anos após apenas 9 meses de uso.",
+  tox:["Efeitos de corticoide, bem menores que os do sistêmico","Curso de 9 meses"]},
+ {id:"cort",n:"Suporte + corticoide sistêmico",tau:5,piso:.5,slope:-2.5,rr6:.5,crr12:.5,crr24:-2.5,
+  d:"No TESTING, reduziu o risco de perder 40% da TFG, falência renal ou morte. Reservado para alto risco, porque o preço é alto.",
+  tox:["Infecção grave em cerca de 9% contra 3% do placebo","Profilaxia para pneumocistose","Hiperglicemia, osteoporose, necrose avascular"]}],
+ man:"O suporte nunca sai: bloqueio do SRAA na dose máxima tolerada, iSGLT2, PA no alvo, sal abaixo de 5 g por dia. A imunossupressão entra só se a proteinúria seguir acima de 1 g/dia depois de 3 a 6 meses de suporte otimizado.",
+ vigiar:["Proteinúria a cada 3 meses: é o alvo do tratamento","Pressão arterial, com meta de PAS abaixo de 120 quando tolerada","Hematúria macroscópica recorrente costuma ser benigna, mas vigiar lesão renal aguda","Antes de corticoide: rastrear tuberculose, hepatites e estrongiloidíase"],
+ fonte:"KDIGO 2025 (IgAN), PROTECT (sparsentana), NefIgArd (Nefecon), TESTING (corticoide) e DAPA-CKD"},
+
+mem:{n:"Nefropatia membranosa",alvoP:.3,modo:"slope",
+ rot:["Remissão parcial em 6 meses","Remissão completa ou parcial em 12 meses","Remissão completa ou parcial em 24 meses"],
+ caso:"Síndrome nefrótica no adulto, função renal preservada no início, complemento normal. Biópsia com espessamento da membrana basal e depósitos subepiteliais. Anti-PLA2R positivo em cerca de 70 a 80%.",
+ p0:7,g0:75,
+ alvo:[["Remissão completa","Proteinúria abaixo de 0,3 g/dia com albumina normal."],
+  ["Remissão parcial","Proteinúria abaixo de 3,5 g/dia com queda de pelo menos 50%."],
+  ["Remissão imunológica","Anti-PLA2R negativa. Vem antes da queda da proteinúria e é o primeiro sinal de que o tratamento funcionou."]],
+ esq:[
+ {id:"obs",n:"Suporte e observação (6 meses)",tau:18,piso:.52,slope:-2,rr6:.15,crr12:.25,crr24:.3,
+  d:"Não é abandono: cerca de 30% remitem sozinhos. Indicado em risco baixo, com função preservada e proteinúria não muito alta. Bloqueio do SRAA, estatina e anticoagulação se albumina muito baixa.",
+  tox:["Risco de trombose enquanto nefrótico, sobretudo com albumina abaixo de 2,5","Infecção e dislipidemia"]},
+ {id:"rtx",n:"Rituximabe",tau:8,piso:.1,slope:-.5,rr6:.35,crr12:.6,crr24:.6,
+  d:"No MENTOR, remissão completa ou parcial em 60% contra 52% da ciclosporina aos 12 meses, e 60% contra 20% aos 24 meses, porque a ciclosporina recidiva ao ser suspensa. Remissão completa aos 24 meses: 35% contra nenhum.",
+  tox:["Reação infusional","Hipogamaglobulinemia e infecção","Rastrear hepatite B antes (risco de reativação)"]},
+ {id:"cni",n:"Inibidor de calcineurina (ciclosporina ou tacrolimo)",tau:5,piso:.2,slope:-1.5,rr6:.4,crr12:.52,crr24:.2,
+  d:"Responde rápido, mas recidiva quando é retirado: no MENTOR a remissão caiu de 52% aos 12 meses para 20% aos 24. Serve quando o rituximabe não está disponível.",
+  tox:["Nefrotoxicidade: vigiar TFG e nível sérico","Hipertensão, tremor, hiperplasia gengival","Recidiva ao suspender"]},
+ {id:"cyc",n:"Ciclofosfamida + corticoide (Ponticelli)",tau:7,piso:.12,slope:-.8,rr6:.4,crr12:.6,crr24:.65,
+  d:"Esquema alternado de 6 meses, o mais antigo e ainda o de maior taxa de remissão completa a longo prazo. Reservado para doença de alto risco pela toxicidade.",
+  tox:["Toxicidade gonadal e risco de neoplasia a longo prazo","Leucopenia e infecção","Preservação de fertilidade antes de começar"]}],
+ man:"Acompanhar o anti-PLA2R: a queda do título antecede a queda da proteinúria em meses. Título que não cai, ou que volta a subir, antecipa recidiva. Manter bloqueio do SRAA e estatina, e avaliar anticoagulação enquanto a albumina estiver muito baixa.",
+ vigiar:["Proteinúria, albumina e anti-PLA2R a cada 3 meses","Trombose venosa e arterial: o risco é maior nesta glomerulopatia que nas outras","Rastrear neoplasia conforme a idade, sobretudo se anti-PLA2R negativo","Hepatite B antes do rituximabe"],
+ fonte:"KDIGO 2021 (doenças glomerulares) e MENTOR (rituximabe contra ciclosporina)"},
+
+mcd:{n:"Lesão mínima (adulto)",alvoP:.3,modo:"rec",declN:.22,
+ rot:["Remissão em 8 semanas","Remissão em 12 meses","Livre de recidiva em 24 meses"],
+ caso:"Síndrome nefrótica de início abrupto, com edema importante e albumina baixa. Sedimento sem dismorfismo. Microscopia óptica quase normal; o apagamento dos pedicelos só aparece na microscopia eletrônica.",
+ p0:8,g0:85,
+ alvo:[["Remissão completa","Proteinúria abaixo de 0,3 g/dia."],
+  ["Corticorresistência","Sem resposta após 16 semanas de corticoide. Nesse caso, rebiopsiar: pode ser GESF não amostrada."],
+  ["Recidiva frequente ou corticodependência","Duas ou mais recidivas em 6 meses, ou recidiva ao reduzir o corticoide. Indica poupador de corticoide."]],
+ esq:[
+ {id:"nada",n:"Sem tratamento",tau:0,sobe:1,gfrRec:0,rr6:0,crr12:0,crr24:0,
+  d:"Só para comparação. A remissão espontânea é incomum no adulto e o paciente segue nefrótico, com risco de trombose, infecção e lesão renal aguda.",tox:[]},
+ {id:"cort",n:"Prednisona 1 mg/kg/dia",tau:2,piso:.03,gfrRec:.9,rr6:.75,crr12:.88,crr24:.45,
+  d:"Primeira linha. Cerca de 80 a 90% dos adultos remitem, mas mais devagar que a criança: a mediana fica entre 5 e 10 semanas e pode chegar a 16. Cerca de 10 a 20% são corticorresistentes.",
+  tox:["Hiperglicemia, ganho de peso, insônia, humor","Osteoporose e necrose avascular com uso prolongado","Profilaxia para pneumocistose se uso prolongado em dose alta"]},
+ {id:"tac",n:"Tacrolimo (poupando corticoide)",tau:2.5,piso:.05,gfrRec:.85,rr6:.68,crr12:.8,crr24:.5,
+  d:"Alternativa para quem não pode receber corticoide em dose alta, como diabético ou obeso. Em estudo randomizado, remissão completa em 8 semanas de 68%.",
+  tox:["Nefrotoxicidade: vigiar TFG e nível sérico","Tremor, hipertensão, hiperglicemia","Recidiva ao suspender"]},
+ {id:"corp",n:"Prednisona + poupador (recidiva frequente)",tau:2,piso:.03,gfrRec:.9,rr6:.75,crr12:.9,crr24:.7,
+  d:"Para quem recidiva com frequência ou depende do corticoide: acrescentar ciclofosfamida, inibidor de calcineurina ou rituximabe para poder retirar o corticoide.",
+  tox:["Depende do poupador escolhido","Rituximabe vem ganhando espaço por evitar a toxicidade acumulada do corticoide"]}],
+ man:"Depois da remissão, reduzir o corticoide devagar, ao longo de pelo menos 3 a 6 meses. Cerca de 40 a 70% recidivam. Recidiva isolada se trata de novo com corticoide; recidiva frequente ou corticodependência pede poupador.",
+ vigiar:["Proteinúria por fita em casa: detecta a recidiva cedo","Trombose e infecção enquanto estiver nefrótico","Lesão renal aguda, mais comum no adulto que na criança","Se não responder em 16 semanas, rebiopsiar pensando em GESF"],
+ fonte:"KDIGO 2021 (doenças glomerulares) e séries de lesão mínima no adulto"},
+
+anca:{n:"Vasculite ANCA com glomerulonefrite",alvoP:.5,modo:"rec",declN:.7,
+ rot:["Remissão em 6 meses","Remissão sustentada em 12 meses","Livre de recidiva em 24 meses"],
+ caso:"Perda rápida de função renal em semanas, hematúria dismórfica e cilindros hemáticos, às vezes com hemorragia alveolar. ANCA positivo (MPO ou PR3), complemento normal. Biópsia com crescentes e necrose, pauci-imune.",
+ p0:1.5,g0:30,
+ alvo:[["Remissão","Ausência de atividade da doença, com ANCA caindo e função estabilizando ou melhorando."],
+  ["Urgência","Perda rápida de função ou hemorragia alveolar: tratar antes do resultado da biópsia, com pulso de metilprednisolona."],
+  ["Recidiva","Mais comum no PR3 que no MPO. É o que define a duração da manutenção."]],
+ esq:[
+ {id:"nada",n:"Sem tratamento",tau:0,sobe:1,gfrRec:0,rr6:0,crr12:0,crr24:0,
+  d:"Só para comparação. Sem tratamento, a glomerulonefrite crescêntica evolui para rim terminal ou morte em meses.",tox:[]},
+ {id:"cyc",n:"Corticoide + ciclofosfamida",tau:3,piso:.3,gfrRec:.55,rr6:.53,crr12:.5,crr24:.5,
+  d:"No RAVE, remissão completa com retirada do corticoide em 6 meses: 53%. Continua sendo opção, sobretudo em doença muito grave.",
+  tox:["Infecção e leucopenia","Toxicidade gonadal: preservação de fertilidade","Cistite hemorrágica e risco de neoplasia"]},
+ {id:"rtx",n:"Corticoide + rituximabe",tau:3,piso:.28,gfrRec:.6,rr6:.64,crr12:.55,crr24:.55,
+  d:"No RAVE, 64% contra 53% da ciclofosfamida em 6 meses. Melhor na doença recidivante e no PR3, e preferível em quem quer preservar fertilidade.",
+  tox:["Infecção e hipogamaglobulinemia","Rastrear hepatite B","Profilaxia para pneumocistose"]},
+ {id:"ava",n:"Rituximabe ou ciclofosfamida + avacopam",tau:2.5,piso:.22,gfrRec:.72,rr6:.72,crr12:.65,crr24:.7,
+  d:"Antagonista oral do receptor de C5a, que substitui boa parte do corticoide. No ADVOCATE, remissão em 26 semanas de 72% contra 70%, com recuperação melhor da TFG, recidiva de 13,0% contra 22,6% em 52 semanas e muito menos toxicidade de corticoide.",
+  tox:["Hepatotoxicidade: monitorar transaminases","Não dispensa a profilaxia para pneumocistose","Interações pelo CYP3A4"]}],
+ man:"Manutenção com rituximabe (ou azatioprina) por pelo menos 18 a 24 meses depois da remissão. O PR3 recidiva mais que o MPO e costuma exigir manutenção mais longa. Plasmaférese não é rotina: fica para casos selecionados, como creatinina muito alta ou hemorragia alveolar grave.",
+ vigiar:["Creatinina e sedimento de perto no primeiro ano: a recidiva renal é silenciosa","Título de ANCA: subir não obriga a tratar, mas obriga a vigiar","Profilaxia para pneumocistose durante toda a indução","Vacinas antes de imunossuprimir, e nenhuma de vírus vivo depois"],
+ fonte:"KDIGO 2024 (vasculite ANCA), RAVE (rituximabe contra ciclofosfamida) e ADVOCATE (avacopam)"}});
+
 let GS={dz:"ln",esq:"mmf",p0:3.5,g0:55};
 const esqOf=()=>GLOM[GS.dz].esq.find(e=>e.id===GS.esq);
 
-function glomCurva(){const D=GLOM[GS.dz],e=esqOf(),N=49,P=[],G=[],PN=[],GN=[],nada=D.esq[0];
+function glomCurva(){const D=GLOM[GS.dz],e=esqOf(),N=49,P=[],G=[],PN=[],GN=[],nada=D.esq[0],aP=D.alvoP||.5;
  const traj=(E,t)=>{if(E.sobe)return GS.p0*(1+.5*t/24);
-  const piso=Math.min(GS.p0*E.piso,E.piso<=.15?.45:99);return piso+(GS.p0-piso)*Math.exp(-t/E.tau)};
- const gfr=(E,t)=>{if(E.sobe)return Math.max(5,GS.g0-GS.g0*.45*t/24);
+  const piso=Math.min(GS.p0*E.piso,E.piso<=.15?aP*.9:99);return piso+(GS.p0-piso)*Math.exp(-t/E.tau)};
+ const gfr=(E,t)=>{if(D.modo==="slope")return Math.max(3,GS.g0+(E.slope||-4)*t/12);
+  if(E.sobe)return Math.max(5,GS.g0-GS.g0*(D.declN||.45)*t/24);
   const alvo=GS.g0+(100-GS.g0)*E.gfrRec;return alvo-(alvo-GS.g0)*Math.exp(-t/4)};
  for(let i=0;i<N;i++){const t=i*24/(N-1);P.push(traj(e,t));G.push(gfr(e,t));PN.push(traj(nada,t));GN.push(gfr(nada,t))}
- const alvo=P.findIndex(v=>v<.5);
- return{P,G,PN,GN,tAlvo:alvo<0?null:alvo*24/(N-1)}}
+ const alvo=P.findIndex(v=>v<aP);
+ return{P,G,PN,GN,aP,tAlvo:alvo<0?null:alvo*24/(N-1)}}
 function duoSVG(c){const W=300,H=108,pl=30,pr=8,pt=10,pb=18,N=c.P.length;
  const hiP=Math.max(...c.PN,...c.P)*1.1,x=i=>pl+i*(W-pl-pr)/(N-1),yP=v=>pt+(1-v/hiP)*(H-pt-pb);
- const y05=yP(.5);
+ const y05=yP(c.aP);
  const hiG=Math.max(100,...c.G)*1.05,yG=v=>pt+(1-v/hiG)*(H-pt-pb);
  return `<div class="gch"><div class="gct">Proteinúria (g/g)</div><svg class="cvs" viewBox="0 0 ${W} ${H}">
  <line x1="${pl}" y1="${y05}" x2="${W-pr}" y2="${y05}" class="cing"/>
- <text x="${W-pr}" y="${y05-3}" class="cax" text-anchor="end">0,5 = resposta completa</text>
+ <text x="${W-pr}" y="${y05-3}" class="cax" text-anchor="end">${F(c.aP,1)} = alvo</text>
  <polyline class="tb" points="${c.PN.map((v,i)=>x(i)+","+yP(v)).join(" ")}"/>
  <polyline class="ta" points="${c.P.map((v,i)=>x(i)+","+yP(v)).join(" ")}"/>
  <text x="2" y="${pt+8}" class="cax">${F(hiP,1)}</text>
@@ -1114,8 +1215,8 @@ function duoSVG(c){const W=300,H=108,pl=30,pr=8,pt=10,pb=18,N=c.P.length;
  <div class="leg"><span><i class="la"></i>com o esquema marcado</span><span><i class="lb"></i>sem tratamento</span></div>`}
 
 function glomHTML(){const D=GLOM[GS.dz];
- return `<div class="card"><div class="simh">${D.n}</div>
- <p class="note" style="margin-top:0">${D.caso}</p>
+ return `<div class="card"><div class="fields"><label class="full">Doença<select id="dzs">${Object.entries(GLOM).map(([k,d])=>`<option value="${k}"${GS.dz===k?" selected":""}>${d.n}</option>`).join("")}</select></label></div>
+ <p class="note" style="margin:8px 0 0">${D.caso}</p>
  <label class="full" style="margin-top:8px"><span>Proteinúria inicial: <b id="p0v">${F(GS.p0,1)}</b> g/g</span>
  <input type="range" id="p0s" min="0.5" max="10" step="0.5" value="${GS.p0}"></label>
  <label class="full" style="margin-top:6px"><span>TFG inicial: <b id="g0v">${GS.g0}</b> mL/min/1,73 m²</span>
@@ -1128,10 +1229,10 @@ function glomDraw(){const D=GLOM[GS.dz],e=esqOf(),c=glomCurva(),el=$("#glomout")
  el.innerHTML=`<p class="note dnota" style="margin-top:10px">${e.d}</p>
  ${duoSVG(c)}
  <div class="out" style="margin-top:10px">
- <div class="simrow"><span>Resposta renal em 6 meses</span><b>${e.rr6?pct(e.rr6):"—"}</b></div>
- <div class="simrow"><span>Resposta completa em 12 meses</span><b class="${e.crr12>=.4?"t-ok":""}" style="padding:1px 8px;border-radius:99px">${e.crr12?pct(e.crr12):"—"}</b></div>
- <div class="simrow"><span>Resposta completa em 24 meses</span><b class="${e.crr24>=.3?"t-ok":""}" style="padding:1px 8px;border-radius:99px">${e.crr24?pct(e.crr24):"—"}</b></div>
- <div class="simrow"><span>Proteinúria abaixo de 0,5 g/g</span><b>${c.tAlvo==null?"não atinge em 24 meses":"por volta de "+F(c.tAlvo,0)+" meses"}</b></div>
+ ${(D.rot||["Resposta renal em 6 meses","Resposta completa em 12 meses","Resposta completa em 24 meses"]).map((r,i)=>{const v=[e.rr6,e.crr12,e.crr24][i];
+  const txt=D.modo==="slope"&&i===2?F(v,1):(v?pct(v):"—");
+  return `<div class="simrow"><span>${r}</span><b class="${D.modo!=="slope"&&v>=.5?"t-ok":""}" style="padding:1px 8px;border-radius:99px">${txt}</b></div>`}).join("")}
+ <div class="simrow"><span>Proteinúria abaixo de ${F(D.alvoP||.5,1)} g/g</span><b>${c.tAlvo==null?"não atinge em 24 meses":"por volta de "+F(c.tAlvo,0)+" meses"}</b></div>
  <div class="simrow"><span>Proteinúria aos 12 meses</span><b>${F(c.P[24],2)} g/g <i style="font-weight:400;color:var(--mu)">(sem tratar: ${F(c.PN[24],1)})</i></b></div>
  <div class="simrow"><span>TFG aos 24 meses</span><b>${F(c.G[48],0)} <i style="font-weight:400;color:var(--mu)">(sem tratar: ${F(c.GN[48],0)})</i></b></div></div>
  <h3 class="hh">O que define resposta</h3>
@@ -1144,6 +1245,7 @@ function bindGlom(){const p=$("#p0s");if(!p)return;
  p.oninput=()=>{GS.p0=+p.value;$("#p0v").textContent=F(GS.p0,1);glomDraw()};
  const g=$("#g0s");g.oninput=()=>{GS.g0=+g.value;$("#g0v").textContent=GS.g0;glomDraw()};
  document.querySelectorAll("[data-eq]").forEach(b=>b.onclick=()=>{GS.esq=b.dataset.eq;go("mapa",true)});
+ $("#dzs").onchange=e=>{GS.dz=e.target.value;const D=GLOM[GS.dz];GS.esq=D.esq[1].id;GS.p0=D.p0;GS.g0=D.g0;go("mapa",true)};
  glomDraw()}
 
 function premHTML(){return `<div class="card"><div class="simh">Premissas do simulador</div>
