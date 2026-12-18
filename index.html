@@ -112,6 +112,7 @@ input[type=range]{accent-color:var(--pr);width:100%;padding:0}
 .drow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
 .drow span{font-size:14px}.drow select{width:auto;min-width:120px}
 .dnota{margin:3px 0 0;font-size:12px}
+.gch{margin-top:10px}.gct{font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
 .rx{border:2px solid var(--pr);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--c)}.rxh{font-size:11px;letter-spacing:.08em;font-weight:800;color:var(--pr)}.rxl{font-size:18px;margin:3px 0}.rxp{margin-top:6px;padding-top:6px;border-top:1px dashed var(--ln)}
 #askb{position:fixed;right:max(14px,calc(50% - 286px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:11px 15px;background:var(--pr);color:#fff;font:inherit;font-weight:700;font-size:14px;box-shadow:0 4px 14px #0004;cursor:pointer}
 #askb svg{width:18px;height:18px}body.ovo #askb{display:none}
@@ -589,7 +590,7 @@ const GUIAS=`<details class="card"><summary>Síndrome nefrítica × nefrótica<s
 <div class="info"><b>Somam nefrotoxicidade:</b> AINEs, aminoglicosídeos, anfotericina, contraste, vancomicina. <b>Somam mielotoxicidade</b> com micofenolato: valganciclovir, SMX-TMP, alopurinol + azatioprina (contraindicado).</div>
 <h3 style="font-size:15px;margin:12px 0 4px">Profilaxias usuais</h3><ul><li><b>Pneumocistose:</b> SMX-TMP 400/80 mg/dia por 6–12 meses.</li><li><b>CMV:</b> D+/R− → valganciclovir 3–6 meses (ajustar à TFG); R+ → profilaxia 3 meses ou terapia preemptiva por PCR.</li><li><b>Fungos:</b> nistatina oral nos primeiros meses (conforme centro).</li><li>Vacinas: sem vacinas de vírus vivo após o transplante.</li></ul>
 <h3 style="font-size:15px;margin:12px 0 4px">Disfunção do enxerto</h3><ul><li>Pré-renal/toxicidade por inibidor de calcineurina (checar nível), rejeição (celular/anticorpo — DSA), infecção (ITU, BK vírus), obstrução, estenose de artéria renal, recidiva da doença de base.</li><li>Biópsia do enxerto se causa não definida.</li></ul></div></details>
-<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 3.1 · ${new Date().getFullYear()}</p></div></details>`;
+<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 3.2 · ${new Date().getFullYear()}</p></div></details>`;
 
 
 /* ================= PERGUNTE AO CLAUDE ================= */
@@ -1054,13 +1055,104 @@ const PREM=[
 <li>Não modela a pressão arterial como desfecho, só como fator de risco.</li>
 <li>Não modela proteinúria em faixa nefrótica nem a resistência ao diurético por hipoalbuminemia.</li>
 </ul>`]];
+/* ================= GLOMERULOPATIAS: DOENÇA E TRATAMENTO ================= */
+const GLOM={
+ln:{n:"Nefrite lúpica classe III/IV",pron:1,
+ caso:"Mulher jovem, lúpus conhecido, creatinina subindo, proteinúria e sedimento ativo. Biópsia com proliferação endocapilar, depósitos subendoteliais, C3 e C4 baixos e anti-DNA alto.",
+ p0:3.5,g0:55,
+ alvo:[["Resposta completa","Proteinúria abaixo de 0,5 g/g e função renal estável (dentro de 10 a 15% do basal). Em geral entre 6 e 12 meses, mas pode levar mais de 12."],
+  ["Resposta parcial","Queda de pelo menos 50% da proteinúria, sem atingir 0,5 g/g."],
+  ["Sem resposta","Não atingir resposta parcial nem completa em 6 a 12 meses. Momento de rever adesão, rebiopsiar e trocar o esquema."]],
+ esq:[
+ {id:"nada",n:"Sem tratamento",tau:0,sobe:1,crr12:0,crr24:0,rr6:0,gfrRec:0,
+  d:"Só para comparação. A classe IV não tratada progride para rim terminal na maioria dos casos.",tox:[]},
+ {id:"cort",n:"Só corticoide",tau:9,piso:.55,crr12:.08,crr24:.12,rr6:.25,gfrRec:.35,
+  d:"Esquema incompleto. Controla a inflamação no começo, mas a recidiva é a regra e a toxicidade acumulada é alta.",
+  tox:["Hiperglicemia, ganho de peso, osteoporose, necrose avascular","Infecção, sobretudo nos primeiros meses"]},
+ {id:"mmf",n:"Corticoide + micofenolato",tau:6,piso:.12,crr12:.23,crr24:.30,rr6:.56,gfrRec:.7,
+  d:"Primeira linha do KDIGO 2024. No ALMS a resposta renal em 24 semanas foi 56,2% com micofenolato contra 53,0% com ciclofosfamida IV: equivalentes.",
+  tox:["Diarreia, leucopenia","Teratogênico: contracepção obrigatória","Profilaxia para pneumocistose e vacinas antes de começar"]},
+ {id:"cyc",n:"Corticoide + ciclofosfamida (Euro-Lupus)",tau:6,piso:.12,crr12:.22,crr24:.29,rr6:.53,gfrRec:.7,
+  d:"500 mg IV a cada 2 semanas, 6 doses (cerca de 3 g no total). O Euro-Lupus mostrou eficácia igual à do esquema antigo do NIH, com menos toxicidade.",
+  tox:["Infecção, leucopenia","Toxicidade gonadal: discutir preservação de fertilidade","Cistite hemorrágica (mesna) e risco de neoplasia a longo prazo"]},
+ {id:"bel",n:"Corticoide + micofenolato + belimumabe",tau:5,piso:.09,crr12:.26,crr24:.30,rr6:.58,gfrRec:.78,
+  d:"No BLISS-LN, em 104 semanas, a resposta renal primária foi 43,0% contra 32,3% e a resposta completa 30,0% contra 19,7%, somando ao esquema padrão.",
+  tox:["Infecção","Reação infusional","Evitar vacina de vírus vivo"]},
+ {id:"voc",n:"Corticoide + micofenolato + voclosporina",tau:3,piso:.08,crr12:.41,crr24:.42,rr6:.70,gfrRec:.75,
+  d:"No AURORA 1, resposta completa em 52 semanas de 41% contra 23%, com queda mais precoce da proteinúria e menos corticoide. O AURORA 2 manteve o efeito por 3 anos.",
+  tox:["É inibidor de calcineurina: vigiar TFG e pressão","Não iniciar com TFG abaixo de 45","Interações pelo CYP3A4"]}],
+ man:"Manutenção depois da indução: micofenolato ou azatioprina por pelo menos 3 anos. No ALMS, o micofenolato foi superior à azatioprina para evitar falha de tratamento ao longo de 3 anos. Hidroxicloroquina para todos.",
+ vigiar:["Proteinúria, creatinina e sedimento a cada 1 a 3 meses no primeiro ano","C3, C4 e anti-DNA: costumam normalizar antes da proteinúria","Potássio e pressão, sobretudo com inibidor de calcineurina","Rastrear infecção antes de imunossuprimir: HBV, HCV, HIV, tuberculose, estrongiloidíase","Hidroxicloroquina reduz recidiva e deve ser mantida"],
+ fonte:"KDIGO 2024 (nefrite lúpica), ALMS, Euro-Lupus, BLISS-LN e AURORA 1/2."}};
+let GS={dz:"ln",esq:"mmf",p0:3.5,g0:55};
+const esqOf=()=>GLOM[GS.dz].esq.find(e=>e.id===GS.esq);
+
+function glomCurva(){const D=GLOM[GS.dz],e=esqOf(),N=49,P=[],G=[],PN=[],GN=[],nada=D.esq[0];
+ const traj=(E,t)=>{if(E.sobe)return GS.p0*(1+.5*t/24);
+  const piso=Math.min(GS.p0*E.piso,E.piso<=.15?.45:99);return piso+(GS.p0-piso)*Math.exp(-t/E.tau)};
+ const gfr=(E,t)=>{if(E.sobe)return Math.max(5,GS.g0-GS.g0*.45*t/24);
+  const alvo=GS.g0+(100-GS.g0)*E.gfrRec;return alvo-(alvo-GS.g0)*Math.exp(-t/4)};
+ for(let i=0;i<N;i++){const t=i*24/(N-1);P.push(traj(e,t));G.push(gfr(e,t));PN.push(traj(nada,t));GN.push(gfr(nada,t))}
+ const alvo=P.findIndex(v=>v<.5);
+ return{P,G,PN,GN,tAlvo:alvo<0?null:alvo*24/(N-1)}}
+function duoSVG(c){const W=300,H=108,pl=30,pr=8,pt=10,pb=18,N=c.P.length;
+ const hiP=Math.max(...c.PN,...c.P)*1.1,x=i=>pl+i*(W-pl-pr)/(N-1),yP=v=>pt+(1-v/hiP)*(H-pt-pb);
+ const y05=yP(.5);
+ const hiG=Math.max(100,...c.G)*1.05,yG=v=>pt+(1-v/hiG)*(H-pt-pb);
+ return `<div class="gch"><div class="gct">Proteinúria (g/g)</div><svg class="cvs" viewBox="0 0 ${W} ${H}">
+ <line x1="${pl}" y1="${y05}" x2="${W-pr}" y2="${y05}" class="cing"/>
+ <text x="${W-pr}" y="${y05-3}" class="cax" text-anchor="end">0,5 = resposta completa</text>
+ <polyline class="tb" points="${c.PN.map((v,i)=>x(i)+","+yP(v)).join(" ")}"/>
+ <polyline class="ta" points="${c.P.map((v,i)=>x(i)+","+yP(v)).join(" ")}"/>
+ <text x="2" y="${pt+8}" class="cax">${F(hiP,1)}</text>
+ <text x="${pl}" y="${H-4}" class="cax">0</text><text x="${W-pr}" y="${H-4}" class="cax" text-anchor="end">24 meses</text></svg></div>
+ <div class="gch"><div class="gct">TFG (mL/min/1,73 m²)</div><svg class="cvs" viewBox="0 0 ${W} ${H}">
+ <polyline class="tb" points="${c.GN.map((v,i)=>x(i)+","+yG(v)).join(" ")}"/>
+ <polyline class="ta" points="${c.G.map((v,i)=>x(i)+","+yG(v)).join(" ")}"/>
+ <text x="2" y="${pt+8}" class="cax">${F(hiG,0)}</text>
+ <text x="${pl}" y="${H-4}" class="cax">0</text><text x="${W-pr}" y="${H-4}" class="cax" text-anchor="end">24 meses</text></svg></div>
+ <div class="leg"><span><i class="la"></i>com o esquema marcado</span><span><i class="lb"></i>sem tratamento</span></div>`}
+
+function glomHTML(){const D=GLOM[GS.dz];
+ return `<div class="card"><div class="simh">${D.n}</div>
+ <p class="note" style="margin-top:0">${D.caso}</p>
+ <label class="full" style="margin-top:8px"><span>Proteinúria inicial: <b id="p0v">${F(GS.p0,1)}</b> g/g</span>
+ <input type="range" id="p0s" min="0.5" max="10" step="0.5" value="${GS.p0}"></label>
+ <label class="full" style="margin-top:6px"><span>TFG inicial: <b id="g0v">${GS.g0}</b> mL/min/1,73 m²</span>
+ <input type="range" id="g0s" min="15" max="110" step="5" value="${GS.g0}"></label>
+ <div class="note" style="margin:10px 0 2px">Esquema</div>
+ <div class="dchips">${D.esq.map(e=>`<button class="chip${GS.esq===e.id?" on":""}" data-eq="${e.id}">${e.n}</button>`).join("")}</div>
+ <div id="glomout"></div></div>`}
+function glomDraw(){const D=GLOM[GS.dz],e=esqOf(),c=glomCurva(),el=$("#glomout");if(!el)return;
+ const pct=v=>F(v*100,0)+"%";
+ el.innerHTML=`<p class="note dnota" style="margin-top:10px">${e.d}</p>
+ ${duoSVG(c)}
+ <div class="out" style="margin-top:10px">
+ <div class="simrow"><span>Resposta renal em 6 meses</span><b>${e.rr6?pct(e.rr6):"—"}</b></div>
+ <div class="simrow"><span>Resposta completa em 12 meses</span><b class="${e.crr12>=.4?"t-ok":""}" style="padding:1px 8px;border-radius:99px">${e.crr12?pct(e.crr12):"—"}</b></div>
+ <div class="simrow"><span>Resposta completa em 24 meses</span><b class="${e.crr24>=.3?"t-ok":""}" style="padding:1px 8px;border-radius:99px">${e.crr24?pct(e.crr24):"—"}</b></div>
+ <div class="simrow"><span>Proteinúria abaixo de 0,5 g/g</span><b>${c.tAlvo==null?"não atinge em 24 meses":"por volta de "+F(c.tAlvo,0)+" meses"}</b></div>
+ <div class="simrow"><span>Proteinúria aos 12 meses</span><b>${F(c.P[24],2)} g/g <i style="font-weight:400;color:var(--mu)">(sem tratar: ${F(c.PN[24],1)})</i></b></div>
+ <div class="simrow"><span>TFG aos 24 meses</span><b>${F(c.G[48],0)} <i style="font-weight:400;color:var(--mu)">(sem tratar: ${F(c.GN[48],0)})</i></b></div></div>
+ <h3 class="hh">O que define resposta</h3>
+ ${D.alvo.map(([t,d])=>`<p class="kv"><b>${t}</b> ${d}</p>`).join("")}
+ ${e.tox.length?`<h3 class="hh">O que vigiar neste esquema</h3><ul>${e.tox.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
+ <h3 class="hh">Manutenção</h3><p style="margin:4px 0">${D.man}</p>
+ <h3 class="hh">Seguimento</h3><ul>${D.vigiar.map(x=>`<li>${x}</li>`).join("")}</ul>
+ <p class="disc">Taxas de resposta tiradas dos ensaios (${D.fonte}). As curvas são o <b>comportamento médio</b> esperado, modelado como queda exponencial até o patamar de cada esquema — servem para comparar esquemas entre si, não para prever um paciente. Quem responde, responde melhor que a curva; quem não responde, pior.</p>`}
+function bindGlom(){const p=$("#p0s");if(!p)return;
+ p.oninput=()=>{GS.p0=+p.value;$("#p0v").textContent=F(GS.p0,1);glomDraw()};
+ const g=$("#g0s");g.oninput=()=>{GS.g0=+g.value;$("#g0v").textContent=GS.g0;glomDraw()};
+ document.querySelectorAll("[data-eq]").forEach(b=>b.onclick=()=>{GS.esq=b.dataset.eq;go("mapa",true)});
+ glomDraw()}
+
 function premHTML(){return `<div class="card"><div class="simh">Premissas do simulador</div>
 <p class="note" style="margin-top:0">O que está por trás de cada número. Serve para alguém mais experiente ler e apontar o que está errado.</p>
 ${PREM.map(([t,a,h])=>`<details class="card" style="margin:8px 0 0"><summary>${t}${a?`<small>Aba ${a==="agora"?"Agora":"Anos"}</small>`:`<small>Limites conhecidos</small>`}</summary><div class="bd">${h}</div></details>`).join("")}
 <p class="disc">Última revisão do conteúdo: dezembro de 2026.</p></div>`}
 
 function simHTML(){
- const chips=`<div class="chips">${[["agora","Agora (24 h)"],["anos","Anos (progressão)"],["prem","Premissas"]].map(([k,n])=>`<button class="chip${SM.aba===k?" on":""}" data-sab="${k}">${n}</button>`).join("")}</div>`;
+ const chips=`<div class="chips">${[["agora","Sódio (24 h)"],["anos","Progressão (anos)"],["glom","Glomerulopatia"],["prem","Premissas"]].map(([k,n])=>`<button class="chip${SM.aba===k?" on":""}" data-sab="${k}">${n}</button>`).join("")}</div>`;
  const lista=SM.aba==="anos"?NEFRO.concat(["ain"]):Object.keys(DRUGS);
  const farm=`<div class="note" style="margin:4px 0 2px">${SM.aba==="anos"?"Fármacos que mudam a progressão":"Fármacos (toque para marcar; a dose aparece ao marcar)"}</div>
  <div class="dchips">${lista.map(k=>`<button class="chip${SM.dr[k]?" on":""}" data-dr="${k}">${DRUGS[k].n}</button>`).join("")}</div>
@@ -1068,6 +1160,7 @@ function simHTML(){
   return `<div class="drow"><span>${d.n}</span><select data-dz="${k}">${d.ds.map(v=>`<option value="${v}"${dz(k)===v?" selected":""}>${v} ${d.u}</option>`).join("")}</select></div>${d.nota?`<p class="note dnota">${d.nota}</p>`:""}`}).join("")}`;
  const tfg=`<label class="full"><span>TFG de base: <b id="gfrv">${SM.gfr}</b> mL/min/1,73 m²</span>
  <input type="range" id="gfrs" min="5" max="130" step="5" value="${SM.gfr}"></label>`;
+ if(SM.aba==="glom")return chips+glomHTML();
  if(SM.aba==="prem")return chips+premHTML();
  if(SM.aba==="anos")return chips+`<div class="card"><div class="simh">Progressão da doença renal</div>
  ${tfg}
@@ -1170,6 +1263,7 @@ function simTxt(r){const L=[],D=DIS[SM.dis];
 
 function bindSim(){const re=()=>go("mapa",true);
  document.querySelectorAll("[data-sab]").forEach(b=>b.onclick=()=>{SM.aba=b.dataset.sab;re()});
+ if(SM.aba==="glom"){bindGlom();return}
  const g=$("#gfrs");if(!g)return;
  g.oninput=()=>{SM.gfr=+g.value;$("#gfrv").textContent=SM.gfr;simDraw()};
  document.querySelectorAll("[data-dr]").forEach(b=>b.onclick=()=>{const k=b.dataset.dr;SM.dr[k]?delete SM.dr[k]:SM.dr[k]=1;re()});
