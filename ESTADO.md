@@ -2,7 +2,7 @@
 
 > Arquivo de retomada. Numa conversa nova com o Claude, diga "continua o NefroClinic" e peça para ler este arquivo primeiro. Atualizar ao fim de cada sessão de trabalho.
 
-**Última atualização:** 17/12/2026, cache `nefroclinic-v9`
+**Última atualização:** 17/12/2026, cache `nefroclinic-v10`
 
 ## O que é
 Nefrologia na prática para o dia a dia do nefrologista. PWA de um arquivo só, funciona offline.
@@ -18,7 +18,7 @@ Nefrologia na prática para o dia a dia do nefrologista. PWA de um arquivo só, 
 - Guias: nefrítica × nefrótica, sedimento urinário, transplante renal.
 - Fluxogramas interativos e botão "Pergunte ao Claude".
 - Mapa do rim (aba Mapa), em 8 níveis: Rim, Córtex, Glomérulo, Justaglomerular, Barreira, Medula (seis ilustrações com 38 pontos tocáveis), Néfron (esquema SVG por segmento) e Simulador.
-- Mecanismos animados: furosemida, tiazídico, ENaC (espironolactona/amilorida), iSGLT2, acetazolamida, tolvaptana. Os do proximal e do coletor rodam sobre a célula real (cel-prox.jpg, cel-cd.jpg); furosemida e tiazídico ainda usam o fundo esquemático.
+- Mecanismos animados: furosemida, tiazídico, ENaC (espironolactona/amilorida), iSGLT2, acetazolamida, tolvaptana. Os seis rodam sobre a célula real (cel-prox.jpg, cel-tal.jpg, cel-cd.jpg), com os transportadores alinhados às membranas apical e basolateral.
 - Tema laranja e ícone de rim.
 
 ## Decisões tomadas
@@ -28,7 +28,8 @@ Nefrologia na prática para o dia a dia do nefrologista. PWA de um arquivo só, 
 - Simulador: modelo de balanço de massa (proximal e alça dependentes de carga; distal e coletor com capacidade limitada), calibrado pelos tetos publicados de natriurese. Saída em mEq/h e mL/h, rotulada como capacidade no auge do bloqueio, nunca como diurese prevista do paciente.
 
 ## Ideias para o mapa (próximos passos)
-- Falta uma imagem: célula do ramo ascendente espesso / distal (sem borda em escova, sem cílio), para a furosemida e o tiazídico rodarem sobre célula real como os outros.
+- Mecanismos que faltam: NHE3, aldosterona e receptor mineralocorticoide, anidrase carbônica na célula intercalada.
+- No simulador: ingesta de sódio, volemia e curva de resposta ao longo das horas (retenção pós-dose).
 - Mecanismos que faltam: NHE3, aldosterona e receptor mineralocorticoide, ADH e aquaporina no detalhe, anidrase carbônica na célula intercalada.
 - No simulador: ingesta de sódio, volemia e tempo (curva de resposta ao longo das horas, com retenção pós-dose).
 
