@@ -99,6 +99,10 @@ input[type=range]{accent-color:var(--pr);width:100%;padding:0}
 .sbo{position:relative;height:12px;background:var(--in);border-radius:99px;margin-top:3px;border:1px solid var(--ln)}
 .sbi{height:100%;background:var(--pr);border-radius:99px;transition:width .4s}
 .sbo u{position:absolute;top:-3px;width:2px;height:18px;background:var(--tx);opacity:.65}
+.cvs{width:100%;height:auto;display:block}
+.cvs .cln{fill:none;stroke:var(--pr);stroke-width:2.5;stroke-linejoin:round}
+.cvs .cing{stroke:var(--mu);stroke-width:1.5;stroke-dasharray:4 3}
+.cvs .cax{font-size:9px;fill:var(--mu)}
 .rx{border:2px solid var(--pr);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--c)}.rxh{font-size:11px;letter-spacing:.08em;font-weight:800;color:var(--pr)}.rxl{font-size:18px;margin:3px 0}.rxp{margin-top:6px;padding-top:6px;border-top:1px dashed var(--ln)}
 #askb{position:fixed;right:max(14px,calc(50% - 286px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:11px 15px;background:var(--pr);color:#fff;font:inherit;font-weight:700;font-size:14px;box-shadow:0 4px 14px #0004;cursor:pointer}
 #askb svg{width:18px;height:18px}body.ovo #askb{display:none}
@@ -576,7 +580,7 @@ const GUIAS=`<details class="card"><summary>Síndrome nefrítica × nefrótica<s
 <div class="info"><b>Somam nefrotoxicidade:</b> AINEs, aminoglicosídeos, anfotericina, contraste, vancomicina. <b>Somam mielotoxicidade</b> com micofenolato: valganciclovir, SMX-TMP, alopurinol + azatioprina (contraindicado).</div>
 <h3 style="font-size:15px;margin:12px 0 4px">Profilaxias usuais</h3><ul><li><b>Pneumocistose:</b> SMX-TMP 400/80 mg/dia por 6–12 meses.</li><li><b>CMV:</b> D+/R− → valganciclovir 3–6 meses (ajustar à TFG); R+ → profilaxia 3 meses ou terapia preemptiva por PCR.</li><li><b>Fungos:</b> nistatina oral nos primeiros meses (conforme centro).</li><li>Vacinas: sem vacinas de vírus vivo após o transplante.</li></ul>
 <h3 style="font-size:15px;margin:12px 0 4px">Disfunção do enxerto</h3><ul><li>Pré-renal/toxicidade por inibidor de calcineurina (checar nível), rejeição (celular/anticorpo — DSA), infecção (ITU, BK vírus), obstrução, estenose de artéria renal, recidiva da doença de base.</li><li>Biópsia do enxerto se causa não definida.</li></ul></div></details>
-<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 2.0 · ${new Date().getFullYear()}</p></div></details>`;
+<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 2.2 · ${new Date().getFullYear()}</p></div></details>`;
 
 
 /* ================= PERGUNTE AO CLAUDE ================= */
@@ -786,6 +790,16 @@ ace:{n:"Acetazolamida",seg:"ptp",loc:"Túbulo proximal",tr:"NHE3 + AC",bg:"cel-p
  {t:"A acetazolamida inibe a anidrase carbônica. Sem ela, o bicarbonato não consegue ser reabsorvido e fica na urina.",p:[0,0,0],b:1},
  {t:"Resultado: urina alcalina, acidose metabólica hiperclorêmica e um efeito diurético fraco (3 a 5% do sódio filtrado).",p:[0,0,0],b:1},
  {t:"Usos: alcalose metabólica do paciente em diurético, glaucoma, doença da altitude e alcalinização da urina.",p:[0,0,0],b:1}]},
+ica:{n:"Acidificação urinária e as ATR",seg:"ic",loc:"Ducto coletor, célula intercalada tipo A",tr:"H⁺-ATPase",bg:"cel-cd.jpg",blk:"ATR",
+ ions:[["H",1],["HCO3",1]],
+ st:[{t:"Dentro da célula intercalada tipo A, a anidrase carbônica junta CO₂ e água e produz H⁺ e bicarbonato.",p:[1,1],b:0},
+ {t:"A bomba H⁺-ATPase empurra o H⁺ para a urina. É ela que consegue acidificar a urina até pH 4,5. Existe também uma H⁺/K⁺-ATPase, que secreta ácido e reabsorve potássio: é o elo entre acidose e hipocalemia.",p:[0,1],b:0},
+ {t:"O bicarbonato sai pelo lado do sangue pelo trocador AE1. Cada H⁺ excretado devolve um bicarbonato ao sangue: é assim que o rim repõe o tampão gasto no dia.",p:[0,2],b:0},
+ {t:"Na urina, o H⁺ precisa de tampão para não parar de ser secretado: fosfato (acidez titulável) e, principalmente, amônia vinda do túbulo proximal. A maior parte do ácido do dia sai como amônio.",p:[0,2],b:0},
+ {t:"<b>ATR tipo 1 (distal):</b> a bomba não funciona ou o ácido vaza de volta. A urina não acidifica — pH acima de 5,5 mesmo com acidose. Vem com hipocalemia, nefrocalcinose e litíase. Causas: Sjögren, lúpus, anfotericina, ifosfamida.",p:[1,1],b:1},
+ {t:"<b>ATR tipo 2 (proximal):</b> a bomba daqui funciona; o problema é lá atrás, no proximal, que não reabsorveu o bicarbonato. A urina até acidifica, quando o bicarbonato sérico cai o bastante. Causas: Fanconi, mieloma, tenofovir, acetazolamida.",p:[0,2],b:0},
+ {t:"<b>ATR tipo 4:</b> falta aldosterona ou ela não age. Menos ENaC, menos amônia e menos excreção de ácido e de potássio: a única ATR que cursa com <b>hipercalemia</b>. Causas: nefropatia diabética, iECA e BRA, espironolactona, trimetoprima, heparina.",p:[1,1],b:1},
+ {t:"A célula intercalada tipo B é a irmã oposta: na alcalose, secreta bicarbonato para a urina pela pendrina.",p:[0,2],b:0}]},
 tol:{n:"Tolvaptana e o ADH",seg:"cd",loc:"Ducto coletor",tr:"Receptor V2",bg:"cel-cd.jpg",
  ions:[["H2O",1]],
  st:[{t:"O ADH chega pelo sangue e liga no receptor V2, do lado de fora da célula principal.",p:[1],b:0},
@@ -806,7 +820,7 @@ function mechSVG(m){const X=[32,m.bg?150:165,m.bg?290:296];
  <g class="mlab"><text x="40" y="18">Urina</text><text x="155" y="18">Célula</text><text x="296" y="18">Sangue</text>
  <text x="86" y="138" text-anchor="middle">${m.tr}</text><text x="${m.bg?226:244}" y="138" text-anchor="middle">Na⁺/K⁺</text></g>
  ${m.ions.map((io,i)=>{const y=52+i*36;return `<g class="mion" id="mi${i}" style="transform:translate(${X[m.st[0].p[i]]}px,${y}px)"><circle r="14" fill="${ICOL[io[0]]}"/><text y="4">${ILAB[io[0]]}</text></g>`}).join("")}
- <g id="mblk" class="mblk" style="opacity:0"><circle cx="64" cy="91" r="14"/><text x="64" y="95">${m.n.split(" ")[0].slice(0,4)}</text><path d="M 76,91 L 80,91"/></g>
+ <g id="mblk" class="mblk" style="opacity:0"><circle cx="64" cy="91" r="14"/><text x="64" y="95">${m.blk||m.n.split(" ")[0].slice(0,4)}</text><path d="M 76,91 L 80,91"/></g>
  </svg>`}
 function openMech(k){mk=k;mi=0;const m=MECH[k];
  openOv(m.n,`<div class="card"><p class="note" style="margin:0 0 8px">${m.loc}</p>${mechSVG(m)}
@@ -849,8 +863,17 @@ nef:{n:"Síndrome nefrótica",cdc:1.4,d:"ENaC ativado no coletor: retenção de 
 bar:{n:"Síndrome de Bartter",tal:.7,dctc:1.6,cdc:1.6,d:"Como furosemida permanente."},
 git:{n:"Síndrome de Gitelman",dctc:.25,cdc:1.6,d:"Como tiazídico permanente."},
 lid:{n:"Síndrome de Liddle",cdc:1.6,d:"ENaC sempre aberto: hipertensão com hipocalemia, renina e aldosterona baixas."}};
-let SM={gfr:100,dr:{},dis:"nen",cro:0};
-function simRun(){
+let SM={gfr:100,dr:{},dis:"nen",cro:0,sal:8,freq:1};
+function drugEff(k,t){
+ if(t==null)return 1;
+ if(k==="fur"){if(SM.freq===0)return 1;const iv=24/SM.freq,h=((t%iv)+iv)%iv;
+  if(h<.5)return h;                      // comeco de acao
+  if(h<1.5)return .5+(h-.5)*.5;          // pico entre 1 e 2 h
+  if(h<6)return Math.max(0,1-(h-1.5)/4.5); // some em ~6 h
+  return 0}
+ if(k==="ace")return (t%24)<12?1:.25;
+ return 1}
+function simRun(t,av){
  const D=DIS[SM.dis],on=k=>!!SM.dr[k];
  let gm=1;Object.keys(SM.dr).forEach(k=>{if(DRUGS[k].gfr)gm*=DRUGS[k].gfr});
  if(on("ain")&&on("iec"))gm*=.88;
@@ -858,13 +881,21 @@ function simRun(){
  if(diur&&(on("ain")||on("iec")))gm*=.9;
  const gfr=Math.max(2,SM.gfr*gm),fil=gfr*1.44*140;
  const lumF=Math.min(1,(gfr/(gfr+25))/(100/125))*(SM.dis==="drc"?.8:1);
- let fPT=.65,fTAL=.7143,cDCT=.05,cCD=.045;
- if(D.pt)fPT*=D.pt; if(D.tal)fTAL*=D.tal; if(D.dctc)cDCT*=D.dctc; if(D.cdc)cCD*=D.cdc;
+ let fPT=.65,fTAL=.7143,cDCT=.05;
+ if(D.pt)fPT*=D.pt; if(D.tal)fTAL*=D.tal; if(D.dctc)cDCT*=D.dctc;
+ const ing=SM.sal*17;
+ const _a=fil*Math.min(fPT,.8),_b=fil-_a,_c=_b*Math.min(fTAL,.85),_d=_b-_c,_e=Math.min(cDCT*fil,_d*.97),_f=_d-_e;
+ let cCD=Math.max(.004,Math.min(.09,(_f-ing)/fil));
+ if(D.cdc)cCD*=D.cdc;
  Object.keys(SM.dr).forEach(k=>{const d=DRUGS[k];if(d.ptx)fPT*=d.ptx;
   if(!d.inh)return;const e=d.inh*(d.lum?lumF:1);
-  if(d.seg==="ptp")fPT*=(1-e); if(d.seg==="tal")fTAL*=(1-e);
-  if(d.seg==="dct")cDCT*=(1-e); if(d.seg==="cd")cCD*=(1-e)});
+  const e2=e*drugEff(k,t);
+  if(d.seg==="ptp")fPT*=(1-e2); if(d.seg==="tal")fTAL*=(1-e2);
+  if(d.seg==="dct")cDCT*=(1-e2); if(d.seg==="cd")cCD*=(1-e2)});
+ const reb=(t!=null&&on("fur")&&SM.freq>0&&drugEff("fur",t)<.15)?1.5:1;
+ cDCT*=reb;cCD*=reb;
  if(SM.cro&&on("fur")){fPT*=1.05;cDCT*=1.8;cCD*=1.4}
+ if(av&&av!==1){cDCT*=av;cCD*=av;fPT*=1+(av-1)*.1}
  fPT=Math.min(fPT,.80);fTAL=Math.min(fTAL,.85);
  const rPT=fil*fPT,d1=fil-rPT,rTAL=d1*fTAL,d2=d1-rTAL,
   rDCT=Math.min(cDCT*fil,d2*.97),d3=d2-rDCT,rCD=Math.min(cCD*fil,d3*.97),una=Math.max(d3-rCD,fil*.001);
@@ -884,7 +915,23 @@ function simRun(){
  if(D.k)hi.push("lesão tubular");
  kr=hi.length&&lo.length?2:hi.length?1:lo.length?-1:0;
  const kw=kr===2?hi.concat(lo):kr===1?hi:lo;
- return{gfr,gm,fil,rPT,rTAL,rDCT,rCD,una,fena,vol,dCD,kr,kw,lumF,diur}}
+ return{gfr,gm,fil,rPT,rTAL,rDCT,rCD,una,fena,vol,dCD,kr,kw,lumF,diur,reb,un}}
+function simDay(){const N=96,dt=24/N,pts=[],ing=SM.sal*17;let tot=0,maxu=0,tpk=0,cum=0;
+ for(let i=0;i<N;i++){const t=i*dt,av=Math.min(3,1+.6*Math.max(0,cum)),r=simRun(t,av),u=r.una/24;
+  pts.push(u);tot+=u*dt;cum+=(u-ing/24)*dt/140;if(u>maxu){maxu=u;tpk=t}}
+ const bal=ing-tot,litros=bal/140;
+ return{pts,tot,ing,bal,litros,maxu,tpk,dt,av:Math.min(3,1+.6*Math.max(0,cum))}}
+function curvaSVG(d){const W=300,H=110,pl=30,pr=6,pt=8,pb=18,N=d.pts.length;
+ const hi=Math.max(d.maxu,d.ing/24)*1.25||1;
+ const x=i=>pl+i*(W-pl-pr)/(N-1),y=v=>pt+(1-v/hi)*(H-pt-pb);
+ const yi=y(d.ing/24);
+ return `<svg class="cvs" viewBox="0 0 ${W} ${H}">
+ <line x1="${pl}" y1="${yi}" x2="${W-pr}" y2="${yi}" class="cing"/>
+ <polyline class="cln" points="${d.pts.map((v,i)=>x(i)+","+y(v)).join(" ")}"/>
+ <text x="2" y="${pt+8}" class="cax">${F(hi,0)} mEq/h</text><text x="2" y="${H-pb+4}" class="cax">0</text>
+ <text x="${W-pr}" y="${yi-3}" class="cax" text-anchor="end">ingesta</text>
+ <text x="${pl}" y="${H-4}" class="cax">0 h</text><text x="${W-pr}" y="${H-4}" class="cax" text-anchor="end">24 h</text>
+ </svg>`}
 function simHTML(){
  return `<div class="card"><div class="simh">Simulador do néfron</div>
  <label class="full"><span>TFG de base: <b id="gfrv">${SM.gfr}</b> mL/min</span>
@@ -892,9 +939,20 @@ function simHTML(){
  <div class="note" style="margin:4px 0 2px">Fármacos (pode marcar vários)</div>
  <div class="dchips">${Object.entries(DRUGS).map(([k,d])=>`<button class="chip${SM.dr[k]?" on":""}" data-dr="${k}">${d.n}</button>`).join("")}</div>
  <div class="fields" style="margin-top:8px"><label class="full">Doença de base<select id="dsel">${Object.entries(DIS).map(([k,d])=>`<option value="${k}"${SM.dis===k?" selected":""}>${d.n}</option>`).join("")}</select></label></div>
+ <label class="full" style="margin-top:8px"><span>Sal na dieta: <b id="salv">${SM.sal}</b> g/dia (${F(SM.sal*17,0)} mEq de sódio)</span>
+ <input type="range" id="sals" min="1" max="15" step="1" value="${SM.sal}"></label>
+ <label class="full" style="margin-top:6px">Doses do diurético de alça por dia<select id="freq">${[[1,"1x ao dia"],[2,"2x ao dia"],[3,"3x ao dia"],[0,"Infusão contínua"]].map(([v,n])=>`<option value="${v}"${SM.freq===v?" selected":""}>${n}</option>`).join("")}</select></label>
  <label style="flex-direction:row;align-items:center;gap:8px;margin-top:8px;color:var(--tx)"><input type="checkbox" id="cro" ${SM.cro?"checked":""} style="width:auto">Uso crônico de diurético de alça (mais de 2 semanas)</label>
  <div id="simout"></div></div>`}
 function simDraw(){const r=simRun(),el=$("#simout");if(!el)return;
+ const d=simDay(),perde=d.bal<0,kg=Math.abs(d.litros);
+ const dia=`<h3 class="hh">Nas 24 horas</h3>
+ <div class="card" style="padding:10px;margin:0">${curvaSVG(d)}
+ <div class="simrow"><span>Sódio excretado no dia</span><b>${F(d.tot,0)} mEq</b></div>
+ <div class="simrow"><span>Sódio ingerido</span><b>${F(d.ing,0)} mEq (${SM.sal} g de sal)</b></div>
+ <div class="simrow"><span>Balanço</span><b class="${perde?"t-ok":d.bal>20?"t-rd":"t-wa"}" style="padding:1px 8px;border-radius:99px">${perde?"−":"+"}${F(Math.abs(d.bal),0)} mEq</b></div>
+ <div class="simrow"><span>Peso em 24 h</span><b>${kg<.1?"praticamente estável":(perde?"−":"+")+F(kg,1)+" kg"}</b></div>
+ <p class="note" style="margin:6px 0 0">${simDia(r,d)}</p></div>`;
  const seg=[["ptp","Proximal",r.rPT,.65],["tal","Alça (ascendente)",r.rTAL,.25],["dct","Distal",r.rDCT,.05],["cd","Coletor",r.rCD,.045]];
  const st={};seg.forEach(([id,,v,base])=>{const rel=v/(r.fil*base);st[id]=rel<.4?"blk":rel<.8?"part":"okk"});
  const sv=$("#nsim");if(sv)sv.innerHTML=nephSVG(st);
@@ -905,14 +963,22 @@ function simDraw(){const r=simRun(),el=$("#simout");if(!el)return;
  <div class="simrow"><span>FENa</span><b class="t-${fec}" style="padding:1px 8px;border-radius:99px">${F(fe,1)}%</b></div>
  <div class="simrow"><span>Excreção de sódio</span><b>${F(r.una/24,0)} mEq/h</b></div>
  <div class="simrow"><span>Urina</span><b>${F(r.vol*1000/24*.8,0)} a ${F(r.vol*1000/24*1.3,0)} mL/h</b></div>
- ${r.diur?`<p class="note" style="margin:4px 0 0">É a <b>capacidade do rim no auge do bloqueio</b>, não o que o paciente vai urinar no dia. A resposta cai em horas (retenção pós-dose e fenômeno de freio), o paciente não tem todo esse volume para perder e, em regime, a excreção volta a se igualar à ingesta.</p>`:""}
+ ${r.diur?`<p class="note" style="margin:4px 0 0">É a <b>capacidade do rim no auge do bloqueio</b>, antes de o paciente perder volume — não é o que ele vai urinar no dia. Veja a curva das 24 horas abaixo. A resposta cai em horas (retenção pós-dose e fenômeno de freio), o paciente não tem todo esse volume para perder e, em regime, a excreção volta a se igualar à ingesta.</p>`:""}
  <div class="simrow"><span>Potássio</span><b class="${r.kr===0?"t-ok":r.kr===2?"t-wa":"t-rd"}" style="padding:1px 8px;border-radius:99px">${r.kr===-1?"risco de hipocalemia":r.kr===1?"risco de hipercalemia":r.kr===2?"forças opostas: vigiar":"estável"}</b></div>
  ${r.kw.length?`<p class="note" style="margin:4px 0 0">Motivo: ${r.kw.join("; ")}.</p>`:""}</div>
- <h3 class="hh">Onde o sódio é reabsorvido agora</h3>
+ ${dia}
+ <h3 class="hh">Onde o sódio é reabsorvido no pico</h3>
  ${seg.map(([id,n,v,base])=>{const pc=v/r.fil*100,nb=base*100,C={okk:"#1f8a4c",part:"#C2410C",blk:"#b91c1c"}[st[id]];return `<div class="sbar"><div class="sbt"><span>${n}</span><b>${F(pc,1)}% <i>(normal ${F(nb,1)}%)</i></b></div><div class="sbo"><div class="sbi" style="width:${Math.min(100,pc/70*100)}%;background:${C}"></div><u style="left:${Math.min(100,nb/70*100)}%"></u></div></div>`}).join("")}
  <p class="note">A marca vertical é o valor normal. Barra abaixo da marca: segmento bloqueado ou doente. Barra acima: o segmento está compensando.</p>
  <h3 class="hh">Leitura</h3><div class="info" style="margin-top:0">${simTxt(r)}</div>
  <p class="disc">Modelo didático de balanço de massa, calibrado pelas frações publicadas de reabsorção e pelos tetos de natriurese de cada classe. Mostra a direção e a ordem de grandeza, não serve para prever a diurese de um paciente nem para prescrever.</p>`}
+function simDia(r,d){const on=k=>!!SM.dr[k];
+ if(!on("fur")&&!r.diur)return "Sem diurético: o rim excreta o que foi ingerido e o peso fica estável. É assim que funciona o balanço de sódio normal.";
+ if(on("fur")&&SM.freq===1&&d.bal>-20)return "Repare na curva: a furosemida faz um pico alto e some em cerca de 6 horas. Nas horas seguintes vem a <b>retenção pós-dose</b>, com o rim segurando sódio, e o paciente recupera quase tudo o que perdeu. Uma dose ao dia com esta ingesta de sal não tira peso. Tente 2x ao dia, infusão contínua, ou reduza o sal.";
+ if(on("fur")&&SM.freq>1&&d.bal<0)return "Com mais de uma dose, a próxima chega antes que a retenção pós-dose devolva tudo: o balanço fica negativo e o peso cai.";
+ if(SM.freq===0&&on("fur"))return "Na infusão contínua não há vale entre as doses, então não há retenção pós-dose. É por isso que ela costuma render mais sódio por miligrama na insuficiência cardíaca descompensada.";
+ if(d.bal>0)return "Mesmo com diurético, a ingesta supera a excreção: o paciente ganha peso. Restrição de sal não é detalhe, é metade do tratamento.";
+ return "A área da curva acima da linha da ingesta é o que o paciente realmente perde no dia.";}
 function simTxt(r){const on=k=>!!SM.dr[k],L=[],D=DIS[SM.dis];
  if(D.d)L.push(`<b>${D.n}:</b> ${D.d}`);
  if(on("fur")){L.push(`A furosemida bloqueia o segmento que reabsorve 25% do sódio: é o teto mais alto entre os diuréticos.`);
@@ -932,6 +998,8 @@ function bindSim(){const g=$("#gfrs");if(!g)return;
  g.oninput=()=>{SM.gfr=+g.value;$("#gfrv").textContent=SM.gfr;simDraw()};
  $("#dsel").onchange=e=>{SM.dis=e.target.value;simDraw()};
  $("#cro").onchange=e=>{SM.cro=e.target.checked?1:0;simDraw()};
+ const sl=$("#sals");sl.oninput=()=>{SM.sal=+sl.value;$("#salv").textContent=SM.sal;simDraw()};
+ $("#freq").onchange=e=>{SM.freq=+e.target.value;simDraw()};
  document.querySelectorAll("[data-dr]").forEach(b=>b.onclick=()=>{const k=b.dataset.dr;SM.dr[k]?delete SM.dr[k]:SM.dr[k]=1;b.classList.toggle("on");simDraw()});
  simDraw()}
 
