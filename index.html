@@ -103,6 +103,15 @@ input[type=range]{accent-color:var(--pr);width:100%;padding:0}
 .cvs .cln{fill:none;stroke:var(--pr);stroke-width:2.5;stroke-linejoin:round}
 .cvs .cing{stroke:var(--mu);stroke-width:1.5;stroke-dasharray:4 3}
 .cvs .cax{font-size:9px;fill:var(--mu)}
+.cvs .ta{fill:none;stroke:var(--pr);stroke-width:2.5}
+.cvs .tb{fill:none;stroke:var(--mu);stroke-width:2;stroke-dasharray:5 3;opacity:.8}
+.leg{display:flex;gap:14px;font-size:12px;color:var(--mu);margin-top:2px;flex-wrap:wrap}
+.leg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.leg .la{background:var(--pr)}.leg .lb{background:var(--mu)}
+.okbox{border-left:4px solid var(--ok);background:var(--okb);padding:8px 10px;border-radius:8px;margin:0 0 8px;font-size:14px}
+.drow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.drow span{font-size:14px}.drow select{width:auto;min-width:120px}
+.dnota{margin:3px 0 0;font-size:12px}
 .rx{border:2px solid var(--pr);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--c)}.rxh{font-size:11px;letter-spacing:.08em;font-weight:800;color:var(--pr)}.rxl{font-size:18px;margin:3px 0}.rxp{margin-top:6px;padding-top:6px;border-top:1px dashed var(--ln)}
 #askb{position:fixed;right:max(14px,calc(50% - 286px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:11px 15px;background:var(--pr);color:#fff;font:inherit;font-weight:700;font-size:14px;box-shadow:0 4px 14px #0004;cursor:pointer}
 #askb svg{width:18px;height:18px}body.ovo #askb{display:none}
@@ -580,7 +589,7 @@ const GUIAS=`<details class="card"><summary>Síndrome nefrítica × nefrótica<s
 <div class="info"><b>Somam nefrotoxicidade:</b> AINEs, aminoglicosídeos, anfotericina, contraste, vancomicina. <b>Somam mielotoxicidade</b> com micofenolato: valganciclovir, SMX-TMP, alopurinol + azatioprina (contraindicado).</div>
 <h3 style="font-size:15px;margin:12px 0 4px">Profilaxias usuais</h3><ul><li><b>Pneumocistose:</b> SMX-TMP 400/80 mg/dia por 6–12 meses.</li><li><b>CMV:</b> D+/R− → valganciclovir 3–6 meses (ajustar à TFG); R+ → profilaxia 3 meses ou terapia preemptiva por PCR.</li><li><b>Fungos:</b> nistatina oral nos primeiros meses (conforme centro).</li><li>Vacinas: sem vacinas de vírus vivo após o transplante.</li></ul>
 <h3 style="font-size:15px;margin:12px 0 4px">Disfunção do enxerto</h3><ul><li>Pré-renal/toxicidade por inibidor de calcineurina (checar nível), rejeição (celular/anticorpo — DSA), infecção (ITU, BK vírus), obstrução, estenose de artéria renal, recidiva da doença de base.</li><li>Biópsia do enxerto se causa não definida.</li></ul></div></details>
-<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 2.2 · ${new Date().getFullYear()}</p></div></details>`;
+<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 3.0 · ${new Date().getFullYear()}</p></div></details>`;
 
 
 /* ================= PERGUNTE AO CLAUDE ================= */
@@ -842,45 +851,70 @@ function mechPlay(){const b=$("#mpl");if(mt){clearInterval(mt);mt=null;if(b)b.te
 
 /* ================= SIMULADOR ================= */
 const DRUGS={
-fur:{n:"Furosemida",cls:"Alça",seg:"tal",inh:.80,lum:1,un:90,mech:"fur",k:-1},
-tia:{n:"Tiazídico",cls:"Distal",seg:"dct",inh:.90,lum:1,un:70,mech:"tia",k:-1},
-ace:{n:"Acetazolamida",cls:"Proximal",seg:"ptp",inh:.22,lum:1,un:80,mech:"ace",k:-1},
-sgl:{n:"iSGLT2",cls:"Proximal",seg:"ptp",inh:.05,un:80,mech:"sgl",tgf:1},
-esp:{n:"Espironolactona",cls:"Coletor",seg:"cd",inh:.45,un:80,mech:"ena",k:1},
-ami:{n:"Amilorida",cls:"Coletor",seg:"cd",inh:.55,un:80,mech:"ena",k:1},
-tol:{n:"Tolvaptana",cls:"Água",agua:1,mech:"tol"},
-ain:{n:"AINE",cls:"Vaso",gfr:.85,ptx:1.06,k:1},
-iec:{n:"iECA ou BRA",cls:"Vaso",gfr:.92,k:1}};
+fur:{n:"Furosemida",cls:"Alça",seg:"tal",emax:.80,ed50:20,gdep:1,un:90,mech:"fur",
+ ds:[20,40,80,160,250],def:40,u:"mg",nota:"Dose IV. O teto sobe na DRC: com TFG baixa, menos droga é secretada para a luz."},
+tia:{n:"Tiazídico",cls:"Distal",seg:"dct",emax:.90,ed50:12,gdep:1,un:70,mech:"tia",
+ ds:[12.5,25,50],def:25,u:"mg",nota:"Hidroclorotiazida. Perde força com TFG baixa; a clortalidona ainda funciona no G4 (CLICK)."},
+ace:{n:"Acetazolamida",cls:"Proximal",seg:"ptp",emax:.22,ed50:150,ns:1,un:80,mech:"ace",
+ ds:[250,500],def:250,u:"mg",nota:"Para alcalose metabólica do paciente em diurético."},
+esp:{n:"Espironolactona",cls:"Coletor",seg:"cd",emax:.45,ed50:18,ns:1,un:80,mech:"ena",kh:1,
+ ds:[12.5,25,50],def:25,u:"mg",nota:"Evitar com TFG abaixo de 30."},
+ami:{n:"Amilorida",cls:"Coletor",seg:"cd",emax:.55,ed50:4,ns:1,un:80,mech:"ena",kh:1,
+ ds:[2.5,5,10],def:5,u:"mg"},
+tol:{n:"Tolvaptana",cls:"Água",agua:1,mech:"tol",ds:[7.5,15,30],def:15,u:"mg",nota:"Aquarese: tira água sem sódio."},
+sgl:{n:"iSGLT2",cls:"Nefroproteção",seg:"ptp",emax:.05,ns:1,un:80,mech:"sgl",
+ ds:[10],def:10,u:"mg",dip:.055,lento:1.8,acr:-.35,minG:20,
+ nota:"Dapagliflozina ou empagliflozina 10 mg. Pode iniciar com TFG ≥20 e manter até a diálise."},
+iec:{n:"iECA ou BRA",cls:"Nefroproteção",ds:[25,50,100],def:100,u:"% da dose alvo",
+ dip:.10,lento:1.5,acr:-.35,kh:1,soAlb:1,
+ nota:"KDIGO: titular até a maior dose aprovada que o paciente tolerar. O benefício foi obtido com dose plena."},
+fin:{n:"Finerenona",cls:"Nefroproteção",ds:[10,20],def:20,u:"mg",
+ dip:.04,lento:1.35,acr:-.31,kh:1,minG:25,
+ nota:"KDIGO: 10 mg se TFG 25–59; 20 mg se TFG ≥60. Exige potássio normal e iECA/BRA na dose máxima tolerada."},
+glp:{n:"GLP-1 (semaglutida)",cls:"Nefroproteção",ds:[1],def:1,u:"mg/semana",
+ lento:1.16,acr:-.38,nota:"FLOW: reduziu desfechos renais em 24%."},
+ain:{n:"AINE",cls:"Vaso",perf:.15,ptx:1.06,kh:1,lento:-1.5,acr:.1,ds:[1],def:1,u:"",
+ nota:"Contrai a aferente. Aqui a queda não é benigna: é hipoperfusão."}};
+const NEFRO=["sgl","iec","fin","glp"];
 const DIS={
 nen:{n:"Nenhuma"},
-nta:{n:"Necrose tubular aguda",pt:.92,tal:.92,d:"Túbulo lesado reabsorve mal: FENa acima de 2%. Baixe também a TFG no controle acima, porque a NTA derruba a filtração."},
+nta:{n:"Necrose tubular aguda",pt:.92,tal:.92,d:"Túbulo lesado reabsorve mal: FENa acima de 2%. Baixe também a TFG, porque a NTA derruba a filtração."},
 nia:{n:"Nefrite intersticial aguda",dctc:.75,cdc:.7,k:1,d:"Lesão intersticial com tendência a hipercalemia e acidose. Baixe também a TFG."},
-icc:{n:"IC ou cirrose (ávido por sódio)",pt:1.13,dctc:1.6,cdc:1.6,d:"Volume arterial efetivo baixo: SRAA ativado, reabsorção proximal e distal ávidas, FENa abaixo de 1% e resistência ao diurético."},
-drc:{n:"DRC (perda de néfrons)",dctc:.8,cdc:.8,d:"Menos néfrons: cada um excreta uma fração maior, então a FENa basal já é mais alta. Menos diurético chega à luz. Baixe a TFG no controle acima."},
-sia:{n:"SIADH",agua:-1,d:"Aquaporina sempre inserida: urina concentrada, retenção de água livre e hiponatremia."},
+icc:{n:"IC ou cirrose (ávido por sódio)",pt:1.13,dctc:1.6,cdc:1.6,d:"Volume arterial efetivo baixo: SRAA ativado, reabsorção ávida, FENa abaixo de 1% e resistência ao diurético."},
+drc:{n:"DRC (perda de néfrons)",dctc:.8,cdc:.8,d:"Menos néfrons: cada um excreta uma fração maior, então a FENa basal já é mais alta. Baixe a TFG."},
+sia:{n:"SIADH",agua:-1,d:"Aquaporina sempre inserida: urina concentrada e hiponatremia."},
 din:{n:"Diabetes insípido nefrogênico",agua:1,d:"Aquaporina 2 não responde ao ADH: grande volume de urina diluída."},
 nef:{n:"Síndrome nefrótica",cdc:1.4,d:"ENaC ativado no coletor: retenção de sódio e edema."},
 bar:{n:"Síndrome de Bartter",tal:.7,dctc:1.6,cdc:1.6,d:"Como furosemida permanente."},
 git:{n:"Síndrome de Gitelman",dctc:.25,cdc:1.6,d:"Como tiazídico permanente."},
 lid:{n:"Síndrome de Liddle",cdc:1.6,d:"ENaC sempre aberto: hipertensão com hipocalemia, renina e aldosterona baixas."}};
-let SM={gfr:100,dr:{},dis:"nen",cro:0,sal:8,freq:1};
-function drugEff(k,t){
- if(t==null)return 1;
+
+let SM={gfr:100,dr:{},dose:{},dis:"nen",cro:0,sal:8,freq:1,acr:30,dm:0,pas:130,aba:"agora"};
+const onD=k=>!!SM.dr[k];
+const dz=k=>SM.dose[k]!=null?SM.dose[k]:DRUGS[k].def;
+
+/* efeito da dose: Emax com ED50 que sobe quando a TFG cai */
+function efDose(k,gfr){const d=DRUGS[k];if(!d.emax)return 0;
+ const f=d.gdep?Math.min(8,Math.max(1,100/Math.max(5,gfr))):1,e50=(d.ed50||0)*f,D=dz(k);
+ return d.emax*D/(D+e50)}
+function drugEff(k,t){if(t==null)return 1;
  if(k==="fur"){if(SM.freq===0)return 1;const iv=24/SM.freq,h=((t%iv)+iv)%iv;
-  if(h<.5)return h;                      // comeco de acao
-  if(h<1.5)return .5+(h-.5)*.5;          // pico entre 1 e 2 h
-  if(h<6)return Math.max(0,1-(h-1.5)/4.5); // some em ~6 h
-  return 0}
+  if(h<.5)return h; if(h<1.5)return .5+(h-.5)*.5;
+  if(h<6)return Math.max(0,1-(h-1.5)/4.5); return 0}
  if(k==="ace")return (t%24)<12?1:.25;
  return 1}
+
 function simRun(t,av){
- const D=DIS[SM.dis],on=k=>!!SM.dr[k];
- let gm=1;Object.keys(SM.dr).forEach(k=>{if(DRUGS[k].gfr)gm*=DRUGS[k].gfr});
- if(on("ain")&&on("iec"))gm*=.88;
- const diur=["fur","tia","ace","esp","ami","sgl"].some(on);
- if(diur&&(on("ain")||on("iec")))gm*=.9;
- const gfr=Math.max(2,SM.gfr*gm),fil=gfr*1.44*140;
- const lumF=Math.min(1,(gfr/(gfr+25))/(100/125))*(SM.dis==="drc"?.8:1);
+ const D=DIS[SM.dis];
+ let hemo=1,perf=1;
+ NEFRO.forEach(k=>{if(onD(k)&&DRUGS[k].dip)hemo*=1-DRUGS[k].dip*(k==="iec"?dz("iec")/100:1)});
+ const pw=[];
+ if(onD("ain")){perf*=1-DRUGS.ain.perf;pw.push("AINE contraindo a arteríola aferente")}
+ const diur=["fur","tia","ace","esp","ami","sgl"].some(onD);
+ const dreal=["fur","tia","ace","esp","ami"].some(onD);
+ if(onD("ain")&&onD("iec")){perf*=.88;pw.push("AINE junto com iECA/BRA")}
+ if(dreal&&(onD("ain")||onD("iec"))){perf*=.92;pw.push("diurético reduzindo o volume")}
+ const gfr=Math.max(2,SM.gfr*hemo*perf),fil=gfr*1.44*140;
  let fPT=.65,fTAL=.7143,cDCT=.05;
  if(D.pt)fPT*=D.pt; if(D.tal)fTAL*=D.tal; if(D.dctc)cDCT*=D.dctc;
  const ing=SM.sal*17;
@@ -888,13 +922,12 @@ function simRun(t,av){
  let cCD=Math.max(.004,Math.min(.09,(_f-ing)/fil));
  if(D.cdc)cCD*=D.cdc;
  Object.keys(SM.dr).forEach(k=>{const d=DRUGS[k];if(d.ptx)fPT*=d.ptx;
-  if(!d.inh)return;const e=d.inh*(d.lum?lumF:1);
-  const e2=e*drugEff(k,t);
-  if(d.seg==="ptp")fPT*=(1-e2); if(d.seg==="tal")fTAL*=(1-e2);
-  if(d.seg==="dct")cDCT*=(1-e2); if(d.seg==="cd")cCD*=(1-e2)});
- const reb=(t!=null&&on("fur")&&SM.freq>0&&drugEff("fur",t)<.15)?1.5:1;
+  if(!d.emax)return;const e=efDose(k,gfr)*drugEff(k,t);
+  if(d.seg==="ptp")fPT*=(1-e); if(d.seg==="tal")fTAL*=(1-e);
+  if(d.seg==="dct")cDCT*=(1-e); if(d.seg==="cd")cCD*=(1-e)});
+ const reb=(t!=null&&onD("fur")&&SM.freq>0&&drugEff("fur",t)<.15)?1.25:1;
  cDCT*=reb;cCD*=reb;
- if(SM.cro&&on("fur")){fPT*=1.05;cDCT*=1.8;cCD*=1.4}
+ if(SM.cro&&onD("fur")){fPT*=1.05;cDCT*=1.8;cCD*=1.4}
  if(av&&av!==1){cDCT*=av;cCD*=av;fPT*=1+(av-1)*.1}
  fPT=Math.min(fPT,.80);fTAL=Math.min(fTAL,.85);
  const rPT=fil*fPT,d1=fil-rPT,rTAL=d1*fTAL,d2=d1-rTAL,
@@ -902,29 +935,70 @@ function simRun(t,av){
  const fena=una/fil*100;
  let un=100;Object.keys(SM.dr).forEach(k=>{if(DRUGS[k].un)un=Math.min(un,DRUGS[k].un)});
  let vol=una/un;
- if(on("tol"))vol+=1.2; if(D.agua===1)vol+=3; if(D.agua===-1)vol=Math.max(.5,vol*.6);
- if(on("sgl"))vol+=.4;
- vol=Math.max(vol,.5);
- const dCD=d3;let kr=0,lo=[],hi=[];
- if(on("fur")||on("tia")||on("ace"))lo.push("mais sódio chegando ao coletor, trocado por potássio");
- if(SM.dis==="bar"||SM.dis==="git"||SM.dis==="lid")lo.push("o defeito do canal já espolia potássio");
- if(on("esp")||on("ami"))hi.push("ENaC bloqueado");
- if(on("iec"))hi.push("iECA/BRA");
- if(on("ain"))hi.push("AINE");
+ if(onD("tol"))vol+=1.2; if(D.agua===1)vol+=3; if(D.agua===-1)vol=Math.max(.5,vol*.6);
+ if(onD("sgl"))vol+=.4; vol=Math.max(vol,.5);
+ const dCD=d3;let lo=[],hi=[];
+ if(onD("fur")||onD("tia")||onD("ace"))lo.push("mais sódio chegando ao coletor, trocado por potássio");
+ if(["bar","git","lid"].includes(SM.dis))lo.push("o defeito do canal já espolia potássio");
+ Object.keys(SM.dr).forEach(k=>{if(DRUGS[k].kh)hi.push(DRUGS[k].n)});
  if(gfr<30)hi.push("TFG baixa");
  if(D.k)hi.push("lesão tubular");
- kr=hi.length&&lo.length?2:hi.length?1:lo.length?-1:0;
+ const kr=hi.length&&lo.length?2:hi.length?1:lo.length?-1:0;
  const kw=kr===2?hi.concat(lo):kr===1?hi:lo;
- return{gfr,gm,fil,rPT,rTAL,rDCT,rCD,una,fena,vol,dCD,kr,kw,lumF,diur,reb,un}}
-function simDay(){const N=96,dt=24/N,pts=[],ing=SM.sal*17;let tot=0,maxu=0,tpk=0,cum=0;
+ return{gfr,hemo,perf,pw,fil,rPT,rTAL,rDCT,rCD,una,fena,vol,dCD,kr,kw,diur,reb,un}}
+
+function simDay(){const N=96,dt=24/N,pts=[],ing=SM.sal*17;let tot=0,maxu=0,cum=0;
  for(let i=0;i<N;i++){const t=i*dt,av=Math.min(3,1+.6*Math.max(0,cum)),r=simRun(t,av),u=r.una/24;
-  pts.push(u);tot+=u*dt;cum+=(u-ing/24)*dt/140;if(u>maxu){maxu=u;tpk=t}}
- const bal=ing-tot,litros=bal/140;
- return{pts,tot,ing,bal,litros,maxu,tpk,dt,av:Math.min(3,1+.6*Math.max(0,cum))}}
+  pts.push(u);tot+=u*dt;cum+=(u-ing/24)*dt/140;if(u>maxu)maxu=u}
+ const bal=ing-tot;return{pts,tot,ing,bal,litros:bal/140,maxu}}
+
+/* ---------- progressão em anos ---------- */
+function aStageN(a){return a<30?0:a<300?1:a<1000?2:3}
+function simAnos(){
+ const base=-.8-[0,1.2,2.6,4.0][aStageN(SM.acr)]-(SM.dm?1:0)-(SM.pas>=140?.8:SM.pas<120?-.3:.2);
+ const bens=[];
+ NEFRO.forEach(k=>{if(!onD(k))return;const d=DRUGS[k];
+  if(d.soAlb&&SM.acr<30)return;
+  if(d.minG&&SM.gfr<d.minG)return;
+  let b=d.lento; if(k==="iec")b*=dz("iec")/100;
+  if(k==="fin"&&!SM.dm)b*=.75;
+  bens.push({k,b})});
+ bens.sort((x,y)=>y.b-x.b);
+ const pesos=[1,.8,.65,.5];
+ let ben=0;bens.forEach((x,i)=>ben+=x.b*(pesos[i]||.4));
+ const teto=ben>3.2;ben=Math.min(ben,3.2);
+ if(onD("ain"))ben+=DRUGS.ain.lento;
+ const com=Math.min(base+ben,-.5);
+ const dps=[];NEFRO.forEach(k=>{if(onD(k)&&DRUGS[k].dip&&!(DRUGS[k].minG&&SM.gfr<DRUGS[k].minG)&&!(DRUGS[k].soAlb&&SM.acr<30))dps.push(SM.gfr*DRUGS[k].dip*(k==="iec"?dz("iec")/100:1))});
+ dps.sort((x,y)=>y-x);const pd=[1,.7,.5,.4];
+ let dip=0;dps.forEach((v,i)=>dip+=v*(pd[i]||.3));
+ if(onD("ain"))dip+=SM.gfr*DRUGS.ain.perf;
+ let acr=SM.acr;NEFRO.forEach(k=>{if(onD(k)&&DRUGS[k].acr&&!(DRUGS[k].minG&&SM.gfr<DRUGS[k].minG))acr*=1+DRUGS[k].acr});
+ if(onD("ain"))acr*=1.1;
+ const A=[],B=[],N=41;
+ for(let i=0;i<N;i++){const y=i*10/(N-1);
+  B.push(Math.max(0,SM.gfr+base*y));
+  A.push(Math.max(0,SM.gfr-dip*Math.min(1,y*12)+com*y))}
+ const anos=v=>{const s=v===A?com:base,g0=v===A?SM.gfr-dip:SM.gfr;
+  if(g0<=15)return 0; if(s>=-.05)return 99; return (g0-15)/-s};
+ return{base,com,ben,bens,dip,acr,A,B,teto,tA:anos(A),tB:anos(B)}}
+
+function trajSVG(d){const W=300,H=130,pl=28,pr=8,pt=10,pb=20,N=d.A.length;
+ const hi=Math.max(SM.gfr,...d.A,...d.B)*1.08,x=i=>pl+i*(W-pl-pr)/(N-1),y=v=>pt+(1-v/hi)*(H-pt-pb);
+ const y15=y(15);
+ return `<svg class="cvs" viewBox="0 0 ${W} ${H}">
+ <line x1="${pl}" y1="${y15}" x2="${W-pr}" y2="${y15}" class="cing"/>
+ <text x="${W-pr}" y="${y15-3}" class="cax" text-anchor="end">15 (diálise)</text>
+ <polyline class="tb" points="${d.B.map((v,i)=>x(i)+","+y(v)).join(" ")}"/>
+ <polyline class="ta" points="${d.A.map((v,i)=>x(i)+","+y(v)).join(" ")}"/>
+ <text x="2" y="${pt+8}" class="cax">${F(hi,0)}</text>
+ <text x="${pl}" y="${H-4}" class="cax">hoje</text><text x="${W-pr}" y="${H-4}" class="cax" text-anchor="end">10 anos</text>
+ </svg>
+ <div class="leg"><span><i class="la"></i>com o tratamento marcado</span><span><i class="lb"></i>sem nada</span></div>`}
+
 function curvaSVG(d){const W=300,H=110,pl=30,pr=6,pt=8,pb=18,N=d.pts.length;
  const hi=Math.max(d.maxu,d.ing/24)*1.25||1;
- const x=i=>pl+i*(W-pl-pr)/(N-1),y=v=>pt+(1-v/hi)*(H-pt-pb);
- const yi=y(d.ing/24);
+ const x=i=>pl+i*(W-pl-pr)/(N-1),y=v=>pt+(1-v/hi)*(H-pt-pb),yi=y(d.ing/24);
  return `<svg class="cvs" viewBox="0 0 ${W} ${H}">
  <line x1="${pl}" y1="${yi}" x2="${W-pr}" y2="${yi}" class="cing"/>
  <polyline class="cln" points="${d.pts.map((v,i)=>x(i)+","+y(v)).join(" ")}"/>
@@ -932,82 +1006,137 @@ function curvaSVG(d){const W=300,H=110,pl=30,pr=6,pt=8,pb=18,N=d.pts.length;
  <text x="${W-pr}" y="${yi-3}" class="cax" text-anchor="end">ingesta</text>
  <text x="${pl}" y="${H-4}" class="cax">0 h</text><text x="${W-pr}" y="${H-4}" class="cax" text-anchor="end">24 h</text>
  </svg>`}
+
 function simHTML(){
- return `<div class="card"><div class="simh">Simulador do néfron</div>
- <label class="full"><span>TFG de base: <b id="gfrv">${SM.gfr}</b> mL/min</span>
- <input type="range" id="gfrs" min="5" max="130" step="5" value="${SM.gfr}"></label>
- <div class="note" style="margin:4px 0 2px">Fármacos (pode marcar vários)</div>
- <div class="dchips">${Object.entries(DRUGS).map(([k,d])=>`<button class="chip${SM.dr[k]?" on":""}" data-dr="${k}">${d.n}</button>`).join("")}</div>
+ const chips=`<div class="chips">${[["agora","Agora (24 h)"],["anos","Anos (progressão)"]].map(([k,n])=>`<button class="chip${SM.aba===k?" on":""}" data-sab="${k}">${n}</button>`).join("")}</div>`;
+ const lista=SM.aba==="anos"?NEFRO.concat(["ain"]):Object.keys(DRUGS);
+ const farm=`<div class="note" style="margin:4px 0 2px">${SM.aba==="anos"?"Fármacos que mudam a progressão":"Fármacos (toque para marcar; a dose aparece ao marcar)"}</div>
+ <div class="dchips">${lista.map(k=>`<button class="chip${SM.dr[k]?" on":""}" data-dr="${k}">${DRUGS[k].n}</button>`).join("")}</div>
+ ${Object.keys(SM.dr).filter(k=>lista.includes(k)).map(k=>{const d=DRUGS[k];if(d.ds.length<2)return d.nota?`<p class="note dnota"><b>${d.n}:</b> ${d.nota}</p>`:"";
+  return `<div class="drow"><span>${d.n}</span><select data-dz="${k}">${d.ds.map(v=>`<option value="${v}"${dz(k)===v?" selected":""}>${v} ${d.u}</option>`).join("")}</select></div>${d.nota?`<p class="note dnota">${d.nota}</p>`:""}`}).join("")}`;
+ const tfg=`<label class="full"><span>TFG de base: <b id="gfrv">${SM.gfr}</b> mL/min/1,73 m²</span>
+ <input type="range" id="gfrs" min="5" max="130" step="5" value="${SM.gfr}"></label>`;
+ if(SM.aba==="anos")return chips+`<div class="card"><div class="simh">Progressão da doença renal</div>
+ ${tfg}
+ <label class="full" style="margin-top:6px"><span>Albuminúria (RAC): <b id="acrv">${SM.acr}</b> mg/g — ${["A1","A2","A3","A3 grave"][aStageN(SM.acr)]}</span>
+ <input type="range" id="acrs" min="5" max="3000" step="5" value="${SM.acr}"></label>
+ <label class="full" style="margin-top:6px"><span>PA sistólica: <b id="pasv">${SM.pas}</b> mmHg</span>
+ <input type="range" id="pass" min="100" max="180" step="5" value="${SM.pas}"></label>
+ <label style="flex-direction:row;align-items:center;gap:8px;margin-top:8px;color:var(--tx)"><input type="checkbox" id="dmk" ${SM.dm?"checked":""} style="width:auto">Diabetes tipo 2</label>
+ ${farm}<div id="simout"></div></div>`;
+ return chips+`<div class="card"><div class="simh">Sódio e diuréticos em 24 horas</div>
+ ${tfg}${farm}
  <div class="fields" style="margin-top:8px"><label class="full">Doença de base<select id="dsel">${Object.entries(DIS).map(([k,d])=>`<option value="${k}"${SM.dis===k?" selected":""}>${d.n}</option>`).join("")}</select></label></div>
  <label class="full" style="margin-top:8px"><span>Sal na dieta: <b id="salv">${SM.sal}</b> g/dia (${F(SM.sal*17,0)} mEq de sódio)</span>
  <input type="range" id="sals" min="1" max="15" step="1" value="${SM.sal}"></label>
  <label class="full" style="margin-top:6px">Doses do diurético de alça por dia<select id="freq">${[[1,"1x ao dia"],[2,"2x ao dia"],[3,"3x ao dia"],[0,"Infusão contínua"]].map(([v,n])=>`<option value="${v}"${SM.freq===v?" selected":""}>${n}</option>`).join("")}</select></label>
  <label style="flex-direction:row;align-items:center;gap:8px;margin-top:8px;color:var(--tx)"><input type="checkbox" id="cro" ${SM.cro?"checked":""} style="width:auto">Uso crônico de diurético de alça (mais de 2 semanas)</label>
  <div id="simout"></div></div>`}
-function simDraw(){const r=simRun(),el=$("#simout");if(!el)return;
+
+function simDrawAnos(){const a=simAnos(),el=$("#simout");if(!el)return;
+ const sv=$("#nsim");if(sv)sv.innerHTML=nephSVG(null);
+ const t=v=>v>=99?"não chega em 10 anos":v>10?"mais de 10 anos":F(v,1)+" anos";
+ const L=[];
+ if(a.dip>0&&a.bens.length)L.push(`<b>A queda do começo é esperada.</b> Marcando esses fármacos, a TFG cai cerca de ${F(a.dip,1)} mL/min nas primeiras semanas, porque eles reduzem a pressão dentro do glomérulo. Isso é efeito hemodinâmico, é reversível e <b>não é lesão</b>. Repare na curva: ela cai, cruza a outra e termina bem mais alta.`);
+ if(onD("sgl"))L.push(`<b>iSGLT2:</b> no EMPA-KIDNEY a queda inicial foi de 2,12 mL/min (6% da TFG) e o declínio anual caiu pela metade. Dapagliflozina no DAPA-CKD: queda de 2,0 a 2,6 mL/min em 2 semanas e ganho de cerca de 2 mL/min por ano no declínio crônico.`);
+ if(onD("iec"))L.push(`<b>iECA/BRA:</b> o KDIGO manda <b>continuar</b> a menos que a creatinina suba mais de 30% em 4 semanas, e titular até a maior dose tolerada. ${dz("iec")<100?`Você está em ${dz("iec")}% da dose alvo: o benefício é proporcional.`:"Dose plena, que é onde os ensaios mostraram benefício."}`);
+ if(onD("fin"))L.push(`<b>Finerenona:</b> no FIDELIO-DKD a queda inicial foi de 2,5 mL/min e o declínio crônico passou de 3,97 para 2,66 mL/min por ano. Reduz albuminúria em cerca de 31%. Checar potássio.`);
+ if(onD("glp"))L.push(`<b>GLP-1:</b> no FLOW a semaglutida tornou o declínio 1,16 mL/min por ano mais lento e reduziu desfechos renais em 24%.`);
+ if(onD("ain"))L.push(`<b>AINE:</b> aqui a queda não é benigna. É hipoperfusão por contração da aferente, acelera o declínio e aumenta a albuminúria.`);
+ if(onD("iec")&&SM.acr<30)L.push(`Com RAC abaixo de 30, o iECA/BRA não tem benefício renal demonstrado: o KDIGO indica a partir de A2.`);
+ if(onD("fin")&&SM.gfr<25)L.push(`Finerenona com TFG abaixo de 25 está fora da indicação: não entrou no cálculo.`);
+ if(onD("sgl")&&SM.gfr<20)L.push(`Com TFG abaixo de 20 não se inicia iSGLT2 (quem já usa, mantém): não entrou no cálculo.`);
+ if(a.teto)L.push(`Você marcou fármacos suficientes para o modelo chegar ao <b>teto de benefício</b> (3,2 mL/min por ano). Nos ensaios, os efeitos se somam, mas não inteiros: marcar mais um daqui para frente muda pouco a curva.`);
+ if(!a.bens.length&&!onD("ain"))L.push(`Nenhum fármaco de nefroproteção marcado. Marque iECA/BRA, iSGLT2, finerenona ou GLP-1 e compare as duas curvas.`);
+ el.innerHTML=`<div class="out" style="margin-top:12px">
+ <div class="simrow"><span>Declínio sem tratamento</span><b>${F(a.base,1)} mL/min por ano</b></div>
+ <div class="simrow"><span>Declínio com o tratamento</span><b class="${a.com>a.base+.3?"t-ok":""}" style="padding:1px 8px;border-radius:99px">${F(a.com,1)} mL/min por ano</b></div>
+ <div class="simrow"><span>Queda inicial esperada</span><b>${a.dip>0?"−"+F(a.dip,1)+" mL/min":"nenhuma"}</b></div>
+ <div class="simrow"><span>Albuminúria</span><b>${F(SM.acr,0)} → ${F(a.acr,0)} mg/g</b></div>
+ <div class="simrow"><span>Chega a 15 sem tratamento</span><b>${t(a.tB)}</b></div>
+ <div class="simrow"><span>Chega a 15 com tratamento</span><b class="${a.tA>a.tB+1?"t-ok":""}" style="padding:1px 8px;border-radius:99px">${t(a.tA)}</b></div></div>
+ <h3 class="hh">TFG nos próximos 10 anos</h3>${trajSVG(a)}
+ <h3 class="hh">Leitura</h3><div class="info" style="margin-top:0">${L.map(x=>`<p style="margin:5px 0">${x}</p>`).join("")}</div>
+ <p class="disc">Declínios e efeitos tirados dos ensaios: DAPA-CKD e EMPA-KIDNEY (iSGLT2), FIDELIO-DKD (finerenona), FLOW (semaglutida), e das recomendações do KDIGO 2024. Modelo didático: projeta a média de um ensaio, não o seu paciente. Efeitos combinados entram com desconto, porque somar benefícios inteiros superestimaria o resultado.</p>`}
+
+function simDraw(){if(SM.aba==="anos")return simDrawAnos();
+ const r=simRun(),el=$("#simout");if(!el)return;
  const d=simDay(),perde=d.bal<0,kg=Math.abs(d.litros);
- const dia=`<h3 class="hh">Nas 24 horas</h3>
+ const seg=[["ptp","Proximal",r.rPT,.65],["tal","Alça (ascendente)",r.rTAL,.25],["dct","Distal",r.rDCT,.05],["cd","Coletor",r.rCD,.045]];
+ const st={};seg.forEach(([id,,v,base])=>{const rel=v/(r.fil*base);st[id]=rel<.4?"blk":rel<.8?"part":"okk"});
+ const sv=$("#nsim");if(sv)sv.innerHTML=nephSVG(st);
+ const fe=r.fena,fec=fe<1?"ok":fe<3?"wa":"rd";
+ const hemoPc=(1-r.hemo)*100,perfPc=(1-r.perf)*100;
+ el.innerHTML=`<div class="out" style="margin-top:12px">
+ ${hemoPc>.5?`<div class="okbox"><b>Queda hemodinâmica esperada: −${F(hemoPc,0)}%.</b> É assim que iECA/BRA, iSGLT2 e finerenona protegem o rim: reduzindo a pressão dentro do glomérulo. Reversível, não é lesão. O KDIGO manda continuar o iECA/BRA a menos que a creatinina suba mais de 30% em 4 semanas.</div>`:""}
+ ${perfPc>.5?`<div class="alert"><b>Queda por hipoperfusão: −${F(perfPc,0)}%.</b> Esta não é protetora: ${r.pw.join(", ")}.${onD("ain")&&onD("iec")&&r.diur?" Os três juntos são a <b>tripla ameaça</b>, a causa mais comum de IRA no ambulatório.":""}</div>`:""}
+ <div class="simrow"><span>TFG efetiva agora</span><b>${F(r.gfr,0)} mL/min</b></div>
+ <div class="simrow"><span>Sódio filtrado</span><b>${F(r.fil,0)} mEq/dia</b></div>
+ <div class="simrow"><span>FENa</span><b class="t-${fec}" style="padding:1px 8px;border-radius:99px">${F(fe,1)}%</b></div>
+ <div class="simrow"><span>Excreção de sódio</span><b>${F(r.una/24,0)} mEq/h</b></div>
+ <div class="simrow"><span>Urina</span><b>${F(r.vol*1000/24*.8,0)} a ${F(r.vol*1000/24*1.3,0)} mL/h</b></div>
+ <div class="simrow"><span>Potássio</span><b class="${r.kr===0?"t-ok":r.kr===2?"t-wa":r.kr===1?"t-wa":"t-rd"}" style="padding:1px 8px;border-radius:99px">${r.kr===-1?"risco de hipocalemia":r.kr===1?"risco de hipercalemia":r.kr===2?"forças opostas: vigiar":"estável"}</b></div>
+ ${r.kw.length?`<p class="note" style="margin:4px 0 0">Motivo: ${r.kw.join("; ")}.</p>`:""}
+ ${r.diur?`<p class="note" style="margin:4px 0 0">A excreção acima é a <b>capacidade no auge do bloqueio</b>, antes de o paciente perder volume. Veja a curva do dia abaixo.</p>`:""}</div>
+ <h3 class="hh">Nas 24 horas</h3>
  <div class="card" style="padding:10px;margin:0">${curvaSVG(d)}
  <div class="simrow"><span>Sódio excretado no dia</span><b>${F(d.tot,0)} mEq</b></div>
  <div class="simrow"><span>Sódio ingerido</span><b>${F(d.ing,0)} mEq (${SM.sal} g de sal)</b></div>
  <div class="simrow"><span>Balanço</span><b class="${perde?"t-ok":d.bal>20?"t-rd":"t-wa"}" style="padding:1px 8px;border-radius:99px">${perde?"−":"+"}${F(Math.abs(d.bal),0)} mEq</b></div>
  <div class="simrow"><span>Peso em 24 h</span><b>${kg<.1?"praticamente estável":(perde?"−":"+")+F(kg,1)+" kg"}</b></div>
- <p class="note" style="margin:6px 0 0">${simDia(r,d)}</p></div>`;
- const seg=[["ptp","Proximal",r.rPT,.65],["tal","Alça (ascendente)",r.rTAL,.25],["dct","Distal",r.rDCT,.05],["cd","Coletor",r.rCD,.045]];
- const st={};seg.forEach(([id,,v,base])=>{const rel=v/(r.fil*base);st[id]=rel<.4?"blk":rel<.8?"part":"okk"});
- const sv=$("#nsim");if(sv)sv.innerHTML=nephSVG(st);
- const fe=r.fena,fec=fe<1?"ok":fe<3?"wa":"rd";
- el.innerHTML=`<div class="out" style="margin-top:12px">
- ${r.gm<.99?`<div class="warn" style="margin:0 0 8px"><b>TFG efetiva ${F(r.gfr,0)}</b> mL/min — caiu ${F((1-r.gm)*100,0)}% por efeito hemodinâmico dos fármacos${r.diur&&(SM.dr.ain||SM.dr.iec)?" (tripla ameaça: AINE ou iECA/BRA com diurético)":""}.</div>`:""}
- <div class="simrow"><span>Sódio filtrado</span><b>${F(r.fil,0)} mEq/dia</b></div>
- <div class="simrow"><span>FENa</span><b class="t-${fec}" style="padding:1px 8px;border-radius:99px">${F(fe,1)}%</b></div>
- <div class="simrow"><span>Excreção de sódio</span><b>${F(r.una/24,0)} mEq/h</b></div>
- <div class="simrow"><span>Urina</span><b>${F(r.vol*1000/24*.8,0)} a ${F(r.vol*1000/24*1.3,0)} mL/h</b></div>
- ${r.diur?`<p class="note" style="margin:4px 0 0">É a <b>capacidade do rim no auge do bloqueio</b>, antes de o paciente perder volume — não é o que ele vai urinar no dia. Veja a curva das 24 horas abaixo. A resposta cai em horas (retenção pós-dose e fenômeno de freio), o paciente não tem todo esse volume para perder e, em regime, a excreção volta a se igualar à ingesta.</p>`:""}
- <div class="simrow"><span>Potássio</span><b class="${r.kr===0?"t-ok":r.kr===2?"t-wa":"t-rd"}" style="padding:1px 8px;border-radius:99px">${r.kr===-1?"risco de hipocalemia":r.kr===1?"risco de hipercalemia":r.kr===2?"forças opostas: vigiar":"estável"}</b></div>
- ${r.kw.length?`<p class="note" style="margin:4px 0 0">Motivo: ${r.kw.join("; ")}.</p>`:""}</div>
- ${dia}
+ <p class="note" style="margin:6px 0 0">${simDia(r,d)}</p></div>
  <h3 class="hh">Onde o sódio é reabsorvido no pico</h3>
  ${seg.map(([id,n,v,base])=>{const pc=v/r.fil*100,nb=base*100,C={okk:"#1f8a4c",part:"#C2410C",blk:"#b91c1c"}[st[id]];return `<div class="sbar"><div class="sbt"><span>${n}</span><b>${F(pc,1)}% <i>(normal ${F(nb,1)}%)</i></b></div><div class="sbo"><div class="sbi" style="width:${Math.min(100,pc/70*100)}%;background:${C}"></div><u style="left:${Math.min(100,nb/70*100)}%"></u></div></div>`}).join("")}
- <p class="note">A marca vertical é o valor normal. Barra abaixo da marca: segmento bloqueado ou doente. Barra acima: o segmento está compensando.</p>
  <h3 class="hh">Leitura</h3><div class="info" style="margin-top:0">${simTxt(r)}</div>
- <p class="disc">Modelo didático de balanço de massa, calibrado pelas frações publicadas de reabsorção e pelos tetos de natriurese de cada classe. Mostra a direção e a ordem de grandeza, não serve para prever a diurese de um paciente nem para prescrever.</p>`}
-function simDia(r,d){const on=k=>!!SM.dr[k];
- if(!on("fur")&&!r.diur)return "Sem diurético: o rim excreta o que foi ingerido e o peso fica estável. É assim que funciona o balanço de sódio normal.";
- if(on("fur")&&SM.freq===1&&d.bal>-20)return "Repare na curva: a furosemida faz um pico alto e some em cerca de 6 horas. Nas horas seguintes vem a <b>retenção pós-dose</b>, com o rim segurando sódio, e o paciente recupera quase tudo o que perdeu. Uma dose ao dia com esta ingesta de sal não tira peso. Tente 2x ao dia, infusão contínua, ou reduza o sal.";
- if(on("fur")&&SM.freq>1&&d.bal<0)return "Com mais de uma dose, a próxima chega antes que a retenção pós-dose devolva tudo: o balanço fica negativo e o peso cai.";
- if(SM.freq===0&&on("fur"))return "Na infusão contínua não há vale entre as doses, então não há retenção pós-dose. É por isso que ela costuma render mais sódio por miligrama na insuficiência cardíaca descompensada.";
+ <p class="disc">Modelo didático de balanço de massa, calibrado pelas frações publicadas de reabsorção e pelos tetos de natriurese de cada classe. Mostra direção e ordem de grandeza; não prevê a diurese de um paciente nem serve para prescrever.</p>`}
+
+function simDia(r,d){
+ if(!onD("fur")&&!r.diur)return "Sem diurético: o rim excreta o que foi ingerido e o peso fica estável. É o balanço de sódio normal.";
+ if(onD("fur")&&SM.freq===1&&d.bal>-20)return "Repare na curva: a furosemida faz um pico e some em cerca de 6 horas. Depois vem a <b>retenção pós-dose</b> e o paciente recupera quase tudo. Uma dose ao dia com esta ingesta de sal não tira peso. Tente 2x ao dia, infusão contínua, dose maior ou menos sal.";
+ if(onD("fur")&&SM.freq>1&&d.bal<0)return "Com mais de uma dose, a próxima chega antes que a retenção pós-dose devolva tudo: o balanço fica negativo e o peso cai.";
+ if(SM.freq===0&&onD("fur"))return "Na infusão contínua não há vale entre as doses, então não há retenção pós-dose.";
  if(d.bal>0)return "Mesmo com diurético, a ingesta supera a excreção: o paciente ganha peso. Restrição de sal não é detalhe, é metade do tratamento.";
- return "A área da curva acima da linha da ingesta é o que o paciente realmente perde no dia.";}
-function simTxt(r){const on=k=>!!SM.dr[k],L=[],D=DIS[SM.dis];
+ return "A área da curva acima da linha da ingesta é o que o paciente perde no dia.";}
+
+function simTxt(r){const L=[],D=DIS[SM.dis];
  if(D.d)L.push(`<b>${D.n}:</b> ${D.d}`);
- if(on("fur")){L.push(`A furosemida bloqueia o segmento que reabsorve 25% do sódio: é o teto mais alto entre os diuréticos.`);
-  if(r.lumF<.75)L.push(`Com TFG de ${F(r.gfr,0)}, menos diurético é secretado para a luz do túbulo: o mesmo remédio rende menos. Por isso a dose teto sobe na DRC (pode chegar a 400 mg por dose).`);}
- if(SM.cro&&on("fur")&&!on("tia"))L.push(`No uso crônico, o túbulo distal hipertrofia e aumenta o NCC: é o fenômeno de freio, que derruba a FENa de 20–25% para 10–15%. Acrescentar um tiazídico é o bloqueio sequencial do néfron.`);
- if(on("fur")&&on("tia"))L.push(`Alça + tiazídico: bloqueio sequencial. O tiazídico fecha justamente o segmento que compensa a furosemida. Vigiar potássio, sódio e volemia de perto.`);
- if(on("esp")||on("ami"))L.push(`Poupador de potássio: pouca natriurese (2 a 3%), mas corta a secreção de potássio no coletor.`);
- if(on("sgl"))L.push(`O iSGLT2 natriurético é fraco, mas aumenta a chegada de NaCl à mácula densa e contrai a aferente: queda inicial da TFG, esperada, seguida de proteção.`);
- if(on("ain")&&on("iec")&&r.diur)L.push(`<b>Tripla ameaça:</b> AINE contrai a aferente, iECA/BRA dilata a eferente e o diurético reduz o volume. É a combinação que mais causa IRA no ambulatório.`);
- if(on("tol"))L.push(`A tolvaptana elimina água sem sódio (aquarese): sobe o sódio sérico sem mudar a FENa. Dosar o sódio com frequência.`);
- if(r.fena<1&&!r.diur&&SM.dis!=="nen")L.push(`FENa abaixo de 1% com rim ávido por sódio: padrão pré-renal.`);
- if(r.fena>2&&SM.dis==="nta")L.push(`FENa acima de 2% sem diurético: padrão de necrose tubular aguda.`);
- if(["nta","nia","drc"].includes(SM.dis)&&SM.gfr>60)L.push(`Para um cenário realista desta doença, <b>baixe a TFG</b> no controle acima: com a filtração preservada, os números ficam irreais.`);
+ if(onD("fur")){const ef=efDose("fur",r.gfr);
+  L.push(`Furosemida ${dz("fur")} mg: está entregando <b>${F(ef/DRUGS.fur.emax*100,0)}% do efeito máximo</b> possível no ramo ascendente.`);
+  if(ef/DRUGS.fur.emax<.6)L.push(`Com TFG de ${F(r.gfr,0)}, menos diurético é secretado para a luz do túbulo. ${dz("fur")<250?"Subir a dose rende mais que repetir a mesma dose":"Já perto do teto"}: na DRC a dose teto chega a 400 mg por dose.`);}
+ if(onD("tia")&&r.gfr<30)L.push(`Tiazídico com TFG abaixo de 30 rende pouco sozinho. A clortalidona ainda reduziu PA no G4 (CLICK), e associada à furosemida faz o bloqueio sequencial.`);
+ if(SM.cro&&onD("fur")&&!onD("tia"))L.push(`No uso crônico, o túbulo distal hipertrofia e aumenta o NCC: é o fenômeno de freio, que derruba a FENa de 20–25% para 10–15%.`);
+ if(onD("fur")&&onD("tia"))L.push(`Alça + tiazídico: bloqueio sequencial. O tiazídico fecha o segmento que compensa a furosemida. Vigiar potássio, sódio e volemia.`);
+ if(onD("esp")||onD("ami"))L.push(`Poupador de potássio: pouca natriurese (2 a 3%), mas corta a secreção de potássio no coletor.`);
+ if(onD("sgl"))L.push(`O iSGLT2 é natriurético fraco, mas leva mais NaCl à mácula densa e contrai a aferente. O efeito que importa está na aba <b>Anos</b>.`);
+ if((onD("iec")||onD("fin"))&&!onD("ain"))L.push(`iECA/BRA e finerenona quase não mudam a excreção de sódio do dia. O que eles fazem está na aba <b>Anos</b>.`);
+ if(onD("ain")&&onD("iec")&&r.diur)L.push(`<b>Tripla ameaça:</b> AINE contrai a aferente, iECA/BRA dilata a eferente e o diurético reduz o volume.`);
+ if(onD("tol"))L.push(`A tolvaptana elimina água sem sódio: sobe o sódio sérico sem mudar a FENa.`);
+ if(["nta","nia","drc"].includes(SM.dis)&&SM.gfr>60)L.push(`Para um cenário realista desta doença, <b>baixe a TFG</b>: com a filtração preservada os números ficam irreais.`);
  if(!L.length)L.push(`Rim em condição basal: reabsorve mais de 99% do sódio filtrado e excreta o equivalente ao que foi ingerido.`);
  return L.map(x=>`<p style="margin:5px 0">${x}</p>`).join("")}
+
 function bindSim(){const g=$("#gfrs");if(!g)return;
+ const re=()=>go("mapa",true);
  g.oninput=()=>{SM.gfr=+g.value;$("#gfrv").textContent=SM.gfr;simDraw()};
- $("#dsel").onchange=e=>{SM.dis=e.target.value;simDraw()};
- $("#cro").onchange=e=>{SM.cro=e.target.checked?1:0;simDraw()};
- const sl=$("#sals");sl.oninput=()=>{SM.sal=+sl.value;$("#salv").textContent=SM.sal;simDraw()};
- $("#freq").onchange=e=>{SM.freq=+e.target.value;simDraw()};
- document.querySelectorAll("[data-dr]").forEach(b=>b.onclick=()=>{const k=b.dataset.dr;SM.dr[k]?delete SM.dr[k]:SM.dr[k]=1;b.classList.toggle("on");simDraw()});
+ document.querySelectorAll("[data-dr]").forEach(b=>b.onclick=()=>{const k=b.dataset.dr;SM.dr[k]?delete SM.dr[k]:SM.dr[k]=1;re()});
+ document.querySelectorAll("[data-dz]").forEach(s=>s.onchange=()=>{SM.dose[s.dataset.dz]=+s.value;simDraw()});
+ document.querySelectorAll("[data-sab]").forEach(b=>b.onclick=()=>{SM.aba=b.dataset.sab;re()});
+ if(SM.aba==="anos"){
+  const a=$("#acrs");a.oninput=()=>{SM.acr=+a.value;$("#acrv").textContent=SM.acr;re()};
+  const p=$("#pass");p.oninput=()=>{SM.pas=+p.value;$("#pasv").textContent=SM.pas;simDraw()};
+  $("#dmk").onchange=e=>{SM.dm=e.target.checked?1:0;simDraw()};
+ }else{
+  $("#dsel").onchange=e=>{SM.dis=e.target.value;simDraw()};
+  $("#cro").onchange=e=>{SM.cro=e.target.checked?1:0;simDraw()};
+  const sl=$("#sals");sl.oninput=()=>{SM.sal=+sl.value;$("#salv").textContent=SM.sal;simDraw()};
+  $("#freq").onchange=e=>{SM.freq=+e.target.value;simDraw()};}
  simDraw()}
 
 /* ================= PÁGINA ================= */
 const LVS=[["rim","Rim"],["cortex","Córtex"],["glom","Glomérulo"],["jga","Justaglomerular"],["barr","Barreira"],["medula","Medula"],["nefron","Néfron"],["sim","Simulador"]];
 function mapaHTML(){
  const nav=`<div class="chips">${LVS.map(([k,n])=>`<button class="chip${mapLv===k?" on":""}" data-lv="${k}">${n}</button>`).join("")}</div>`;
- if(mapLv==="sim")return nav+`<div class="card" style="padding:8px"><div id="nsim"></div></div>`+simHTML();
+ if(mapLv==="sim")return nav+(SM.aba==="agora"?`<div class="card" style="padding:8px"><div id="nsim"></div></div>`:"")+simHTML();
  if(mapLv==="nefron")return nav+`<div class="card"><div id="nsim">${nephSVG(null)}</div><p class="note">Toque num segmento para ver canais, fármacos e doenças.</p>
  <div class="hslist">${Object.entries(SEGS).map(([k,s])=>`<button class="hsb" data-seg="${k}"><i style="background:${s.cor}"></i>${s.n}</button>`).join("")}</div></div>
  <h2>Mecanismos</h2><div class="card"><p class="note" style="margin-top:0">Passo a passo animado do que acontece quando o remédio entra.</p><div class="hslist">${Object.entries(MECH).map(([k,m])=>`<button class="hsb" onclick="openMech('${k}')">${m.n}</button>`).join("")}</div></div>`;
