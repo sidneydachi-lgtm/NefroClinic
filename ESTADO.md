@@ -2,7 +2,7 @@
 
 > Arquivo de retomada. Numa conversa nova com o Claude, diga "continua o NefroClinic" e peça para ler este arquivo primeiro. Atualizar ao fim de cada sessão de trabalho.
 
-**Última atualização:** 17/12/2026, cache `nefroclinic-v8`
+**Última atualização:** 17/12/2026, cache `nefroclinic-v9`
 
 ## O que é
 Nefrologia na prática para o dia a dia do nefrologista. PWA de um arquivo só, funciona offline.
@@ -17,8 +17,8 @@ Nefrologia na prática para o dia a dia do nefrologista. PWA de um arquivo só, 
 - Diálise: cadastro de pacientes crônicos com exames mensais, alertas de meta e gráfico; Kt/V, URR, UF, CRRT e citrato.
 - Guias: nefrítica × nefrótica, sedimento urinário, transplante renal.
 - Fluxogramas interativos e botão "Pergunte ao Claude".
-- Mapa do rim (aba Mapa), em 5 níveis: Rim, Glomérulo, Barreira (três ilustrações com pontos tocáveis), Néfron (esquema SVG por segmento) e Simulador.
-- Mecanismos animados: furosemida, tiazídico, ENaC (espironolactona/amilorida), iSGLT2, acetazolamida, tolvaptana.
+- Mapa do rim (aba Mapa), em 8 níveis: Rim, Córtex, Glomérulo, Justaglomerular, Barreira, Medula (seis ilustrações com 38 pontos tocáveis), Néfron (esquema SVG por segmento) e Simulador.
+- Mecanismos animados: furosemida, tiazídico, ENaC (espironolactona/amilorida), iSGLT2, acetazolamida, tolvaptana. Os do proximal e do coletor rodam sobre a célula real (cel-prox.jpg, cel-cd.jpg); furosemida e tiazídico ainda usam o fundo esquemático.
 - Tema laranja e ícone de rim.
 
 ## Decisões tomadas
@@ -28,7 +28,7 @@ Nefrologia na prática para o dia a dia do nefrologista. PWA de um arquivo só, 
 - Simulador: modelo de balanço de massa (proximal e alça dependentes de carga; distal e coletor com capacidade limitada), calibrado pelos tetos publicados de natriurese. Saída em mEq/h e mL/h, rotulada como capacidade no auge do bloqueio, nunca como diurese prevista do paciente.
 
 ## Ideias para o mapa (próximos passos)
-- Imagens novas: arteríola aferente e eferente com o aparelho justaglomerular; corte do túbulo proximal com a borda em escova; medula com vasa recta.
+- Falta uma imagem: célula do ramo ascendente espesso / distal (sem borda em escova, sem cílio), para a furosemida e o tiazídico rodarem sobre célula real como os outros.
 - Mecanismos que faltam: NHE3, aldosterona e receptor mineralocorticoide, ADH e aquaporina no detalhe, anidrase carbônica na célula intercalada.
 - No simulador: ingesta de sódio, volemia e tempo (curva de resposta ao longo das horas, com retenção pós-dose).
 

@@ -81,7 +81,7 @@ nav button svg{width:24px;height:24px}nav button.on{color:var(--pr);font-weight:
 .msvg{width:100%;height:auto;display:block;border-radius:10px;overflow:hidden}
 .msvg .mlum{fill:var(--pr2)}.msvg .mblo{fill:#fbe9e7}.msvg .mcel{fill:var(--in);stroke:var(--ln);stroke-width:2}
 .msvg .mtr{fill:var(--pr)}.msvg .mpump{fill:#1f8a4c}
-.msvg .mlab{font-size:11px;fill:var(--mu);text-anchor:middle}
+.msvg .mlab{font-size:11px;fill:#5d4a3c;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:3;stroke-linejoin:round}
 .msvg .mion{transition:transform .9s cubic-bezier(.4,0,.2,1)}
 .msvg .mion text{font-size:10px;fill:#fff;font-weight:700;text-anchor:middle}
 .msvg .mblk{transition:opacity .4s}.msvg .mblk circle{fill:#b91c1c}.msvg .mblk text{font-size:9px;fill:#fff;font-weight:700;text-anchor:middle}
@@ -631,6 +631,32 @@ barr:{t:"Barreira de filtração",img:"barreira.jpg",sub:"Do capilar ao espaço 
  {x:51,y:74,n:"Endotélio fenestrado",d:"Poros grandes, cobertos pelo glicocálice. Primeira camada da barreira.",l:["Lesão endotelial: microangiopatia trombótica, pré-eclâmpsia (anti-fator de crescimento), HAS maligna","O glicocálice é a parte que a hiperglicemia destrói primeiro"]},
  {x:30,y:92,n:"Luz capilar",d:"Sangue a ser filtrado. Cerca de 20% do plasma que passa é filtrado (fração de filtração).",l:["Fração de filtração alta com fluxo baixo: estado pré-renal, com reabsorção proximal ávida","É por isso que a ureia sobe mais que a creatinina no pré-renal"]}]}};
 
+Object.assign(ZOOM,{
+cortex:{t:"Córtex renal",img:"cortex.jpg",sub:"Como o córtex aparece na lâmina",
+ hs:[
+ {x:23,y:23,n:"Glomérulo",d:"Novelo de capilares dentro da cápsula de Bowman. Num rim há cerca de um milhão deles, quase todos no córtex.",l:["O espaço claro ao redor do tufo é o espaço de Bowman","Na DRC, glomérulos vão sendo substituídos por cicatriz (glomeruloesclerose)","Biópsia renal: o patologista conta quantos glomérulos estão esclerosados"]},
+ {x:37,y:15,n:"Túbulo proximal",d:"Luz estreita e borda em escova bem visível. É o túbulo mais numeroso do córtex, porque é o mais longo e o mais enovelado.",l:["Células cheias de mitocôndrias: muito trabalho de transporte e muito consumo de oxigênio","É o primeiro a sofrer na isquemia e nas toxinas","Na NTA, a borda em escova se desprende e aparece na urina como cilindros granulosos"]},
+ {x:22,y:51,n:"Túbulo distal",d:"Luz mais ampla e parede lisa, sem borda em escova, com células menores e mais claras.",l:["Distinguir proximal de distal na lâmina é pela borda em escova e pelo tamanho da luz","É aqui que agem os tiazídicos (NCC)"]},
+ {x:70,y:39,n:"Capilar peritubular",d:"Vaso fino entre os túbulos, cheio de hemácias. Recebe o que o túbulo reabsorveu.",l:["Vem da arteríola eferente: por isso o fluxo tubular e o capilar estão em série","A rarefação desses capilares acompanha a fibrose e prediz a perda de função"]}]},
+
+jga:{t:"Aparelho justaglomerular",img:"jga.jpg",sub:"Onde o túbulo conversa com o vaso",
+ hs:[
+ {x:35,y:26,n:"Mácula densa",d:"Placa de células altas e agrupadas na parede do ramo ascendente espesso, no ponto em que ele encosta no polo vascular do seu próprio glomérulo. Mede o NaCl que chega.",l:["Muito NaCl: libera adenosina, contrai a aferente e baixa a TFG (feedback tubuloglomerular)","Pouco NaCl: estimula a liberação de renina","Furosemida bloqueia o NKCC2 daqui: interrompe o feedback e dispara renina","iSGLT2 faz chegar mais NaCl: contrai a aferente, queda inicial da TFG e proteção depois"]},
+ {x:21,y:72,n:"Arteríolas do polo vascular",d:"Ponto onde a arteríola aferente entra e a eferente sai, lado a lado. A aferente é mais calibrosa; a eferente, mais estreita, e é a resistência dela que sustenta a pressão de filtração.",l:["Aferente dilatada pela prostaglandina: o AINE contrai e derruba a TFG","Eferente contraída pela angiotensina II: o iECA e o BRA dilatam, com queda esperada de até 30% da creatinina","Nesta ilustração as duas arteríolas ficaram com calibres parecidos; no rim a aferente é nitidamente mais larga"]},
+ {x:43,y:52,n:"Mesângio extraglomerular",d:"Células no triângulo entre a mácula densa e as duas arteríolas (células de Goormaghtigh). Transmitem o sinal da mácula densa para a arteríola.",l:["É o fio que liga o sensor ao efetor do feedback tubuloglomerular"]},
+ {x:78,y:72,n:"Tufo glomerular",d:"As alças capilares onde a filtração acontece, logo depois do polo vascular.",l:["A pressão dentro delas é o resultado do jogo entre aferente e eferente","Pressão alta sustentada é hiperfiltração: o mecanismo da lesão no diabetes"]},
+ {x:21,y:32,n:"Ramo ascendente espesso",d:"O túbulo que sobe da medula e termina encostando no próprio glomérulo, formando a mácula densa.",l:["Reabsorve 25% do sódio filtrado pelo NKCC2","Impermeável à água: é o segmento que dilui a urina"]}]},
+
+medula:{t:"Medula renal",img:"medula.jpg",sub:"O gradiente e a contracorrente",
+ hs:[
+ {x:51,y:9,n:"Córtex",d:"Onde ficam os glomérulos e os túbulos contorcidos. Osmolalidade igual à do plasma, cerca de 300 mOsm/kg.",l:["Recebe quase todo o fluxo sanguíneo renal e extrai pouco oxigênio"]},
+ {x:24,y:47,n:"Ramo descendente fino",d:"Permeável à água e pouco ao sal. Ao descer para um interstício cada vez mais concentrado, a água sai e o líquido dentro vai concentrando.",l:["Aquaporina 1","Não gasta energia: a concentração aqui é passiva"]},
+ {x:34,y:47,n:"Ramo ascendente espesso",d:"Impermeável à água e com o NKCC2 bombeando sal para fora. O líquido sobe ficando diluído e o interstício fica salgado.",l:["É o motor do gradiente: chama-se multiplicação em contracorrente","Gasta muito oxigênio num ambiente pobre em oxigênio: por isso é o ponto mais vulnerável da NTA isquêmica","A furosemida desliga esse motor: além de diurese, o rim perde a capacidade de concentrar a urina"]},
+ {x:44,y:55,n:"Ducto coletor",d:"Desce atravessando o gradiente. Se o ADH tiver inserido as aquaporinas, a água sai aqui e a urina fica concentrada.",l:["Sem ADH ou com aquaporina 2 sem resposta (lítio): urina diluída em grande volume","Com ADH sempre ligado (SIADH): urina concentrada e hiponatremia","A ureia reciclada pelo UT-A1 também contribui para o gradiente"]},
+ {x:75,y:58,n:"Vasa recta",d:"Vasos em grampo que descem e sobem junto com as alças. Em vermelho a descida, em azul a subida.",l:["Troca em contracorrente: levam oxigênio sem lavar o gradiente de sal","Se o fluxo aumenta muito, o gradiente é dissipado e a urina deixa de concentrar","Na anemia falciforme, a falcização aqui causa necrose de papila"]},
+ {x:12,y:70,n:"Gradiente medular",d:"A concentração do interstício sobe de cerca de 300 mOsm/kg no córtex até cerca de 1.200 mOsm/kg na papila. É esse gradiente que permite concentrar a urina.",l:["Metade do gradiente é sal (NaCl) e metade é ureia","Desnutrição e dieta pobre em proteína reduzem a ureia e a capacidade de concentrar"]},
+ {x:50,y:95,n:"Papila",d:"Ponta da pirâmide, onde os ductos coletores desembocam no cálice. É a região mais concentrada e a de menor oxigenação.",l:["Necrose de papila: diabetes, anemia falciforme, analgésicos, pielonefrite","Pode causar hematúria e obstrução pelo fragmento necrosado"]}]}});
+
 let mapLv="nefron",zoomSel=null;
 function zoomHTML(id){const z=ZOOM[id];
  return `<div class="card"><div class="zw"><img src="${z.img}" alt="${z.t}">${z.hs.map((h,i)=>`<button class="hsp" style="left:${h.x}%;top:${h.y}%" data-zm="${id}" data-i="${i}" aria-label="${esc(h.n)}"><span>${i+1}</span></button>`).join("")}</div>
@@ -737,7 +763,7 @@ tia:{n:"Tiazídico",seg:"dct",loc:"Túbulo contorcido distal",tr:"NCC",
  {t:"Com menos sódio dentro da célula, entra mais cálcio pelo TRPV5. Por isso o tiazídico retém cálcio: útil na litíase por hipercalciúria e causa de hipercalcemia.",p:[0,0],b:1},
  {t:"O sódio que sobra chega ao coletor e é trocado por potássio: hipocalemia. A hiponatremia é mais comum com tiazídico que com furosemida, porque a alça diluidora continua funcionando.",p:[0,0],b:1},
  {t:"No uso crônico de furosemida, este segmento hipertrofia e aumenta o NCC. É por isso que acrescentar um tiazídico quebra a resistência ao diurético (bloqueio sequencial do néfron).",p:[0,0],b:1}]},
-ena:{n:"Espironolactona e amilorida",seg:"cd",loc:"Ducto coletor, célula principal",tr:"ENaC",
+ena:{n:"Espironolactona e amilorida",seg:"cd",loc:"Ducto coletor, célula principal",tr:"ENaC",bg:"cel-cd.jpg",
  ions:[["Na",0],["K",2]],
  st:[{t:"Na célula principal, o sódio entra sozinho pelo canal ENaC, a favor do gradiente.",p:[0,0],b:0},
  {t:"A aldosterona entra na célula, liga no receptor mineralocorticoide e manda fabricar mais ENaC e mais bomba.",p:[1,0],b:0},
@@ -745,7 +771,7 @@ ena:{n:"Espironolactona e amilorida",seg:"cd",loc:"Ducto coletor, célula princi
  {t:"A amilorida tampa o ENaC por fora. A espironolactona e a finerenona bloqueiam o receptor da aldosterona, por dentro. O resultado é o mesmo canal fechado.",p:[0,0],b:1},
  {t:"Com o ENaC fechado, a luz não fica negativa e o potássio deixa de sair: por isso são poupadores de potássio e causam hipercalemia.",p:[0,0],b:1},
  {t:"Trimetoprima e pentamidina bloqueiam o mesmo canal. É a razão de o sulfametoxazol-trimetoprima elevar o potássio.",p:[0,0],b:1}]},
-sgl:{n:"iSGLT2",seg:"ptp",loc:"Túbulo proximal",tr:"SGLT2",
+sgl:{n:"iSGLT2",seg:"ptp",loc:"Túbulo proximal",tr:"SGLT2",bg:"cel-prox.jpg",
  ions:[["Na",0],["Gli",1]],
  st:[{t:"No início do túbulo proximal, o SGLT2 reabsorve glicose junto com sódio: cerca de 90% da glicose filtrada.",p:[0,0],b:0},
  {t:"O iSGLT2 bloqueia esse transporte. A glicose fica na urina (glicosúria com glicemia normal) e leva água junto.",p:[0,0],b:1},
@@ -753,14 +779,14 @@ sgl:{n:"iSGLT2",seg:"ptp",loc:"Túbulo proximal",tr:"SGLT2",
  {t:"A mácula densa libera adenosina e contrai a arteríola aferente. A pressão dentro do glomérulo cai: é a queda inicial da TFG, esperada e benéfica.",p:[0,0],b:1},
  {t:"Menos pressão intraglomerular significa menos hiperfiltração ao longo dos anos. É o mecanismo da proteção renal, e não o controle da glicemia.",p:[0,0],b:1},
  {t:"Atenção: em jejum prolongado ou doença aguda, pode causar cetoacidose com glicemia normal.",p:[0,0],b:1}]},
-ace:{n:"Acetazolamida",seg:"ptp",loc:"Túbulo proximal",tr:"NHE3 + AC",
+ace:{n:"Acetazolamida",seg:"ptp",loc:"Túbulo proximal",tr:"NHE3 + AC",bg:"cel-prox.jpg",
  ions:[["Na",0],["H",1],["HCO3",2]],
  st:[{t:"O NHE3 joga H⁺ na urina e traz Na⁺ para dentro.",p:[0,0,0],b:0},
  {t:"Na luz, o H⁺ encontra o bicarbonato filtrado e vira CO₂ e água, por ação da anidrase carbônica. O CO₂ entra na célula e o bicarbonato é refeito e devolvido ao sangue.",p:[1,0,1],b:0},
  {t:"A acetazolamida inibe a anidrase carbônica. Sem ela, o bicarbonato não consegue ser reabsorvido e fica na urina.",p:[0,0,0],b:1},
  {t:"Resultado: urina alcalina, acidose metabólica hiperclorêmica e um efeito diurético fraco (3 a 5% do sódio filtrado).",p:[0,0,0],b:1},
  {t:"Usos: alcalose metabólica do paciente em diurético, glaucoma, doença da altitude e alcalinização da urina.",p:[0,0,0],b:1}]},
-tol:{n:"Tolvaptana e o ADH",seg:"cd",loc:"Ducto coletor",tr:"Receptor V2",
+tol:{n:"Tolvaptana e o ADH",seg:"cd",loc:"Ducto coletor",tr:"Receptor V2",bg:"cel-cd.jpg",
  ions:[["H2O",1]],
  st:[{t:"O ADH chega pelo sangue e liga no receptor V2, do lado de fora da célula principal.",p:[1],b:0},
  {t:"O receptor manda as vesículas com aquaporina 2 se fundirem à membrana voltada para a urina.",p:[1],b:0},
@@ -771,14 +797,14 @@ tol:{n:"Tolvaptana e o ADH",seg:"cd",loc:"Ducto coletor",tr:"Receptor V2",
 let mk=null,mi=0,mt=null;
 const ICOL={Na:"#C2410C",K:"#1f8a4c",Cl:"#1F5FAD",Gli:"#8a6100",H:"#b4457a",HCO3:"#2d8fa5",H2O:"#2d8fa5"};
 const ILAB={Na:"Na⁺",K:"K⁺",Cl:"Cl⁻",Gli:"Glic",H:"H⁺",HCO3:"HCO₃",H2O:"H₂O"};
-function mechSVG(m){const X=[32,165,296];
+function mechSVG(m){const X=[32,m.bg?150:165,m.bg?290:296];
  return `<svg class="msvg" viewBox="0 0 330 190">
- <rect x="0" y="0" width="86" height="190" class="mlum"/><rect x="244" y="0" width="86" height="190" class="mblo"/>
- <rect x="86" y="8" width="158" height="174" rx="16" class="mcel"/>
+ ${m.bg?`<image href="${m.bg}" x="0" y="0" width="330" height="190" preserveAspectRatio="xMidYMid slice"/><rect x="0" y="0" width="330" height="190" fill="#fff" opacity=".18"/>`
+ :`<rect x="0" y="0" width="86" height="190" class="mlum"/><rect x="244" y="0" width="86" height="190" class="mblo"/><rect x="86" y="8" width="158" height="174" rx="16" class="mcel"/>`}
  <rect x="79" y="62" width="14" height="58" rx="5" class="mtr"/>
- <rect x="237" y="62" width="14" height="58" rx="5" class="mpump"/>
- <g class="mlab"><text x="43" y="20">Urina</text><text x="165" y="20">Célula</text><text x="287" y="20">Sangue</text>
- <text x="86" y="140" text-anchor="middle">${m.tr}</text><text x="244" y="140" text-anchor="middle">Na⁺/K⁺</text></g>
+ <rect x="${m.bg?219:237}" y="62" width="14" height="58" rx="5" class="mpump"/>
+ <g class="mlab"><text x="40" y="18">Urina</text><text x="155" y="18">Célula</text><text x="296" y="18">Sangue</text>
+ <text x="86" y="138" text-anchor="middle">${m.tr}</text><text x="${m.bg?226:244}" y="138" text-anchor="middle">Na⁺/K⁺</text></g>
  ${m.ions.map((io,i)=>{const y=52+i*36;return `<g class="mion" id="mi${i}" style="transform:translate(${X[m.st[0].p[i]]}px,${y}px)"><circle r="14" fill="${ICOL[io[0]]}"/><text y="4">${ILAB[io[0]]}</text></g>`}).join("")}
  <g id="mblk" class="mblk" style="opacity:0"><circle cx="64" cy="91" r="14"/><text x="64" y="95">${m.n.split(" ")[0].slice(0,4)}</text><path d="M 76,91 L 80,91"/></g>
  </svg>`}
@@ -791,7 +817,7 @@ function openMech(k){mk=k;mi=0;const m=MECH[k];
  <button class="btn sec sm" onclick="mechStep(1)">Avançar ›</button></div>
  <div class="mdots" id="mdot"></div></div>`);
  mechDraw()}
-function mechDraw(){const m=MECH[mk],s=m.st[mi],X=[32,165,296];
+function mechDraw(){const m=MECH[mk],s=m.st[mi],X=[32,m.bg?150:165,m.bg?290:296];
  m.ions.forEach((io,i)=>{const el=document.getElementById("mi"+i);if(el)el.style.transform=`translate(${X[s.p[i]]}px,${52+i*36}px)`});
  const b=document.getElementById("mblk");if(b)b.style.opacity=s.b?1:0;
  const t=$("#mtx");if(t)t.innerHTML=`<b>${mi+1}.</b> ${s.t}`;
@@ -910,7 +936,7 @@ function bindSim(){const g=$("#gfrs");if(!g)return;
  simDraw()}
 
 /* ================= PÁGINA ================= */
-const LVS=[["rim","Rim"],["glom","Glomérulo"],["barr","Barreira"],["nefron","Néfron"],["sim","Simulador"]];
+const LVS=[["rim","Rim"],["cortex","Córtex"],["glom","Glomérulo"],["jga","Justaglomerular"],["barr","Barreira"],["medula","Medula"],["nefron","Néfron"],["sim","Simulador"]];
 function mapaHTML(){
  const nav=`<div class="chips">${LVS.map(([k,n])=>`<button class="chip${mapLv===k?" on":""}" data-lv="${k}">${n}</button>`).join("")}</div>`;
  if(mapLv==="sim")return nav+`<div class="card" style="padding:8px"><div id="nsim"></div></div>`+simHTML();
