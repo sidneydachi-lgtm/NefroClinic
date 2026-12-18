@@ -2,7 +2,7 @@
 
 > Arquivo de retomada. Numa conversa nova com o Claude, diga "continua o NefroClinic" e peça para ler este arquivo primeiro. Atualizar ao fim de cada sessão de trabalho.
 
-**Última atualização:** 02/12/2026, cache `nefroclinic-v7`
+**Última atualização:** 17/12/2026, cache `nefroclinic-v8`
 
 ## O que é
 Nefrologia na prática para o dia a dia do nefrologista. PWA de um arquivo só, funciona offline.
@@ -17,10 +17,20 @@ Nefrologia na prática para o dia a dia do nefrologista. PWA de um arquivo só, 
 - Diálise: cadastro de pacientes crônicos com exames mensais, alertas de meta e gráfico; Kt/V, URR, UF, CRRT e citrato.
 - Guias: nefrítica × nefrótica, sedimento urinário, transplante renal.
 - Fluxogramas interativos e botão "Pergunte ao Claude".
+- Mapa do rim (aba Mapa), em 5 níveis: Rim, Glomérulo, Barreira (três ilustrações com pontos tocáveis), Néfron (esquema SVG por segmento) e Simulador.
+- Mecanismos animados: furosemida, tiazídico, ENaC (espironolactona/amilorida), iSGLT2, acetazolamida, tolvaptana.
 - Tema laranja e ícone de rim.
 
 ## Decisões tomadas
 - Dados dos pacientes só no aparelho, com lixeira de 7 dias e backup por exportar/importar.
+- Imagens do mapa (rim.jpg, glomerulo.jpg, barreira.jpg): geradas pelo usuário no Gemini a partir de prompts escritos pelo Claude, conferidas pelo Claude e recortadas para o app. Mesmo fluxo para imagens novas.
+- Níveis néfron e célula são desenhados em código (SVG), porque precisam ser tocáveis e animados.
+- Simulador: modelo de balanço de massa (proximal e alça dependentes de carga; distal e coletor com capacidade limitada), calibrado pelos tetos publicados de natriurese. Saída em mEq/h e mL/h, rotulada como capacidade no auge do bloqueio, nunca como diurese prevista do paciente.
+
+## Ideias para o mapa (próximos passos)
+- Imagens novas: arteríola aferente e eferente com o aparelho justaglomerular; corte do túbulo proximal com a borda em escova; medula com vasa recta.
+- Mecanismos que faltam: NHE3, aldosterona e receptor mineralocorticoide, ADH e aquaporina no detalhe, anidrase carbônica na célula intercalada.
+- No simulador: ingesta de sódio, volemia e tempo (curva de resposta ao longo das horas, com retenção pós-dose).
 
 ## Ideias em aberto
 - Testar no rodízio de nefrologia em 2027, ao lado de um nefrologista.
