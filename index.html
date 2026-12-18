@@ -483,8 +483,15 @@ function ptsHTML(){const act=DB.pts.filter(p=>!p.del),tr=DB.pts.filter(p=>p.del)
  ${tr.length?`<details class="card"><summary>Lixeira (${tr.length})<small>Apagados de vez após ${TRASH_DAYS} dias</small></summary><div class="bd">${tr.map(p=>`<div class="row" style="justify-content:space-between;margin:6px 0"><span>${esc(p.nome)} <span class="note">apaga em ${Math.max(0,Math.ceil((p.del+TRASH_DAYS*864e5-Date.now())/864e5))} d</span></span><button class="btn sec sm" onclick="restorePt('${p.id}')">Restaurar</button></div>`).join("")}</div></details>`:""}
  <p class="note">Os dados ficam só neste aparelho. Use "Exportar" para backup.</p>`}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-function openOv(t,h){$("#ovt").textContent=t;$("#ovb").innerHTML=h;$("#ov").classList.add("on");document.body.classList.add("ovo");$("#ov").scrollTop=0}
-function closeOv(){$("#ov").classList.remove("on");document.body.classList.remove("ovo");if(cur==="dial"&&$("#ovt").textContent!=="Pergunte ao Claude")go("dial",true)}
+const BACK=[];
+function navPush(undo){BACK.push(undo);try{history.pushState({d:BACK.length},"")}catch(e){}}
+addEventListener("popstate",()=>{const u=BACK.pop();if(u)u()});
+try{history.replaceState({d:0},"")}catch(e){}
+function openOv(t,h){const ja=$("#ov").classList.contains("on");
+ $("#ovt").textContent=t;$("#ovb").innerHTML=h;$("#ov").classList.add("on");document.body.classList.add("ovo");$("#ov").scrollTop=0;
+ if(!ja)navPush(ovClose)}
+function ovClose(){$("#ov").classList.remove("on");document.body.classList.remove("ovo");if(cur==="dial"&&$("#ovt").textContent!=="Pergunte ao Claude")go("dial",true)}
+function closeOv(){if($("#ov").classList.contains("on")){try{history.back()}catch(e){ovClose()}}}
 function editPt(id){const p=DB.pts.find(x=>x.id===id)||{mod:"HD"};
  openOv(id?"Editar paciente":"Novo paciente",`<div class="card"><div class="fields">
  <label class="full">Nome (primeiro nome + iniciais)<input id="pn" value="${esc(p.nome)}" placeholder="Maria A. S."></label>
@@ -606,7 +613,7 @@ const GUIAS=`<details class="card"><summary>Síndrome nefrítica × nefrótica<s
 <div class="info"><b>Somam nefrotoxicidade:</b> AINEs, aminoglicosídeos, anfotericina, contraste, vancomicina. <b>Somam mielotoxicidade</b> com micofenolato: valganciclovir, SMX-TMP, alopurinol + azatioprina (contraindicado).</div>
 <h3 style="font-size:15px;margin:12px 0 4px">Profilaxias usuais</h3><ul><li><b>Pneumocistose:</b> SMX-TMP 400/80 mg/dia por 6–12 meses.</li><li><b>CMV:</b> D+/R− → valganciclovir 3–6 meses (ajustar à TFG); R+ → profilaxia 3 meses ou terapia preemptiva por PCR.</li><li><b>Fungos:</b> nistatina oral nos primeiros meses (conforme centro).</li><li>Vacinas: sem vacinas de vírus vivo após o transplante.</li></ul>
 <h3 style="font-size:15px;margin:12px 0 4px">Disfunção do enxerto</h3><ul><li>Pré-renal/toxicidade por inibidor de calcineurina (checar nível), rejeição (celular/anticorpo — DSA), infecção (ITU, BK vírus), obstrução, estenose de artéria renal, recidiva da doença de base.</li><li>Biópsia do enxerto se causa não definida.</li></ul></div></details>
-<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 3.4 · ${new Date().getFullYear()}</p></div></details>`;
+<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 3.5 · ${new Date().getFullYear()}</p></div></details>`;
 
 
 /* ================= PERGUNTE AO CLAUDE ================= */
@@ -1380,7 +1387,9 @@ function simTxt(r){const L=[],D=DIS[SM.dis];
  return L.map(x=>`<p style="margin:5px 0">${x}</p>`).join("")}
 
 function bindSim(){const re=()=>go("mapa",true);
- document.querySelectorAll("[data-sab]").forEach(b=>b.onclick=()=>{SM.aba=b.dataset.sab;re()});
+ document.querySelectorAll("[data-sab]").forEach(b=>b.onclick=()=>{
+  if(b.dataset.sab!==SM.aba){const a=SM.aba;navPush(()=>{SM.aba=a;go("mapa",true)})}
+  SM.aba=b.dataset.sab;re()});
  if(SM.aba==="glom"){bindGlom();return}
  const g=$("#gfrs");if(!g)return;
  g.oninput=()=>{SM.gfr=+g.value;$("#gfrv").textContent=SM.gfr;simDraw()};
@@ -1408,7 +1417,9 @@ function mapaHTML(){
  return nav+zoomHTML(mapLv);
 }
 function mapaInit(){if(mapLv==="sim")bindSim()}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-lv]");if(!b)return;mapLv=b.dataset.lv;go("mapa")});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-lv]");if(!b)return;
+ if(b.dataset.lv!==mapLv){const l=mapLv,a=SM.aba;navPush(()=>{mapLv=l;SM.aba=a;go("mapa")})}
+ mapLv=b.dataset.lv;go("mapa")});
 
 /* ================= PÁGINAS / NAVEGAÇÃO ================= */
 const IC={
@@ -1428,7 +1439,8 @@ guia:["Guias","Guias",()=>`<h2>Fluxogramas</h2>${Object.keys(FLOWS).map(flowHTML
 let cur="renal";
 function go(p,keep){const y=keep?scrollY:0;cur=p;const P=PAGES[p];$("#sub").textContent=P[0];$("#app").innerHTML=P[2]();P[3]&&P[3]();document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));scrollTo(0,y);try{localStorage.setItem(KEY+"_tab",p)}catch(e){}}
 $("#nav").innerHTML=Object.entries(PAGES).map(([k,v])=>`<button data-p="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${v[1]}</button>`).join("");
-$("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.p)});
+$("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const p=b.dataset.p;
+ if(p!==cur){const v=cur,l=mapLv,a=SM.aba;navPush(()=>{mapLv=l;SM.aba=a;go(v)})}go(p)});
 let t0;try{t0=localStorage.getItem(KEY+"_tab")}catch(e){}go(PAGES[t0]?t0:"renal");
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script><a id="hubBack" href="/" aria-label="Voltar ao início dos apps" style="position:fixed;left:0;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;align-items:center;gap:4px;padding:6px 10px 6px 7px;background:rgba(15,21,32,.7);color:#fff;font:600 12px/1 system-ui,sans-serif;text-decoration:none;border-radius:0 20px 20px 0;box-shadow:0 2px 8px rgba(0,0,0,.25)">← Início</a>

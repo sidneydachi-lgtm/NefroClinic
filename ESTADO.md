@@ -2,7 +2,7 @@
 
 > Arquivo de retomada. Numa conversa nova com o Claude, diga "continua o NefroClinic" e peça para ler este arquivo primeiro. Atualizar ao fim de cada sessão de trabalho.
 
-**Última atualização:** 17/12/2026, cache `nefroclinic-v16`
+**Última atualização:** 17/12/2026, cache `nefroclinic-v17`
 
 ## O que é
 Nefrologia na prática para o dia a dia do nefrologista. PWA de um arquivo só, funciona offline.
@@ -26,6 +26,7 @@ Nefrologia na prática para o dia a dia do nefrologista. PWA de um arquivo só, 
 - Imagens do mapa (rim.jpg, glomerulo.jpg, barreira.jpg): geradas pelo usuário no Gemini a partir de prompts escritos pelo Claude, conferidas pelo Claude e recortadas para o app. Mesmo fluxo para imagens novas.
 - Níveis néfron e célula são desenhados em código (SVG), porque precisam ser tocáveis e animados.
 - Simulador v3 (dez/2026): duas abas. **Agora (24 h)**: sódio e diuréticos, com a queda de TFG separada em "hemodinâmica esperada" (iECA/BRA, iSGLT2, finerenona — protetora e reversível) e "hipoperfusão" (AINE, tripla ameaça). **Anos (progressão)**: albuminúria, diabetes e PA definem o declínio basal; os quatro pilares mudam o slope e a curva mostra o dip inicial e o cruzamento. Cada fármaco tem dose, e a dose-resposta da furosemida usa ED50 que sobe quando a TFG cai (resistência na DRC).
+- Botão voltar do Android (dez/2026): o app empilha estados no histórico (`navPush` / `popstate`), então voltar fecha overlay, depois desfaz nível do mapa ou sub-aba do simulador, depois volta de aba, e só sai do app na raiz. O botão "‹ Voltar" dos overlays chama `history.back()` para não deixar entrada órfã.
 - Sedimento urinário (aba Guias) refeito em dez/2026: 12 desenhos detalhados em grade de 2 colunas, cada um abre em tela cheia com descrição e pontos clínicos. Decisão: **não** usar imagem gerada por IA aqui — microscopia de sedimento não tem como ser conferida, e uma foto falsa ensina padrão errado com cara de verdade; desenho esquemático é honesto sobre o que é. Os SVG são gerados por script (work/sedi.py no histórico) e colados no index.html.
 - Aba **Glomerulopatia** no simulador (dez/2026): cinco doenças prontas: nefrite lúpica classe III/IV, nefropatia por IgA, nefropatia membranosa, lesão mínima do adulto e vasculite ANCA com glomerulonefrite. Caso inicial ajustável (proteinúria e TFG), 6 esquemas (sem tratamento, só corticoide, corticoide+micofenolato, Euro-Lupus, +belimumabe, +voclosporina), curvas de proteinúria e TFG em 24 meses contra o não tratado, taxas de resposta dos ensaios, toxicidade por esquema, manutenção e seguimento. Fontes: KDIGO 2024 (nefrite lúpica), ALMS, Euro-Lupus, BLISS-LN, AURORA 1/2.
 - **Molde para as próximas doenças** (objeto GLOM em index.html): cada doença é um registro com `caso` (texto do quadro inicial), `p0`/`g0` (valores iniciais padrão), `alvo` (definições de resposta completa, parcial e ausência), `esq` (lista de esquemas; cada um com `tau` = velocidade de queda da proteinúria em meses, `piso` = fração da proteinúria inicial onde estaciona, `crr12`/`crr24`/`rr6` = taxas dos ensaios, `gfrRec` = quanto da função se recupera, `d` = frase com o ensaio, `tox` = o que vigiar), `man` (manutenção), `vigiar` (seguimento) e `fonte`. Acrescentar uma doença nova é só acrescentar um registro: a tela, as curvas e os cálculos já servem.
