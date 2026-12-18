@@ -589,7 +589,7 @@ const GUIAS=`<details class="card"><summary>Síndrome nefrítica × nefrótica<s
 <div class="info"><b>Somam nefrotoxicidade:</b> AINEs, aminoglicosídeos, anfotericina, contraste, vancomicina. <b>Somam mielotoxicidade</b> com micofenolato: valganciclovir, SMX-TMP, alopurinol + azatioprina (contraindicado).</div>
 <h3 style="font-size:15px;margin:12px 0 4px">Profilaxias usuais</h3><ul><li><b>Pneumocistose:</b> SMX-TMP 400/80 mg/dia por 6–12 meses.</li><li><b>CMV:</b> D+/R− → valganciclovir 3–6 meses (ajustar à TFG); R+ → profilaxia 3 meses ou terapia preemptiva por PCR.</li><li><b>Fungos:</b> nistatina oral nos primeiros meses (conforme centro).</li><li>Vacinas: sem vacinas de vírus vivo após o transplante.</li></ul>
 <h3 style="font-size:15px;margin:12px 0 4px">Disfunção do enxerto</h3><ul><li>Pré-renal/toxicidade por inibidor de calcineurina (checar nível), rejeição (celular/anticorpo — DSA), infecção (ITU, BK vírus), obstrução, estenose de artéria renal, recidiva da doença de base.</li><li>Biópsia do enxerto se causa não definida.</li></ul></div></details>
-<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 3.0 · ${new Date().getFullYear()}</p></div></details>`;
+<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 3.1 · ${new Date().getFullYear()}</p></div></details>`;
 
 
 /* ================= PERGUNTE AO CLAUDE ================= */
@@ -1007,8 +1007,60 @@ function curvaSVG(d){const W=300,H=110,pl=30,pr=6,pt=8,pb=18,N=d.pts.length;
  <text x="${pl}" y="${H-4}" class="cax">0 h</text><text x="${W-pr}" y="${H-4}" class="cax" text-anchor="end">24 h</text>
  </svg>`}
 
+const PREM=[
+["Como o modelo trata o sódio","agora",`
+<p>O rim é tratado como quatro segmentos em série. Cada um recebe o que o anterior deixou passar.</p>
+<ul>
+<li><b>Proximal (65%) e alça (25%)</b> reabsorvem uma <i>fração</i> do que chega: quanto mais chega, mais reabsorvem. É o balanço glomerulotubular.</li>
+<li><b>Distal (5%) e coletor (2 a 3%)</b> têm <i>capacidade limitada</i>: acima de certo ponto não dão conta, e o excesso vira urina. É por isso que bloquear a alça rende muito mais que bloquear o distal.</li>
+</ul>
+<p>Frações de referência: proximal 65%, alça 25%, distal e coletor ficam com quase todo o resto, sobrando menos de 1% na urina (fisiologia renal clássica, Vander/Boron).</p>`],
+["Por que o balanço basal fecha em zero","agora",`
+<p>A capacidade do coletor não é um número fixo: ela é calculada para que, <b>sem nenhum fármaco</b>, a excreção iguale exatamente a ingesta de sal que você marcou. É a forma mais simples de representar o que o SRAA, o peptídeo natriurético e a natriurese pressórica fazem no dia a dia.</p>
+<p>Uma consequência desejada: quando você baixa a TFG, a FENa basal sobe sozinha (0,7% com TFG 100 e 4,5% com TFG 15), porque cada néfron restante precisa excretar uma fração maior. É a hipótese do néfron intacto, e ela aparece sem eu ter programado isso diretamente.</p>`],
+["Dose, teto e resistência ao diurético","agora",`
+<p>Cada fármaco tem efeito proporcional à dose, com saturação (modelo Emax). A dose que produz metade do efeito sobe conforme a TFG cai, porque menos droga é secretada para a luz do túbulo.</p>
+<p>Tetos de natriurese por classe, que o modelo reproduz: diurético de alça 20 a 25% do sódio filtrado, tiazídico cerca de 5%, poupadores de potássio 2 a 3%, acetazolamida 3 a 5%.</p>
+<p>No uso crônico de diurético de alça, o túbulo distal hipertrofia e aumenta o NCC: a FENa cai de 20–25% para 10–15%. É o fenômeno de freio, e é o que faz o acréscimo de um tiazídico (bloqueio sequencial) funcionar.</p>`],
+["A curva das 24 horas","agora",`
+<p>A furosemida tem início em cerca de 30 minutos, pico entre 1 e 2 horas e acaba por volta de 6 horas. Fora dessa janela o modelo aplica <b>retenção pós-dose</b>: o rim fica ávido e recupera parte do que perdeu.</p>
+<p>Há também realimentação de volume: conforme o paciente perde líquido, a avidez por sódio sobe e a resposta cai. Sem isso, uma infusão contínua daria perdas impossíveis.</p>
+<p>Por isso os valores por hora são <b>capacidade no auge do bloqueio</b>, não a diurese do dia. O que vale como resultado é o balanço de 24 horas.</p>`],
+["De onde vêm os números da aba Anos","anos",`
+<p>Declínio basal, montado a partir dos braços placebo dos ensaios e da literatura: ponto de partida de −0,8 mL/min por ano (envelhecimento), mais o peso da albuminúria (A1 nada, A2 −1,2, A3 −2,6, acima de 1.000 mg/g −4,0), do diabetes (−1,0) e da PA.</p>
+<p>Efeito de cada fármaco no declínio anual:</p>
+<ul>
+<li><b>iSGLT2 +1,8:</b> DAPA-CKD (declínio crônico cerca de 2 mL/min por ano melhor) e EMPA-KIDNEY (declínio caiu de −2,75 para −1,37).</li>
+<li><b>iECA/BRA +1,5</b>, proporcional à dose marcada.</li>
+<li><b>Finerenona +1,35:</b> FIDELIO-DKD (−2,66 contra −3,97 por ano).</li>
+<li><b>GLP-1 +1,16:</b> FLOW.</li>
+<li><b>AINE −1,5.</b></li>
+</ul>
+<p>Queda inicial (dip): iSGLT2 5,5% da TFG, iECA/BRA 10%, finerenona 4%. Albuminúria: iSGLT2 −35%, iECA/BRA −35%, finerenona −31%, GLP-1 −38%.</p>`],
+["Por que os benefícios não se somam inteiros","anos",`
+<p>Marcar os quatro pilares não soma 1,8 + 1,5 + 1,35 + 1,16. O modelo aplica desconto progressivo (o segundo fármaco entra com 80% do efeito, o terceiro com 65%, o quarto com 50%) e um teto de 3,2 mL/min por ano.</p>
+<p>Motivo: parte dos mecanismos se sobrepõe — todos reduzem pressão intraglomerular — e nenhum ensaio mostrou que combiná-los zera o declínio. Sem o desconto, o simulador mostraria um rim que para de perder função, o que não existe.</p>`],
+["O que o modelo NÃO faz","",`
+<p>Esta é a lista para mostrar a um nefrologista. Se ele apontar algo além disso, vale me contar.</p>
+<ul>
+<li>Não prevê um paciente: projeta a média de um ensaio clínico.</li>
+<li>Não calcula potássio, bicarbonato, cálcio, fósforo nem PTH em número — só sinaliza a direção do potássio.</li>
+<li>Não modela a fase de hiperfiltração do diabetes (TFG alta antes de cair).</li>
+<li>Não separa função renal residual, nem modela diálise.</li>
+<li>Não tem compartimento de edema: o peso vem do sódio, assumindo líquido isotônico.</li>
+<li>Não ajusta a dose dos nefroprotetores além da porcentagem do iECA/BRA.</li>
+<li>Não considera raça, sexo, idade, massa muscular nem variabilidade individual.</li>
+<li>Na aba Anos o declínio é linear: não representa pioras agudas, nem a recuperação depois delas.</li>
+<li>Não modela a pressão arterial como desfecho, só como fator de risco.</li>
+<li>Não modela proteinúria em faixa nefrótica nem a resistência ao diurético por hipoalbuminemia.</li>
+</ul>`]];
+function premHTML(){return `<div class="card"><div class="simh">Premissas do simulador</div>
+<p class="note" style="margin-top:0">O que está por trás de cada número. Serve para alguém mais experiente ler e apontar o que está errado.</p>
+${PREM.map(([t,a,h])=>`<details class="card" style="margin:8px 0 0"><summary>${t}${a?`<small>Aba ${a==="agora"?"Agora":"Anos"}</small>`:`<small>Limites conhecidos</small>`}</summary><div class="bd">${h}</div></details>`).join("")}
+<p class="disc">Última revisão do conteúdo: dezembro de 2026.</p></div>`}
+
 function simHTML(){
- const chips=`<div class="chips">${[["agora","Agora (24 h)"],["anos","Anos (progressão)"]].map(([k,n])=>`<button class="chip${SM.aba===k?" on":""}" data-sab="${k}">${n}</button>`).join("")}</div>`;
+ const chips=`<div class="chips">${[["agora","Agora (24 h)"],["anos","Anos (progressão)"],["prem","Premissas"]].map(([k,n])=>`<button class="chip${SM.aba===k?" on":""}" data-sab="${k}">${n}</button>`).join("")}</div>`;
  const lista=SM.aba==="anos"?NEFRO.concat(["ain"]):Object.keys(DRUGS);
  const farm=`<div class="note" style="margin:4px 0 2px">${SM.aba==="anos"?"Fármacos que mudam a progressão":"Fármacos (toque para marcar; a dose aparece ao marcar)"}</div>
  <div class="dchips">${lista.map(k=>`<button class="chip${SM.dr[k]?" on":""}" data-dr="${k}">${DRUGS[k].n}</button>`).join("")}</div>
@@ -1016,6 +1068,7 @@ function simHTML(){
   return `<div class="drow"><span>${d.n}</span><select data-dz="${k}">${d.ds.map(v=>`<option value="${v}"${dz(k)===v?" selected":""}>${v} ${d.u}</option>`).join("")}</select></div>${d.nota?`<p class="note dnota">${d.nota}</p>`:""}`}).join("")}`;
  const tfg=`<label class="full"><span>TFG de base: <b id="gfrv">${SM.gfr}</b> mL/min/1,73 m²</span>
  <input type="range" id="gfrs" min="5" max="130" step="5" value="${SM.gfr}"></label>`;
+ if(SM.aba==="prem")return chips+premHTML();
  if(SM.aba==="anos")return chips+`<div class="card"><div class="simh">Progressão da doença renal</div>
  ${tfg}
  <label class="full" style="margin-top:6px"><span>Albuminúria (RAC): <b id="acrv">${SM.acr}</b> mg/g — ${["A1","A2","A3","A3 grave"][aStageN(SM.acr)]}</span>
@@ -1115,12 +1168,12 @@ function simTxt(r){const L=[],D=DIS[SM.dis];
  if(!L.length)L.push(`Rim em condição basal: reabsorve mais de 99% do sódio filtrado e excreta o equivalente ao que foi ingerido.`);
  return L.map(x=>`<p style="margin:5px 0">${x}</p>`).join("")}
 
-function bindSim(){const g=$("#gfrs");if(!g)return;
- const re=()=>go("mapa",true);
+function bindSim(){const re=()=>go("mapa",true);
+ document.querySelectorAll("[data-sab]").forEach(b=>b.onclick=()=>{SM.aba=b.dataset.sab;re()});
+ const g=$("#gfrs");if(!g)return;
  g.oninput=()=>{SM.gfr=+g.value;$("#gfrv").textContent=SM.gfr;simDraw()};
  document.querySelectorAll("[data-dr]").forEach(b=>b.onclick=()=>{const k=b.dataset.dr;SM.dr[k]?delete SM.dr[k]:SM.dr[k]=1;re()});
  document.querySelectorAll("[data-dz]").forEach(s=>s.onchange=()=>{SM.dose[s.dataset.dz]=+s.value;simDraw()});
- document.querySelectorAll("[data-sab]").forEach(b=>b.onclick=()=>{SM.aba=b.dataset.sab;re()});
  if(SM.aba==="anos"){
   const a=$("#acrs");a.oninput=()=>{SM.acr=+a.value;$("#acrv").textContent=SM.acr;re()};
   const p=$("#pass");p.oninput=()=>{SM.pas=+p.value;$("#pasv").textContent=SM.pas;simDraw()};

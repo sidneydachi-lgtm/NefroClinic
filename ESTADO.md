@@ -2,7 +2,7 @@
 
 > Arquivo de retomada. Numa conversa nova com o Claude, diga "continua o NefroClinic" e peça para ler este arquivo primeiro. Atualizar ao fim de cada sessão de trabalho.
 
-**Última atualização:** 17/12/2026, cache `nefroclinic-v12`
+**Última atualização:** 17/12/2026, cache `nefroclinic-v13`
 
 ## O que é
 Nefrologia na prática para o dia a dia do nefrologista. PWA de um arquivo só, funciona offline.
@@ -26,6 +26,7 @@ Nefrologia na prática para o dia a dia do nefrologista. PWA de um arquivo só, 
 - Imagens do mapa (rim.jpg, glomerulo.jpg, barreira.jpg): geradas pelo usuário no Gemini a partir de prompts escritos pelo Claude, conferidas pelo Claude e recortadas para o app. Mesmo fluxo para imagens novas.
 - Níveis néfron e célula são desenhados em código (SVG), porque precisam ser tocáveis e animados.
 - Simulador v3 (dez/2026): duas abas. **Agora (24 h)**: sódio e diuréticos, com a queda de TFG separada em "hemodinâmica esperada" (iECA/BRA, iSGLT2, finerenona — protetora e reversível) e "hipoperfusão" (AINE, tripla ameaça). **Anos (progressão)**: albuminúria, diabetes e PA definem o declínio basal; os quatro pilares mudam o slope e a curva mostra o dip inicial e o cruzamento. Cada fármaco tem dose, e a dose-resposta da furosemida usa ED50 que sobe quando a TFG cai (resistência na DRC).
+- Aba **Premissas** no simulador (7 blocos recolhidos): como o modelo trata o sódio, por que o balanço basal fecha em zero, dose/teto/resistência, a curva de 24 h, de onde vêm os números da aba Anos, por que os benefícios não se somam inteiros, e a lista do que o modelo NÃO faz. Feita para um nefrologista ler e apontar erro.
 - Números do painel Anos: DAPA-CKD, EMPA-KIDNEY, FIDELIO-DKD, FLOW e KDIGO 2024. Benefícios combinados com desconto e teto de 3,2 mL/min/ano.
 - Simulador v2: curva de 24 h com ingesta de sal, posologia do diurético, retenção pós-dose e realimentação de volume (a avidez sobe conforme o paciente perde líquido). A capacidade do coletor é calibrada para que, sem fármaco, a excreção iguale a ingesta — por isso o balanço basal fecha em zero e a FENa basal sobe sozinha quando a TFG cai.
 - Simulador: modelo de balanço de massa (proximal e alça dependentes de carga; distal e coletor com capacidade limitada), calibrado pelos tetos publicados de natriurese. Saída em mEq/h e mL/h, rotulada como capacidade no auge do bloqueio, nunca como diurese prevista do paciente.
