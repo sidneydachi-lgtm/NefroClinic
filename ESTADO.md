@@ -2,7 +2,7 @@
 
 > Arquivo de retomada. Numa conversa nova com o Claude, diga "continua o NefroClinic" e peça para ler este arquivo primeiro. Atualizar ao fim de cada sessão de trabalho.
 
-**Última atualização:** 17/12/2026, cache `nefroclinic-v26`
+**Última atualização:** 17/12/2026, cache `nefroclinic-v29`
 
 ## O que é
 Nefrologia na prática para o dia a dia do nefrologista. PWA de um arquivo só, funciona offline.
@@ -38,11 +38,21 @@ Avaliação crítica do app "como nefrologista" e as nove etapas que saíram del
 - **`CALCS5.perit` + `PERITREF`**: doses intraperitoneais da ISPD 2022, calculadas pelo peso, modalidade, esquema e volume da bolsa.
 - **`CALCS6.niv`**: dose de partida de vancomicina e aminoglicosídeo.
 - **Paciente único**: `PAC` + `PMAP` (mapa calculadora→campo do paciente) + `pacHTML()`. Os campos vêm preenchidos; só grava o que o usuário digitou (`calcRun(d,grava)`), para não salvar o padrão dos seletores ao abrir um cartão.
-- **`REV` + `SEMREV` + `revPaint()`**: procedência por cartão. **Regra que não se quebra:** só carimba "conferido" no que foi de fato conferido contra a fonte. Ao revisar um cartão de `SEMREV`, mover para `REV` com fonte e data. Carimbar data em cartão não revisado é procedência falsa.
+- **`REV` + `SEMREV` + `revPaint()`**: procedência por cartão. **Regra que não se quebra:** só carimba "conferido" no que foi de fato conferido contra a fonte — com a fonte aberta, não de memória nem por leitura do próprio texto do app. Ao revisar um cartão de `SEMREV`, mover para `REV` com fonte e data. Carimbar data em cartão não revisado é procedência falsa. Em dez/2026 `SEMREV` ficou vazio: os 35 cartões foram conferidos.
 - **`NAVOK`**: a barra de baixo tem seis abas; o Mapa saiu dela e virou `ESTUDO`, um cartão no fim da aba Guias (`irEstudo()`).
 
+### Conferência de dez/2026 — o que estava errado
+Os 19 cartões pendentes foram conferidos contra a fonte. Correções que mudaram comportamento:
+- **Alcalose metabólica** usava tolerância ±2 em vez de ±5: chamava de distúrbio misto o que era compensação adequada.
+- **Delta/delta** rodava em alcalose respiratória, onde não tem significado. Agora só em acidose metabólica primária.
+- **FEUreia** acima de 50% era rotulada "sugere NTA"; pessoas saudáveis já ficam entre 50 e 65%.
+- **Taxa de UF**: risco é gradual e começa antes de 10 mL/kg/h; passou a mostrar também a taxa absoluta (>1.000 mL/h).
+- **Banho de K**: a recomendação virou evitar abaixo de 2, não só 0–1.
+- **CMV D+/R−**: 6 meses de valganciclovir, não 3–6; e entrou aciclovir para D−/R−, que ficava descoberto.
+- **Fósforo do dialítico**: KDIGO 2017 não fixa mais faixa-alvo.
+- **Cilindro leucocitário**: aparece em menos de 15% das NIA — ausência não afasta.
+
 ### O que ficou de fora e vale fazer depois
-- Os 19 cartões de `SEMREV` ainda esperam conferência com a fonte na mão.
 - Nefrolitíase (investigação metabólica e prevenção), gestação e doença renal, biópsia renal (indicação, preparo e pós).
 - Acesso vascular: disfunção de FAV, infecção de cateter e lock.
 - Glomerulopatias que faltam: GESF, nefrite intersticial aguda, anti-MBG, microangiopatia trombótica, nefropatia diabética.
