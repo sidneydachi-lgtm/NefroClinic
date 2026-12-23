@@ -29,6 +29,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--pr);border-color
 ul{padding-left:20px;margin:6px 0}li{margin:3px 0}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--ln);padding:6px 5px;text-align:left;vertical-align:top}th{color:var(--mu);font-weight:600;font-size:12px}
 tr.hit td{background:var(--pr2);font-weight:600}
+.pilares{display:flex;flex-direction:column;gap:8px}
+.pilar{border-left:4px solid var(--mu);background:var(--c);border:1px solid var(--ln);border-left-width:4px;border-radius:8px;padding:9px 11px;font-size:14px}
+.pilar b{display:block;font-size:14px;margin-bottom:3px}
+.pilar.ok{border-left-color:var(--ok);background:var(--okb)}
+.pilar.meio{border-left-color:var(--wa);background:var(--wab)}
+.pilar.no{border-left-color:var(--rd);background:var(--rdb)}
+.pilar .pnote{margin-top:5px;font-size:12.5px;color:var(--mu)}
+.lst{margin:4px 0 0;padding-left:18px;font-size:14px;line-height:1.6}
+.lst li{margin-bottom:5px}
+.alert.ok{border-left-color:var(--ok);background:var(--okb)}
 .alert{border-left:4px solid var(--rd);background:var(--rdb);padding:8px 10px;border-radius:8px;margin:8px 0;font-size:14px}
 .warn{border-left:4px solid var(--wa);background:var(--wab);padding:8px 10px;border-radius:8px;margin:8px 0;font-size:14px}
 .info{border-left:4px solid var(--pr);background:var(--pr2);padding:8px 10px;border-radius:8px;margin:8px 0;font-size:14px}
@@ -242,7 +252,121 @@ crrt:{t:"Dose de CRRT",s:"Efluente alvo e acúmulo de citrato",f:[["w","Peso (kg
 
 function fieldHTML([k,l,ty,opts]){return ty==="sel"?`<label>${l}<select data-k="${k}">${opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join("")}</select></label>`:`<label>${l}<input data-k="${k}" inputmode="decimal" autocomplete="off"></label>`}
 function calcsHTML(obj){return Object.entries(obj).map(([id,c])=>`<details class="card calc" data-id="${id}"><summary>${c.t}${c.s?`<small>${c.s}</small>`:""}</summary><div class="bd"><div class="fields">${c.f.map(fieldHTML).join("")}</div><div class="res"></div></div></details>`).join("")}
-const ALLC={...CALCS,...CALCS2,...CALCS3};
+const CALCS4={
+nefro:{t:"Checklist de nefroproteção",s:"Diz quais pilares cabem neste paciente",f:[["tfg","TFG (mL/min/1,73 m²)"],["rac","Albuminúria — RAC (mg/g)"],["dm","Diabetes tipo 2","sel",[["n","Não"],["s","Sim"]]],["ic","Insuficiência cardíaca","sel",[["n","Não"],["s","Sim"]]],["k","Potássio (mEq/L)"],["pas","PA sistólica (mmHg)"],["idade","Idade (anos)"]],
+ c:v=>{if(!ok(v.tfg))return"";const L=[],dm=v.dm==="s",ic=v.ic==="s",rac=ok(v.rac)?v.rac:null,k=ok(v.k)?v.k:null;
+ const item=(nome,cor,txt,extra)=>`<div class="pilar ${cor}"><b>${nome}</b><div>${txt}</div>${extra?`<div class="pnote">${extra}</div>`:""}</div>`;
+ // RASi
+ if(rac!==null&&rac>=30||ok(v.pas)&&v.pas>=140){
+  let por=rac!==null&&rac>=300?"albuminúria A3":rac!==null&&rac>=30?"albuminúria A2":"hipertensão";
+  L.push(item("iECA ou BRA","ok",`Indicado (${por}). Subir até a dose mais alta que o paciente tolerar, dentro da aprovada.`,
+   "Dosar creatinina e K em 2–4 semanas. Só não continuar se a creatinina subir mais de 30% em 4 semanas. Manter mesmo com TFG abaixo de 30."))}
+ else if(rac!==null)L.push(item("iECA ou BRA","no","Sem indicação isolada por albuminúria (RAC &lt;30) nem por PA nesta tela.","Reavaliar se a albuminúria subir ou se houver hipertensão."));
+ // iSGLT2
+ if(v.tfg>=20&&dm)L.push(item("iSGLT2","ok","Indicado: diabetes tipo 2 com DRC e TFG ≥20.","Manter mesmo que a TFG caia abaixo de 20; só suspender se não tolerar ou ao iniciar diálise. Suspender em jejum prolongado, cirurgia ou doença crítica (cetoacidose euglicêmica)."));
+ else if(v.tfg>=20&&rac!==null&&rac>=200)L.push(item("iSGLT2","ok","Indicado: TFG ≥20 com RAC ≥200 mg/g, com ou sem diabetes.","A queda inicial da TFG é esperada e não é motivo para suspender."));
+ else if(ic)L.push(item("iSGLT2","ok","Indicado pela insuficiência cardíaca, independente da albuminúria.",""));
+ else if(v.tfg>=20&&v.tfg<=45)L.push(item("iSGLT2","meio","Sugerido (evidência mais fraca): TFG 20–45 com RAC &lt;200 mg/g.",""));
+ else if(v.tfg<20)L.push(item("iSGLT2","no","Não iniciar com TFG abaixo de 20. Se já usa, manter.",""));
+ // Finerenona
+ if(dm&&v.tfg>25&&rac!==null&&rac>30){
+  if(k===null)L.push(item("Finerenona","meio","Candidato: diabetes tipo 2, TFG &gt;25 e RAC &gt;30 em dose máxima tolerada de iECA/BRA. <b>Informe o potássio</b> para ver a dose.",""));
+  else if(k<=4.8)L.push(item("Finerenona","ok",`Pode iniciar: <b>${v.tfg>=60?"20 mg":"10 mg"}/dia</b> (K ${F(k,1)}).`,"Dosar K em 1 mês e depois a cada 4 meses."));
+  else if(k<=5.5)L.push(item("Finerenona","meio",`K ${F(k,1)}: se já usa, manter a dose atual e dosar K a cada 4 meses. Não é a faixa para iniciar.`,""));
+  else L.push(item("Finerenona","no",`K ${F(k,1)}: suspender. Rever dieta e medicações, repetir o K e retomar quando ≤5,0.`,""))}
+ // GLP-1
+ if(dm)L.push(item("GLP-1 (semaglutida, dulaglutida)","meio","Entra quando a meta glicêmica não é atingida com metformina + iSGLT2, ou quando esses não podem ser usados.",""));
+ // Estatina
+ if(ok(v.idade)){
+  if(v.idade>=50)L.push(item("Estatina","ok",v.tfg<60?"Indicada: ≥50 anos com TFG &lt;60 — estatina ou estatina + ezetimiba.":"Indicada: ≥50 anos com DRC e TFG ≥60 — estatina.","Não é meta de LDL: é tratar por risco."));
+  else L.push(item("Estatina","meio","Dos 18 aos 49 anos: sugerida se houver doença coronariana, diabetes, AVC isquêmico prévio ou risco coronariano em 10 anos acima de 10%.",""))}
+ // PA
+ if(ok(v.pas)){
+  if(v.pas>=120)L.push(item("Pressão arterial","meio",`PA ${v.pas} mmHg. Alvo sistólica <b>&lt;120</b> com medida padronizada, quando tolerado.`,"Alvo menos intensivo se fragilidade, risco de queda ou hipotensão postural sintomática."));
+  else L.push(item("Pressão arterial","ok",`PA ${v.pas} mmHg: dentro do alvo (&lt;120 sistólica, medida padronizada).`,""))}
+ // Potassio
+ if(k!==null&&k>5.5)L.push(item("Atenção ao potássio","no",`K ${F(k,1)}. O caminho é <b>baixar o potássio</b>, não desligar o iECA/BRA.`,"Veja o cartão “Potássio alto sem perder o iECA/BRA” nesta aba."));
+ // Encaminhar
+ const enc=[];
+ if(v.tfg<30)enc.push("TFG abaixo de 30");
+ if(rac!==null&&rac>700)enc.push("RAC acima de 700 mg/g");
+ if(k!==null&&(k>5.5||k<3.5))enc.push("potássio persistentemente alterado");
+ if(enc.length)L.push(item("Encaminhar ao nefrologista","no",enc.join("; ")+".",""));
+ return `<div class="pilares">${L.join("")}</div><p class="note">Baseado nas recomendações da KDIGO 2024 para DRC. Não substitui a avaliação individual: comorbidades, gestação, expectativa de vida e tolerância mudam a conduta.</p>`}},
+};
+const DRCREF=`
+<details class="card"><summary>Potássio alto sem perder o iECA/BRA<small>O erro mais caro do ambulatório</small></summary><div class="bd">
+<div class="alert ok">A conduta de primeira linha é <b>baixar o potássio</b>, e não reduzir ou suspender o iECA/BRA. Perder o bloqueio do SRAA custa nefroproteção e proteção cardiovascular.</div>
+<table><tr><th>Passo</th><th>O que fazer</th></tr>
+<tr><td><b>1. Confirmar</b></td><td>Afastar pseudo-hipercalemia: hemólise na coleta, garrote demorado, punho cerrado, leucocitose ou trombocitose extremas. Repetir com coleta cuidadosa antes de mudar qualquer coisa.</td></tr>
+<tr><td><b>2. Revisar o que soma K</b></td><td>AINEs, SMX-TMP, heparina, betabloqueador não seletivo, suplemento de K, sal light (cloreto de potássio), espironolactona em dose alta, tacrolimo/ciclosporina.</td></tr>
+<tr><td><b>3. Dieta</b></td><td>Reduzir alimentos ricos em potássio <b>biodisponível</b> — sobretudo ultraprocessados com aditivos de potássio, que absorvem quase integralmente. Encaminhar à nutricionista; restrição genérica de frutas e verduras piora a dieta sem o mesmo ganho.</td></tr>
+<tr><td><b>4. Corrigir a acidose</b></td><td>Acidose metabólica puxa o K para fora da célula. Tratar quando o bicarbonato estiver abaixo de 18 (ver cartão de acidose).</td></tr>
+<tr><td><b>5. Diurético</b></td><td>Diurético de alça ou tiazídico, se a volemia permitir, aumenta a excreção de K.</td></tr>
+<tr><td><b>6. Quelante moderno</b></td><td>Patirômero ou ciclossilicato de zircônio sódico permitem manter o iECA/BRA. O efeito dura enquanto o quelante é usado: ao suspender, o risco de hipercalemia volta.</td></tr>
+<tr><td><b>7. Só então mexer no RASi</b></td><td>Reduzir dose ou suspender apenas se a hipercalemia for incontrolável apesar de tudo acima, se houver hipotensão sintomática, ou em sintomas urêmicos com TFG &lt;15.</td></tr>
+</table>
+<p class="note">Na finerenona, a conduta é própria: K ≤4,8 pode iniciar; 4,9–5,5 mantém a dose; acima de 5,5 suspende e retoma quando ≤5,0. KDIGO 2024 (DRC).</p>
+</div></details>
+
+<details class="card"><summary>Anemia da DRC não dialítica<small>Quando investigar, repor ferro e iniciar AEE</small></summary><div class="bd">
+<div class="alert">Anemia na DRC: <b>Hb &lt;13 g/dL</b> no homem e <b>&lt;12 g/dL</b> na mulher. Antes de atribuir à DRC, afaste as outras causas.</div>
+<table><tr><th>Item</th><th>Conduta</th></tr>
+<tr><td>O que pedir</td><td>Hemograma com reticulócitos, ferritina e saturação de transferrina. Ferritina &lt;45 ou anemia microcítica pede investigação de perda sanguínea.</td></tr>
+<tr><td>Com que frequência</td><td>Anual no G3; semestral no G4–G5 não dialítico; a cada 1–3 meses em diálise.</td></tr>
+<tr><td><b>Quando repor ferro</b> (não dialítico ou DP)</td><td>Ferritina &lt;100 com Sat &lt;40%; <b>ou</b> ferritina 100–300 com Sat &lt;25%.</td></tr>
+<tr><td>Quando repor ferro (hemodiálise)</td><td>Ferritina ≤500 e Sat ≤30%, com ferro IV e postura proativa.</td></tr>
+<tr><td>Quando segurar o ferro</td><td>Ferritina acima de 700 ou saturação ≥40%.</td></tr>
+<tr><td><b>Antes do AEE</b></td><td>Corrigir ferro e as demais causas tratáveis. Esse intervalo sozinho já evita muitos AEE.</td></tr>
+<tr><td>Quando iniciar AEE</td><td>Em diálise: Hb ≤9–10 g/dL. Não dialítico: individualizar pelos sintomas, em geral entre 8,5 e 10 g/dL.</td></tr>
+<tr><td><b>Alvo com AEE</b></td><td>Manter <b>abaixo de 11,5 g/dL</b> — em geral entre 10 e 11,5. É a única recomendação forte da diretriz.</td></tr>
+<tr><td>Monitorar</td><td>Hb a cada 2–4 semanas após iniciar ou ajustar; evitar subida maior que 1 g/dL nesse intervalo.</td></tr>
+<tr><td>HIF-PHI (roxadustate e afins)</td><td>Segunda linha: a diretriz prefere o AEE. Evitar em neoplasia ativa ou evento cardiovascular/trombótico recente.</td></tr>
+</table>
+<p class="note">KDIGO 2026 (anemia na DRC). Mudou em relação ao que se ensinava: o limiar de ferro no não dialítico ficou mais baixo e mais específico.</p>
+</div></details>
+
+<details class="card"><summary>Distúrbio mineral e ósseo (DMO)<small>Fósforo, cálcio, PTH e vitamina D fora da diálise</small></summary><div class="bd">
+<table><tr><th>Item</th><th>Conduta</th></tr>
+<tr><td>Quando começar a dosar</td><td>Cálcio, fósforo, PTH e fosfatase alcalina a partir do <b>G3a</b>. A frequência sobe conforme o estágio e a velocidade da alteração.</td></tr>
+<tr><td>Como interpretar</td><td>Os três valores são lidos <b>em conjunto</b> e em série — a tendência vale mais que um valor isolado.</td></tr>
+<tr><td><b>Fósforo</b></td><td>Baixar o fósforo elevado <b>em direção ao normal</b>. A diretriz evita número fixo fora da diálise: tratar o fósforo alto, não prevenir com quelante quem ainda está normal.</td></tr>
+<tr><td>Quelante</td><td>Restringir a dose dos quelantes à base de cálcio (carbonato, acetato) em todos os estágios. Dieta primeiro: aditivos de fósforo dos ultraprocessados absorvem quase 100%.</td></tr>
+<tr><td>Cálcio</td><td>Evitar hipercalcemia. Hipocalcemia leve e assintomática pode ser tolerada para não sobrecarregar de cálcio.</td></tr>
+<tr><td><b>PTH</b></td><td>Fora da diálise <b>não existe alvo definido</b>. PTH em subida persistente ou acima do limite do método pede procurar o que é corrigível: hiperfosfatemia, hipocalcemia, carência de vitamina D e excesso de fósforo na dieta.</td></tr>
+<tr><td>Calcitriol / análogos</td><td>Não usar de rotina no G3a–G5 não dialítico. Reservar para hiperparatireoidismo grave e progressivo.</td></tr>
+<tr><td>Bifosfonato / densitometria</td><td>Densitometria vale para estimar risco de fratura na DRC. Antes de antirreabsortivo com TFG baixa e alteração de DMO, considerar biópsia óssea ou ao menos marcadores de remodelação.</td></tr>
+</table>
+<p class="note">KDIGO 2017 (atualização de DMO). A mudança que mais pega: sair da meta numérica de fósforo e de PTH fora da diálise.</p>
+</div></details>
+
+<details class="card"><summary>Acidose metabólica da DRC<small>O limiar mudou: 18, não 22</small></summary><div class="bd">
+<div class="alert">Acidose metabólica da DRC se define por bicarbonato <b>&lt;22 mEq/L</b>, mas o limiar para <b>tratar</b> passou a ser <b>&lt;18 mEq/L</b> na KDIGO 2024.</div>
+<table><tr><th>Item</th><th>Conduta</th></tr>
+<tr><td>Por que mudou</td><td>As revisões sistemáticas não mostraram benefício claro de repor bicarbonato acima desse patamar, e o sódio da reposição tem custo: volume e pressão.</td></tr>
+<tr><td>Quando tratar</td><td>Bicarbonato abaixo de 18, ou acidose com repercussão clínica evidente.</td></tr>
+<tr><td>Como</td><td>Bicarbonato de sódio oral, com dieta associada quando possível. Dose titulada pelo bicarbonato sérico.</td></tr>
+<tr><td>O que vigiar</td><td>Não ultrapassar o limite superior do normal; vigiar pressão, volemia e potássio durante o tratamento.</td></tr>
+<tr><td>Ganho indireto</td><td>Corrigir a acidose ajuda a controlar o potássio e preserva massa muscular.</td></tr>
+</table>
+<p class="note">KDIGO 2024 (DRC), prática 3.10.1 e 3.10.2.</p>
+</div></details>
+
+<details class="card"><summary>Quando encaminhar ao nefrologista<small>Critérios da KDIGO 2024</small></summary><div class="bd">
+<ul class="lst">
+<li>TFG abaixo de <b>30</b> mL/min/1,73 m².</li>
+<li>Risco de falência renal em 5 anos acima de <b>3–5%</b> por equação validada (KFRE).</li>
+<li>Causa da DRC indefinida, doença renal hereditária ou nefrolitíase recorrente e extensa.</li>
+<li>Queda sustentada da TFG maior que <b>20%</b> — ou maior que 30% em quem iniciou droga hemodinamicamente ativa.</li>
+<li>Albuminúria importante (RAC ≥300) <b>com hematúria</b>, ou RAC acima de <b>700</b> mg/g.</li>
+<li>Duplicação da albuminúria em quem já tem albuminúria significativa.</li>
+<li>Cilindros hemáticos ou hematúria glomerular persistente sem explicação.</li>
+<li>Hipertensão resistente a <b>4 ou mais</b> anti-hipertensivos.</li>
+<li>Alteração persistente de potássio, acidose, anemia, doença óssea ou desnutrição.</li>
+</ul>
+</div></details>`;
+
+const ALLC={...CALCS,...CALCS2,...CALCS3,...CALCS4};
 document.addEventListener("input",e=>{const d=e.target.closest(".calc");if(!d)return;const c=ALLC[d.dataset.id],v={};d.querySelectorAll("[data-k]").forEach(x=>{v[x.dataset.k]=x.tagName==="SELECT"?x.value:N(x.value)});d.querySelector(".res").innerHTML=c.c(v)||""});
 document.addEventListener("change",e=>{if(e.target.closest(".calc"))e.target.dispatchEvent(new Event("input",{bubbles:true}))});
 
@@ -613,7 +737,7 @@ const GUIAS=`<details class="card"><summary>Síndrome nefrítica × nefrótica<s
 <div class="info"><b>Somam nefrotoxicidade:</b> AINEs, aminoglicosídeos, anfotericina, contraste, vancomicina. <b>Somam mielotoxicidade</b> com micofenolato: valganciclovir, SMX-TMP, alopurinol + azatioprina (contraindicado).</div>
 <h3 style="font-size:15px;margin:12px 0 4px">Profilaxias usuais</h3><ul><li><b>Pneumocistose:</b> SMX-TMP 400/80 mg/dia por 6–12 meses.</li><li><b>CMV:</b> D+/R− → valganciclovir 3–6 meses (ajustar à TFG); R+ → profilaxia 3 meses ou terapia preemptiva por PCR.</li><li><b>Fungos:</b> nistatina oral nos primeiros meses (conforme centro).</li><li>Vacinas: sem vacinas de vírus vivo após o transplante.</li></ul>
 <h3 style="font-size:15px;margin:12px 0 4px">Disfunção do enxerto</h3><ul><li>Pré-renal/toxicidade por inibidor de calcineurina (checar nível), rejeição (celular/anticorpo — DSA), infecção (ITU, BK vírus), obstrução, estenose de artéria renal, recidiva da doença de base.</li><li>Biópsia do enxerto se causa não definida.</li></ul></div></details>
-<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 3.5 · ${new Date().getFullYear()}</p></div></details>`;
+<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 4.0 · ${new Date().getFullYear()}</p></div></details>`;
 
 
 /* ================= PERGUNTE AO CLAUDE ================= */
@@ -1424,6 +1548,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-lv]");if(!
 /* ================= PÁGINAS / NAVEGAÇÃO ================= */
 const IC={
 renal:'<path d="M15 3c-3 0-6 2.5-6 7 0 2 1 3 1 4s-1 2-1 3.5C9 20 11 21 13 21c3 0 6-4 6-9s-1.5-9-4-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12H5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+drc:'<path d="M4 19V9l4-3 4 3 4-3 4 3v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 19h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
 dose:'<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12.5)" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5l4 6" stroke="currentColor" stroke-width="2"/>',
 ele:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 15h5M12 12.5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
 dial:'<rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h3M13 12h3M8 16h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
@@ -1433,6 +1558,7 @@ const PAGES={
 renal:["Função renal","Renal",()=>`<h2>Taxa de filtração</h2>${calcsHTML({tfg:CALCS.tfg,tfgc:CALCS.tfgc,cg:CALCS.cg})}<h2>Doença renal crônica</h2>${calcsHTML({drc:CALCS.drc})}<h2>Injúria renal aguda</h2>${flowHTML("ira")}${calcsHTML({ira:CALCS.ira,fe:CALCS.fe})}${AEIOU}`,renderFlows],
 dose:["Ajuste de dose","Doses",()=>dosesHTML(),()=>{$("#dm").value=dSt.mode;$("#dt").disabled=dSt.mode!=="tfg";renderDoses()}],
 ele:["Eletrólitos e ácido-base","Distúrbios",()=>`<h2>Ácido-base</h2>${calcsHTML({gaso:CALCS2.gaso,osm:CALCS2.osm})}${flowHTML("acid")}<h2>Sódio</h2>${flowHTML("hn")}${calcsHTML({nac:CALCS2.nac,fwd:CALCS2.fwd})}<h2>Potássio e cálcio</h2>${flowHTML("hk")}${HIPERK}${calcsHTML({ca:CALCS2.ca})}`,renderFlows],
+drc:["DRC ambulatorial","DRC",()=>`<h2>Nefroproteção</h2>${calcsHTML(CALCS4)}<h2>Complicações da DRC</h2>${DRCREF}`],
 dial:["Diálise","Diálise",()=>`<h2>Meus pacientes</h2>${ptsHTML()}<h2>Calculadoras</h2>${calcsHTML(CALCS3)}<h2>Referência</h2>${METAS}`],
 mapa:["Mapa do rim","Mapa",()=>mapaHTML(),mapaInit],
 guia:["Guias","Guias",()=>`<h2>Fluxogramas</h2>${Object.keys(FLOWS).map(flowHTML).join("")}<h2>Consulta</h2>${GUIAS}`,renderFlows]};
