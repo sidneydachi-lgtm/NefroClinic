@@ -295,7 +295,8 @@ nac:{t:"Correção do sódio — Adrogué-Madias",s:"Calcula a prescrição: sor
  const lim=v.meta>0?8:10;if(Math.abs(v.meta)>lim)o+=`<div class="alert">Meta acima do limite seguro: ${v.meta>0?"na hiponatremia, até <b>8 mEq/L em 24 h</b> se alto risco (Na ≤105, etilismo, desnutrição, hipocalemia, cirrose) e 10–12 nos demais":"na hipernatremia crônica, reduzir no máximo <b>~10 mEq/L em 24 h</b>"}.</div>`;
  if(v.sol==="513")o+=`<div class="info">NaCl 3% contínuo é para hiponatremia <b>moderada a grave sintomática</b>. Convulsão ou rebaixamento: usar o <b>bolus de 150 mL em 20 min</b> (fluxograma de hiponatremia), não esta infusão. Pode correr em acesso periférico.</div>`;
  if(v.sol==="154"&&v.meta>0)o+=`<div class="info">SF 0,9% só corrige se a hiponatremia for <b>hipovolêmica</b>. Na SIADH pode piorar o Na — trate com restrição hídrica.</div>`;
- o+=`<div class="warn"><b>Reavaliar:</b> dosar Na ${v.sol==="513"?"a cada 2–4 h":"a cada 4–6 h"}. A fórmula não conta a diurese: se o Na subir mais que o previsto (diurese aquosa), parar a infusão e reavaliar. Somar perdas contínuas na hipernatremia.</div>`;
+ o+=`<div class="warn"><b>Reavaliar:</b> dosar Na ${v.sol==="513"?"a cada 2–4 h":"a cada 4–6 h"}. <b>A fórmula não conta a diurese</b>: se o Na subir mais que o previsto (diurese aquosa), parar a infusão e reavaliar. Somar perdas contínuas na hipernatremia.</div>
+ <p class="note"><b>Limites conhecidos da fórmula.</b> A subida do Na costuma <b>passar do previsto na hiponatremia hipovolêmica</b>: repor volume desliga o estímulo de vasopressina e abre uma diurese aquosa brusca. E a conta assume que meio litro muda o Na pela metade, o que nem sempre se confirma. Ela escolhe o ponto de partida; quem conduz é a dosagem seriada.</p>`;
  return o}},
 };
 const CALCS3={
