@@ -235,23 +235,29 @@ gaso:{t:"Gasometria — interpretação",s:"Distúrbio primário, compensação,
   if(v.hco3<22){p="Acidose metabólica";const e=1.5*v.hco3+8;L.push(`pCO₂ esperada (Winter): ${F(e-2,0)}–${F(e+2,0)} mmHg → ${comp(e,v.pco2,e-2,e+2,["Acidose respiratória associada","Alcalose respiratória associada"])}`);if(v.pco2>45)p="Acidose mista (metabólica + respiratória)"}
   else if(v.pco2>45){p="Acidose respiratória";const d=(v.pco2-40)/10,e=24+(v.cr==="c"?3.5:1)*d;L.push(`HCO₃ esperado (${v.cr==="c"?"crônica":"aguda"}): ~${F(e,0)} mEq/L → ${comp(e,v.hco3,e-2,e+2,["Alcalose metabólica associada","Acidose metabólica associada"])}`)}
  }else if(v.ph>7.45){
-  if(v.hco3>26){p="Alcalose metabólica";const e=40+.7*(v.hco3-24);L.push(`pCO₂ esperada: ${F(e-2,0)}–${F(e+2,0)} mmHg → ${comp(e,v.pco2,e-2,e+2,["Acidose respiratória associada","Alcalose respiratória associada"])}`);if(v.pco2<35)p="Alcalose mista (metabólica + respiratória)"}
-  else if(v.pco2<35){p="Alcalose respiratória";const d=(40-v.pco2)/10,e=24-(v.cr==="c"?4:2)*d;L.push(`HCO₃ esperado (${v.cr==="c"?"crônica":"aguda"}): ~${F(e,0)} mEq/L → ${comp(e,v.hco3,e-2,e+2,["Alcalose metabólica associada","Acidose metabólica associada"])}`)}
+  if(v.hco3>26){p="Alcalose metabólica";const e=40+.7*(v.hco3-24);L.push(`pCO₂ esperada: ${F(e-5,0)}–${F(e+5,0)} mmHg → ${comp(e,v.pco2,e-5,e+5,["Acidose respiratória associada","Alcalose respiratória associada"])}`);if(v.pco2<35)p="Alcalose mista (metabólica + respiratória)"}
+  else if(v.pco2<35){p="Alcalose respiratória";const d=(40-v.pco2)/10,cro=v.cr==="c",
+  lo=24-(cro?5:2)*d-2,hi=24-(cro?4:2)*d+2,e=(lo+hi)/2;
+  L.push(`HCO₃ esperado (${cro?"crônica: queda de 4 a 5 por 10 mmHg":"aguda: queda de 2 por 10 mmHg"}): ${F(Math.max(0,lo),0)}–${F(hi,0)} mEq/L → ${comp(e,v.hco3,lo,hi,["Alcalose metabólica associada","Acidose metabólica associada"])}`)}
  }else{p=(v.hco3<22||v.hco3>26||v.pco2<35||v.pco2>45)?"pH normal com parâmetros alterados: provável distúrbio misto":"Gasometria sem distúrbio ácido-base evidente"}
  let ag="";if(ok(v.na,v.cl)){const a=v.na-v.cl-v.hco3,ac=Number.isFinite(v.alb)?a+2.5*(4-v.alb):a;
   ag=`<div class="out">Ânion gap: <b>${F(a,0)}</b>${Number.isFinite(v.alb)?` · corrigido p/ albumina: <b>${F(ac,1)}</b>`:""} ${ac>12?tag("Elevado","rd"):tag("Normal","ok")}`;
-  if(ac>12&&v.hco3<24){const dr=(ac-12)/(24-v.hco3);ag+=`<br>Delta/delta: <b>${F(dr,1)}</b> → ${dr<1?"acidose hiperclorêmica associada":dr>2?"alcalose metabólica associada":"acidose com AG elevado pura"}`}
-  if(ac>12)ag+=`<p class="note">AG elevado — GOLDMARK: glicóis (etileno/propileno), oxoprolina (paracetamol), L-lactato, D-lactato, metanol, aspirina, insuficiência renal, cetoacidose.</p>`;
+  const primMet=/Acidose metabólica|Acidose mista/.test(p);
+  if(ac>12&&v.hco3<24&&primMet){const dr=(ac-12)/(24-v.hco3);ag+=`<br>Delta/delta: <b>${F(dr,1)}</b> → ${dr<1?"acidose hiperclorêmica associada":dr>2?"alcalose metabólica associada":"acidose com AG elevado pura"}`}
+  else if(ac>12&&v.hco3<24)ag+=`<p class="note">Delta/delta não se aplica aqui: ele só interpreta <b>acidose metabólica de ânion gap elevado</b> como distúrbio primário. Com o bicarbonato baixo por compensação de uma alcalose respiratória, a conta dá um resultado sem significado.</p>`
+  if(ac>12)ag+=`<p class="note">Nos analisadores atuais o AG normal costuma ser mais baixo (perto de 3 a 11), então um AG de 12 já pode ser alto para o seu laboratório — confira a faixa de referência local.</p><p class="note">AG elevado — GOLDMARK: glicóis (etileno/propileno), oxoprolina (paracetamol), L-lactato, D-lactato, metanol, aspirina, insuficiência renal, cetoacidose.</p>`;
   else if(v.hco3<22)ag+=`<p class="note">AG normal (hiperclorêmica): diarreia, ATR, expansão com SF, ureterossigmoidostomia. Ânion gap urinário (Na+K−Cl) negativo sugere perda GI; positivo sugere ATR.</p>`;
   ag+="</div>"}
  return`<div class="out"><div class="big" style="font-size:20px">${p}</div>${L.map(x=>`<div>${x}</div>`).join("")}</div>${ag}`}},
 osm:{t:"Gap osmolar",s:"Intoxicação por álcoois tóxicos",f:[["na","Na (mEq/L)"],["gl","Glicose (mg/dL)"],["ur","Ureia (mg/dL)"],["om","Osmolalidade medida (mOsm/kg)"],["et","Etanol (mg/dL, opc.)"]],
  c:v=>{if(!ok(v.na,v.gl,v.ur))return"";const c=2*v.na+v.gl/18+v.ur/6+(Number.isFinite(v.et)?v.et/3.7:0);let h=`<div class="out">Osmolalidade calculada: <b>${F(c,0)}</b> mOsm/kg`;
- if(Number.isFinite(v.om)){const g=v.om-c;h+=`<div class="big">Gap ${F(g,0)}</div>${g>10?tag("Elevado (>10): pensar em metanol, etilenoglicol, isopropanol, manitol","rd"):tag("Normal","ok")}`}return h+`</div><p class="note">Fórmula com ureia (÷6). Com BUN, usar BUN ÷2,8.</p>`}},
+ if(Number.isFinite(v.om)){const g=v.om-c;h+=`<div class="big">Gap ${F(g,0)}</div>${g>10?tag("Elevado (>10): pensar em metanol, etilenoglicol, isopropanol, manitol","rd"):tag("Normal","ok")}`}return h+`</div>
+ <p class="note"><b>Gap normal não afasta intoxicação.</b> A faixa de referência é larga e o basal de cada pessoa é desconhecido: um gap dentro do normal pode esconder metanol ou etilenoglicol, sobretudo se a ingestão foi há horas e o álcool já virou ácido. Se a suspeita clínica é forte, trate e investigue mesmo com gap baixo.</p>
+ <p class="note">Fórmula com ureia (÷6), como os laboratórios brasileiros reportam. Com BUN, usar BUN ÷2,8. O divisor do etanol varia entre as fontes (÷3,7 aqui, por ser o valor empírico; algumas usam ÷4,6, o peso molecular).</p>`}},
 ca:{t:"Cálcio corrigido pela albumina",f:[["ca","Cálcio total (mg/dL)"],["alb","Albumina (g/dL)"]],
  c:v=>{if(!ok(v.ca,v.alb))return"";const c=v.ca+.8*(4-v.alb);return`<div class="out"><div class="big">${F(c,1)} <small>mg/dL</small></div></div><p class="note">Em DRC/diálise a correção é imprecisa: prefira cálcio iônico.</p>`}},
 fwd:{t:"Déficit de água livre (hipernatremia)",f:[["na","Na atual (mEq/L)"],["wt","Peso (kg)"],["age","Idade"],["sex","Sexo","sel",SEX]],
- c:v=>{if(!ok(v.na,v.wt,v.age))return"";const tbw=v.wt*tbwF(v.sex,v.age),d=tbw*(v.na/140-1);return`<div class="out"><div class="big">${F(d,1)} <small>L</small></div>ACT estimada: ${F(tbw,1)} L</div><p class="note">Somar perdas contínuas. Na hipernatremia crônica, reduzir no máximo ~10 mEq/L em 24 h.</p>`}},
+ c:v=>{if(!ok(v.na,v.wt,v.age))return"";const tbw=v.wt*tbwF(v.sex,v.age),d=tbw*(v.na/140-1);return`<div class="out"><div class="big">${F(d,1)} <small>L</small></div>ACT estimada: ${F(tbw,1)} L</div><p class="note">Baixar o Na no máximo <b>8 a 10 mEq/L por 24 h</b> (cerca de 0,5 mEq/L por hora), corrigindo o déficit ao longo de 48 h ou mais na hipernatremia crônica ou grave. A conta dá só o déficit existente: <b>somar as perdas contínuas</b> (urina, insensíveis e, no diabetes insípido central, 10 a 20 L/dia).</p>`}},
 resg:{t:"Subiu rápido demais? — resgate",s:"Quando o Na passou do limite nas 24 h",f:[["ni","Na do início (mEq/L)"],["na","Na agora (mEq/L)"],["h","Horas desde o início"],["wt","Peso (kg)"],["age","Idade"],["sex","Sexo","sel",SEX],["risco","Risco alto de desmielinização","sel",[["n","Não"],["s","Sim"]]]],
  c:v=>{if(!ok(v.ni,v.na,v.wt,v.age))return"";
  const alto=v.risco==="s"||v.ni<=105,lim=alto?8:10,sub=v.na-v.ni,tbw=v.wt*tbwF(v.sex,v.age),hs=ok(v.h)?v.h:null;
@@ -519,6 +525,11 @@ const ALLC={...CALCS,...CALCS2,...CALCS3,...CALCS4,...CALCS5,...CALCS6};
 // Procedencia: so os cartoes escritos ou reconferidos contra a fonte nesta sessao
 // declaram fonte. Os demais ficam marcados como sem conferencia registrada.
 const REV={
+gaso:["Winter (Albert 1967); regras de compensação; AG corrigido pela albumina","dez/2026"],
+ osm:["Smithline & Gardner; divisor empírico do etanol (Purssell)","dez/2026"],
+ ca:["Correção de Payne","dez/2026"],
+ fwd:["Adrogué & Madias, NEJM 2000; frações de água corporal de Watson","dez/2026"],
+ nac:["Adrogué & Madias, NEJM 2000; limites de correção por 24 h","dez/2026"],
  prot:["Sumida et al., Ann Intern Med 2020;173:426-435","dez/2026"],
  drc:["KDIGO 2024 (avaliação e manejo da DRC)","dez/2026"],
  nefro:["KDIGO 2024 (avaliação e manejo da DRC)","dez/2026"],
@@ -540,7 +551,7 @@ const REV={
  cg:["Cockcroft & Gault, Nephron 1976;16:31-41","dez/2026"],
  ira:["KDIGO 2012 (injúria renal aguda)","dez/2026"],
  fe:["Espinel, JAMA 1976; Carvounis, Kidney Int 2002;62:2223-2229","dez/2026"]};
-const SEMREV=["gaso","osm","ca","fwd","nac","ktv","uf","crrt","hiperk","metas","hd","tx","nefnefr","sedi"];
+const SEMREV=["ktv","uf","crrt","hiperk","metas","hd","tx","nefnefr","sedi"];
 function revHTML(k){const r=REV[k];
  if(r)return `<div class="revl"><b>Fonte:</b> ${r[0]}<br><b>Conferido contra a fonte em ${r[1]}.</b></div>`;
  if(SEMREV.indexOf(k)>=0)return `<div class="revl rpend"><b>Sem conferência registrada.</b> Este cartão ainda não passou pela revisão com a fonte na mão. Confira antes de usar para decidir.</div>`;
@@ -966,7 +977,7 @@ const GUIAS=`<details class="card" data-rev="nefnefr"><summary>Síndrome nefrít
 <div class="info"><b>Somam nefrotoxicidade:</b> AINEs, aminoglicosídeos, anfotericina, contraste, vancomicina. <b>Somam mielotoxicidade</b> com micofenolato: valganciclovir, SMX-TMP, alopurinol + azatioprina (contraindicado).</div>
 <h3 style="font-size:15px;margin:12px 0 4px">Profilaxias usuais</h3><ul><li><b>Pneumocistose:</b> SMX-TMP 400/80 mg/dia por 6–12 meses.</li><li><b>CMV:</b> D+/R− → valganciclovir 3–6 meses (ajustar à TFG); R+ → profilaxia 3 meses ou terapia preemptiva por PCR.</li><li><b>Fungos:</b> nistatina oral nos primeiros meses (conforme centro).</li><li>Vacinas: sem vacinas de vírus vivo após o transplante.</li></ul>
 <h3 style="font-size:15px;margin:12px 0 4px">Disfunção do enxerto</h3><ul><li>Pré-renal/toxicidade por inibidor de calcineurina (checar nível), rejeição (celular/anticorpo — DSA), infecção (ITU, BK vírus), obstrução, estenose de artéria renal, recidiva da doença de base.</li><li>Biópsia do enxerto se causa não definida.</li></ul></div></details>
-<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 5.0 · ${new Date().getFullYear()}</p></div></details>`;
+<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 5.1 · ${new Date().getFullYear()}</p></div></details>`;
 
 
 /* ================= PERGUNTE AO CLAUDE ================= */
