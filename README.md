@@ -2,6 +2,10 @@
 
 Nefrologia na prática, no bolso. App web instalável (PWA) que funciona offline.
 
+## Abas
+
+Renal · Doses · Distúrbios · **DRC ambulatorial** · Diálise · Guias (com o Mapa do rim em Estudo).
+
 ## O que tem
 - **Renal:** TFG CKD-EPI 2021 (creatinina e creatinina + cistatina C), Cockcroft-Gault, estadiamento da DRC com o mapa KDIGO e as condutas, estadiamento da IRA, FENa/FEUreia, indicações de diálise de urgência (AEIOU).
 - **Doses:** ajuste de ~40 medicamentos pela TFG/ClCr, hemodiálise, diálise peritoneal e CRRT, com busca e destaque da faixa.

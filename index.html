@@ -29,6 +29,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--pr);border-color
 ul{padding-left:20px;margin:6px 0}li{margin:3px 0}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--ln);padding:6px 5px;text-align:left;vertical-align:top}th{color:var(--mu);font-weight:600;font-size:12px}
 tr.hit td{background:var(--pr2);font-weight:600}
+.estd{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer}
+.estdt{flex:1}.estdt b{display:block;font-size:15px}.estdt small{color:var(--mu);font-size:12.5px}
+.estdc{width:20px;height:20px;color:var(--pr);flex:none}
 .revl{margin-top:10px;padding-top:7px;border-top:1px dashed var(--ln);font-size:11.5px;line-height:1.5;color:var(--mu)}
 .revl.rpend{border-top-color:var(--wa);color:var(--tx);background:var(--wab);margin:10px -12px -10px;padding:8px 12px;border-radius:0 0 12px 12px;border-top-style:solid}
 .pacbar{display:flex;align-items:center;gap:8px;background:var(--c);border:1px solid var(--ln);border-radius:10px;padding:7px 9px;margin-bottom:10px}
@@ -956,7 +959,7 @@ const GUIAS=`<details class="card" data-rev="nefnefr"><summary>Síndrome nefrít
 <div class="info"><b>Somam nefrotoxicidade:</b> AINEs, aminoglicosídeos, anfotericina, contraste, vancomicina. <b>Somam mielotoxicidade</b> com micofenolato: valganciclovir, SMX-TMP, alopurinol + azatioprina (contraindicado).</div>
 <h3 style="font-size:15px;margin:12px 0 4px">Profilaxias usuais</h3><ul><li><b>Pneumocistose:</b> SMX-TMP 400/80 mg/dia por 6–12 meses.</li><li><b>CMV:</b> D+/R− → valganciclovir 3–6 meses (ajustar à TFG); R+ → profilaxia 3 meses ou terapia preemptiva por PCR.</li><li><b>Fungos:</b> nistatina oral nos primeiros meses (conforme centro).</li><li>Vacinas: sem vacinas de vírus vivo após o transplante.</li></ul>
 <h3 style="font-size:15px;margin:12px 0 4px">Disfunção do enxerto</h3><ul><li>Pré-renal/toxicidade por inibidor de calcineurina (checar nível), rejeição (celular/anticorpo — DSA), infecção (ITU, BK vírus), obstrução, estenose de artéria renal, recidiva da doença de base.</li><li>Biópsia do enxerto se causa não definida.</li></ul></div></details>
-<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 4.7 · ${new Date().getFullYear()}</p></div></details>`;
+<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 5.0 · ${new Date().getFullYear()}</p></div></details>`;
 
 
 /* ================= PERGUNTE AO CLAUDE ================= */
@@ -1830,6 +1833,11 @@ const PROTO=`
 </table>
 </div></details>`;
 
+function irEstudo(){const v=cur,l=mapLv,a=SM.aba;navPush(()=>{mapLv=l;SM.aba=a;go(v)});go("mapa")}
+const ESTUDO=`<div class="card estd" onclick="irEstudo()">
+ <div class="estdt"><b>Mapa do rim e simulador</b><small>Para estudar, não para prescrever</small></div>
+ <svg viewBox="0 0 24 24" class="estdc"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+ <p class="note">Imagem por imagem até o néfron, canais por segmento, onde age cada medicamento e o mecanismo animado. Mais o simulador de sódio em 24 h, progressão em anos e glomerulopatias. Saiu da barra de baixo para o app ficar focado no que se usa à beira do leito — não se perdeu nada.</p>`;
 const PAGES={
 renal:["Função renal","Renal",()=>`<h2>Taxa de filtração</h2>${calcsHTML({tfg:CALCS.tfg,tfgc:CALCS.tfgc,cg:CALCS.cg})}<h2>Doença renal crônica</h2>${calcsHTML({prot:CALCS.prot,drc:CALCS.drc})}<h2>Injúria renal aguda</h2>${flowHTML("ira")}${calcsHTML({ira:CALCS.ira,fe:CALCS.fe})}${AEIOU}`,renderFlows],
 dose:["Ajuste de dose","Doses",()=>calcsHTML(CALCS6)+dosesHTML(),()=>{$("#dm").value=dSt.mode;
@@ -1839,10 +1847,11 @@ ele:["Eletrólitos e ácido-base","Distúrbios",()=>`<h2>Ácido-base</h2>${calcs
 drc:["DRC ambulatorial","DRC",()=>`<h2>Nefroproteção</h2>${calcsHTML(CALCS4)}<h2>Complicações da DRC</h2>${DRCREF}`],
 dial:["Diálise","Diálise",()=>`<h2>Meus pacientes</h2>${ptsHTML()}<h2>Calculadoras</h2>${calcsHTML(CALCS3)}<h2>Diálise peritoneal</h2>${calcsHTML(CALCS5)}${PERITREF}<h2>Referência</h2>${METAS}`],
 mapa:["Mapa do rim","Mapa",()=>mapaHTML(),mapaInit],
-guia:["Guias","Guias",()=>`<h2>Fluxogramas</h2>${Object.keys(FLOWS).map(flowHTML).join("")}<h2>Protocolos de parecer</h2>${PROTO}<h2>Consulta</h2>${GUIAS}`,renderFlows]};
+guia:["Guias","Guias",()=>`<h2>Fluxogramas</h2>${Object.keys(FLOWS).map(flowHTML).join("")}<h2>Protocolos de parecer</h2>${PROTO}<h2>Consulta</h2>${GUIAS}<h2>Estudo</h2>${ESTUDO}`,renderFlows]};
 let cur="renal";
-function go(p,keep){const y=keep?scrollY:0;cur=p;const P=PAGES[p];$("#sub").textContent=P[0];$("#app").innerHTML=`<div id="pacbar">${pacHTML()}</div>`+P[2]();revPaint();P[3]&&P[3]();document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));scrollTo(0,y);try{localStorage.setItem(KEY+"_tab",p)}catch(e){}}
-$("#nav").innerHTML=Object.entries(PAGES).map(([k,v])=>`<button data-p="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${v[1]}</button>`).join("");
+function go(p,keep){const y=keep?scrollY:0;cur=p;const P=PAGES[p];$("#sub").textContent=P[0];$("#app").innerHTML=`<div id="pacbar">${pacHTML()}</div>`+P[2]();revPaint();P[3]&&P[3]();document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p||(p==="mapa"&&b.dataset.p==="guia")));scrollTo(0,y);try{localStorage.setItem(KEY+"_tab",p)}catch(e){}}
+const NAVOK=["renal","dose","ele","drc","dial","guia"];
+$("#nav").innerHTML=NAVOK.map(k=>`<button data-p="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${PAGES[k][1]}</button>`).join("");
 $("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const p=b.dataset.p;
  if(p!==cur){const v=cur,l=mapLv,a=SM.aba;navPush(()=>{mapLv=l;SM.aba=a;go(v)})}go(p)});
 let t0;try{t0=localStorage.getItem(KEY+"_tab")}catch(e){}go(PAGES[t0]?t0:"renal");
