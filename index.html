@@ -212,6 +212,7 @@ fe:{t:"FENa e FEUreia",s:"Pré-renal × necrose tubular",f:[["pna","Na plasmáti
  if(ok(v.pu,v.uu)){const fu=v.uu*v.pcr/(v.pu*v.ucr)*100;h+=`<div class="big" style="margin-top:6px">FEUreia ${F(fu,1)}%</div>${fu<35?tag("Sugere pré-renal","wa"):fu>50?tag("Sugere NTA","rd"):tag("Indeterminado")}`}
  return h+`</div><p class="note">FENa perde valor com diurético (prefira FEUreia), DRC, contraste, mioglobinúria e sepse precoce.</p>`}},
 };
+const LIMNOTA=`<p class="note">Limites por 24 h: <b>8 mEq/L</b> em quem tem risco alto de desmielinização osmótica (Na inicial ≤105, etilismo, desnutrição, hipocalemia, cirrose, hepatopatia avançada, pós-transplante hepático) e <b>10 mEq/L</b> nos demais. Hipercorreção é emergência: o dano aparece dias depois, quando não há mais o que desfazer.</p>`;
 const CALCS2={
 gaso:{t:"Gasometria — interpretação",s:"Distúrbio primário, compensação, ânion gap e delta",f:[["ph","pH"],["pco2","pCO₂ (mmHg)"],["hco3","HCO₃ (mEq/L)"],["na","Na (mEq/L)"],["cl","Cl (mEq/L)"],["alb","Albumina (g/dL, opc.)"],["cr","Evolução respiratória","sel",[["a","Aguda"],["c","Crônica"]]]],
  c:v=>{if(!ok(v.ph,v.pco2,v.hco3))return"";const L=[];let p="";
@@ -237,6 +238,30 @@ ca:{t:"Cálcio corrigido pela albumina",f:[["ca","Cálcio total (mg/dL)"],["alb"
  c:v=>{if(!ok(v.ca,v.alb))return"";const c=v.ca+.8*(4-v.alb);return`<div class="out"><div class="big">${F(c,1)} <small>mg/dL</small></div></div><p class="note">Em DRC/diálise a correção é imprecisa: prefira cálcio iônico.</p>`}},
 fwd:{t:"Déficit de água livre (hipernatremia)",f:[["na","Na atual (mEq/L)"],["wt","Peso (kg)"],["age","Idade"],["sex","Sexo","sel",SEX]],
  c:v=>{if(!ok(v.na,v.wt,v.age))return"";const tbw=v.wt*tbwF(v.sex,v.age),d=tbw*(v.na/140-1);return`<div class="out"><div class="big">${F(d,1)} <small>L</small></div>ACT estimada: ${F(tbw,1)} L</div><p class="note">Somar perdas contínuas. Na hipernatremia crônica, reduzir no máximo ~10 mEq/L em 24 h.</p>`}},
+resg:{t:"Subiu rápido demais? — resgate",s:"Quando o Na passou do limite nas 24 h",f:[["ni","Na do início (mEq/L)"],["na","Na agora (mEq/L)"],["h","Horas desde o início"],["wt","Peso (kg)"],["age","Idade"],["sex","Sexo","sel",SEX],["risco","Risco alto de desmielinização","sel",[["n","Não"],["s","Sim"]]]],
+ c:v=>{if(!ok(v.ni,v.na,v.wt,v.age))return"";
+ const alto=v.risco==="s"||v.ni<=105,lim=alto?8:10,sub=v.na-v.ni,tbw=v.wt*tbwF(v.sex,v.age),hs=ok(v.h)?v.h:null;
+ let h=`<div class="out"><div class="big">Subiu ${F(sub,1)} mEq/L${hs?" em "+F(hs,0)+" h":""}</div>`;
+ h+=`<div>${tag("Limite de 24 h: "+lim+" mEq/L",alto?"rd":"wa")}${alto?tag("Risco alto","rd"):""}</div>`;
+ if(sub<=lim){
+  const falta=lim-sub;
+  h+=`</div><div class="alert ok">Ainda dentro do limite. Resta margem de <b>${F(falta,1)} mEq/L</b> até completar 24 h do início.
+   ${hs&&hs<24?`No ritmo atual (${F(sub/hs,2)} mEq/L por hora), essa margem acaba em cerca de <b>${F(falta/(sub/hs),1)} h</b>.`:""}
+   Se a subida estiver acelerando (diurese aquosa), reduza ou pare a infusão e redosar o Na em 2 h.</div>`;
+  return h+LIMNOTA}
+ // passou do limite
+ const alvo=v.ni+lim,baixar=v.na-alvo,litros=baixar*(tbw+1)/v.na,ml=litros*1000,vel=3*v.wt;
+ return h+`</div><div class="alert"><b>Passou do limite.</b> O Na precisa voltar para perto de <b>${F(alvo,0)} mEq/L</b> — ou seja, baixar <b>${F(baixar,1)} mEq/L</b>.</div>
+ <div class="rx"><div class="rxh">RESGATE</div>
+ <div class="rxl"><b>SG 5% ${F(ml,0)} mL IV</b></div>
+ <div>Em bomba, cerca de <b>${F(vel,0)} mL/h</b> (3 mL/kg/h) — perto de ${F(ml/vel,1)} h de infusão.</div>
+ <div class="rxl" style="margin-top:8px"><b>Desmopressina 2–4 µg IV ou SC</b></div>
+ <div>Repetir a cada 6–8 h enquanto durar o resgate. Ela trava a diurese aquosa, que é o que faz o Na disparar.</div></div>
+ <ul class="lst"><li><b>Parar agora</b> qualquer solução hipertônica ou salina que ainda esteja correndo.</li>
+ <li>Dosar o Na a cada <b>2 h</b> durante o resgate.</li>
+ <li>Reavaliar o neurológico: resgate precoce já reverteu manifestações iniciais em relatos.</li>
+ <li>Procurar o que causou a subida: diurese aquosa após repor volume, corrigir hipocalemia, suspender desmopressina ou tiazídico, cortisol ou tiroide repostos.</li></ul>
+ <p class="note">Volume calculado pela Adrogué-Madias com soro sem sódio: cada litro de SG 5% baixa o Na em ${F(v.na/(tbw+1),1)} mEq/L neste paciente (água corporal estimada ${F(tbw,1)} L). A conta não prevê a diurese: é a desmopressina que torna o cálculo previsível.</p>`+LIMNOTA}},
 nac:{t:"Correção do sódio — Adrogué-Madias",s:"Calcula a prescrição: soro, volume e velocidade",f:[["na","Na atual (mEq/L)"],["wt","Peso (kg)"],["age","Idade"],["sex","Sexo","sel",SEX],["sol","Solução","sel",[["513","NaCl 3% (513)"],["154","SF 0,9% (154)"],["130|4","Ringer lactato (130 + K 4)"],["77","NaCl 0,45% (77)"],["0","SG 5% (0)"]]],["meta","Quanto quer mudar o Na (mEq/L; negativo para baixar)"],["h","Em quantas horas (padrão 24)"]],
  c:v=>{if(!ok(v.na,v.wt,v.age))return"";const SN={"513":"NaCl 3%","154":"SF 0,9%","130|4":"Ringer lactato","77":"NaCl 0,45%","0":"SG 5%"},nome=SN[v.sol];
  const tbw=v.wt*tbwF(v.sex,v.age),[sn,sk]=String(v.sol).split("|").map(Number),inf=sn+(sk||0),d=(inf-v.na)/(tbw+1),h=Number.isFinite(v.h)&&v.h>0?v.h:24;
@@ -754,7 +779,7 @@ const GUIAS=`<details class="card"><summary>Síndrome nefrítica × nefrótica<s
 <div class="info"><b>Somam nefrotoxicidade:</b> AINEs, aminoglicosídeos, anfotericina, contraste, vancomicina. <b>Somam mielotoxicidade</b> com micofenolato: valganciclovir, SMX-TMP, alopurinol + azatioprina (contraindicado).</div>
 <h3 style="font-size:15px;margin:12px 0 4px">Profilaxias usuais</h3><ul><li><b>Pneumocistose:</b> SMX-TMP 400/80 mg/dia por 6–12 meses.</li><li><b>CMV:</b> D+/R− → valganciclovir 3–6 meses (ajustar à TFG); R+ → profilaxia 3 meses ou terapia preemptiva por PCR.</li><li><b>Fungos:</b> nistatina oral nos primeiros meses (conforme centro).</li><li>Vacinas: sem vacinas de vírus vivo após o transplante.</li></ul>
 <h3 style="font-size:15px;margin:12px 0 4px">Disfunção do enxerto</h3><ul><li>Pré-renal/toxicidade por inibidor de calcineurina (checar nível), rejeição (celular/anticorpo — DSA), infecção (ITU, BK vírus), obstrução, estenose de artéria renal, recidiva da doença de base.</li><li>Biópsia do enxerto se causa não definida.</li></ul></div></details>
-<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 4.1 · ${new Date().getFullYear()}</p></div></details>`;
+<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 4.2 · ${new Date().getFullYear()}</p></div></details>`;
 
 
 /* ================= PERGUNTE AO CLAUDE ================= */
@@ -1574,7 +1599,7 @@ guia:'<path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z" fill="none" stroke="cu
 const PAGES={
 renal:["Função renal","Renal",()=>`<h2>Taxa de filtração</h2>${calcsHTML({tfg:CALCS.tfg,tfgc:CALCS.tfgc,cg:CALCS.cg})}<h2>Doença renal crônica</h2>${calcsHTML({prot:CALCS.prot,drc:CALCS.drc})}<h2>Injúria renal aguda</h2>${flowHTML("ira")}${calcsHTML({ira:CALCS.ira,fe:CALCS.fe})}${AEIOU}`,renderFlows],
 dose:["Ajuste de dose","Doses",()=>dosesHTML(),()=>{$("#dm").value=dSt.mode;$("#dt").disabled=dSt.mode!=="tfg";renderDoses()}],
-ele:["Eletrólitos e ácido-base","Distúrbios",()=>`<h2>Ácido-base</h2>${calcsHTML({gaso:CALCS2.gaso,osm:CALCS2.osm})}${flowHTML("acid")}<h2>Sódio</h2>${flowHTML("hn")}${calcsHTML({nac:CALCS2.nac,fwd:CALCS2.fwd})}<h2>Potássio e cálcio</h2>${flowHTML("hk")}${HIPERK}${calcsHTML({ca:CALCS2.ca})}`,renderFlows],
+ele:["Eletrólitos e ácido-base","Distúrbios",()=>`<h2>Ácido-base</h2>${calcsHTML({gaso:CALCS2.gaso,osm:CALCS2.osm})}${flowHTML("acid")}<h2>Sódio</h2>${flowHTML("hn")}${calcsHTML({nac:CALCS2.nac,resg:CALCS2.resg,fwd:CALCS2.fwd})}<h2>Potássio e cálcio</h2>${flowHTML("hk")}${HIPERK}${calcsHTML({ca:CALCS2.ca})}`,renderFlows],
 drc:["DRC ambulatorial","DRC",()=>`<h2>Nefroproteção</h2>${calcsHTML(CALCS4)}<h2>Complicações da DRC</h2>${DRCREF}`],
 dial:["Diálise","Diálise",()=>`<h2>Meus pacientes</h2>${ptsHTML()}<h2>Calculadoras</h2>${calcsHTML(CALCS3)}<h2>Referência</h2>${METAS}`],
 mapa:["Mapa do rim","Mapa",()=>mapaHTML(),mapaInit],
