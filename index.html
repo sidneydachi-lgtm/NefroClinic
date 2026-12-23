@@ -456,7 +456,49 @@ const PERITREF=`<details class="card"><summary>Peritonite em DP — diagnóstico
 <p class="note">ISPD 2022 (prevenção e tratamento da peritonite).</p>
 </div></details>`;
 
-const ALLC={...CALCS,...CALCS2,...CALCS3,...CALCS4,...CALCS5};
+const CALCS6={
+niv:{t:"Dose de partida guiada por nível",s:"Vancomicina e aminoglicosídeo — por onde começar",f:[["dr","Fármaco","sel",[["v","Vancomicina"],["g","Gentamicina ou tobramicina"],["a","Amicacina"]]],["wt","Peso (kg)"],["cl","TFG ou ClCr (mL/min)"],["gr","Infecção","sel",[["c","Habitual"],["g","Grave, SNC ou endocardite"]]]],
+ c:v=>{if(!ok(v.wt,v.cl))return"";
+ const r=x=>Math.round(x/250)*250, R=x=>Math.round(x/10)*10;
+ if(v.dr==="v"){
+  const grave=v.gr==="g",la=grave?25:20,lb=grave?30:25,ma=grave?20:15,mb=20;
+  const atq=Math.min(3000,r(v.wt*la)),atq2=Math.min(3000,r(v.wt*lb));
+  const mn=Math.min(2000,r(v.wt*ma)),mx=Math.min(2000,r(v.wt*mb));
+  let iv,alerta="";
+  if(v.cl>=90)iv="8/8 h a 12/12 h";
+  else if(v.cl>=50)iv="12/12 h";
+  else if(v.cl>=30)iv="24/24 h";
+  else if(v.cl>=20)iv="24/24 h a 48/48 h";
+  else{iv="dose única agora e <b>próxima dose pelo nível</b>";alerta="Com ClCr abaixo de 20 não se arbitra intervalo fixo: dá-se a dose e repete-se quando o nível permitir."}
+  return `<div class="rx"><div class="rxh">POR ONDE COMEÇAR</div>
+  <div class="rxl"><b>Ataque: ${F(atq,0)}${atq2!==atq?"–"+F(atq2,0):""} mg IV</b> (${la}–${lb} mg/kg, peso real)</div>
+  <div>Correr em pelo menos 1 h; acima de 1 g, 1 h para cada grama.</div>
+  <div class="rxl" style="margin-top:8px"><b>Manutenção: ${F(mn,0)}${mx!==mn?"–"+F(mx,0):""} mg ${iv}</b></div>
+  <div>Começar a manutenção um intervalo depois do ataque.</div></div>
+  <div class="alert"><b>Não reduza a dose de ataque</b> por causa do rim — ela depende do volume de distribuição, não do clearance. O que se ajusta é o <b>intervalo</b>.</div>
+  ${alerta?`<p class="note">${alerta}</p>`:""}
+  <table><tr><th>Monitorização</th><th></th></tr>
+  <tr><td>Alvo</td><td><b>AUC₂₄/CIM de 400 a 600</b> (assumindo CIM 1). O vale isolado de 15–20 ficou para trás nas infecções graves.</td></tr>
+  <tr><td>Quando colher</td><td>Em função renal estável, antes da 4ª ou 5ª dose. Com função instável, IRA ou ClCr abaixo de 30, colher antes — nível aleatório já orienta.</td></tr>
+  <tr><td>Risco de IRA</td><td>Sobe com AUC acima de 600, uso prolongado e associação com piperacilina-tazobactam.</td></tr></table>
+  <p class="note">Consenso ASHP/IDSA/PIDS/SIDP 2020. Isto é o ponto de partida enquanto o nível não sai — não substitui o cálculo com os níveis do paciente. Em hemodiálise, DP ou CRRT, veja a tabela de doses.</p>`}
+ // aminoglicosideo
+ const ami=v.dr==="a",dose=ami?R(v.wt*15):R(v.wt*5),dose2=ami?R(v.wt*15):R(v.wt*7);
+ if(v.cl<20)return `<div class="alert"><b>Com ClCr abaixo de 20, não use intervalo estendido.</b> Se o aminoglicosídeo for mesmo necessário, use esquema tradicional, com dose menor e <b>cada dose guiada pelo nível</b>, e procure uma alternativa menos nefrotóxica.</div>
+  <p class="note">Também não são candidatos ao intervalo estendido: ascite ou cirrose, grandes queimados, gestantes e dose de sinergismo em endocardite (gentamicina 1 mg/kg 8/8 h, com alvo de pico 3–4 e vale abaixo de 1).</p>`;
+ const iv=v.cl>=60?"24/24 h":v.cl>=40?"36/36 h":"48/48 h";
+ return `<div class="rx"><div class="rxh">INTERVALO ESTENDIDO</div>
+ <div class="rxl"><b>${ami?"Amicacina":"Gentamicina ou tobramicina"} ${F(dose,0)}${dose2!==dose?"–"+F(dose2,0):""} mg IV ${iv}</b></div>
+ <div>${ami?"15 mg/kg":"5–7 mg/kg"}, infundidos em 30–60 min. Peso real; no obeso, peso ajustado.</div></div>
+ <table><tr><th>Monitorização</th><th></th></tr>
+ <tr><td>Como</td><td>Um nível aleatório <b>6 a 14 h</b> após o início da infusão, plotado no nomograma do serviço. Pico de rotina não é necessário.</td></tr>
+ <tr><td>Vale</td><td>Precisa ficar <b>indetectável</b> — é o intervalo sem droga que protege rim e orelha.</td></tr>
+ <tr><td>Reavaliar</td><td>A cada mudança de função renal, e semanalmente se tudo estável.</td></tr>
+ <tr><td>Duração</td><td>Evitar cursos prolongados. Descalonar assim que a cultura permitir.</td></tr></table>
+ <p class="note">Intervalo pela faixa de clearance: acima de 60 → 24 h; 40 a 59 → 36 h; 20 a 39 → 48 h. Ponto de partida: o ajuste fino é pelo nível.</p>`}},
+};
+
+const ALLC={...CALCS,...CALCS2,...CALCS3,...CALCS4,...CALCS5,...CALCS6};
 document.addEventListener("input",e=>{const d=e.target.closest(".calc");if(!d)return;const c=ALLC[d.dataset.id],v={};d.querySelectorAll("[data-k]").forEach(x=>{v[x.dataset.k]=x.tagName==="SELECT"?x.value:N(x.value)});d.querySelector(".res").innerHTML=c.c(v)||""});
 document.addEventListener("change",e=>{if(e.target.closest(".calc"))e.target.dispatchEvent(new Event("input",{bubbles:true}))});
 
@@ -464,8 +506,8 @@ document.addEventListener("change",e=>{if(e.target.closest(".calc"))e.target.dis
 const D=[
 ["Aciclovir IV","Antiviral",[[50,1e3,"5–10 mg/kg 8/8h"],[25,50,"5–10 mg/kg 12/12h"],[10,25,"5–10 mg/kg 24/24h"],[0,10,"2,5–5 mg/kg 24/24h"]],"2,5–5 mg/kg 24/24h, após a HD","2,5–5 mg/kg 24/24h","5–10 mg/kg 12–24h","Hidratar bem: cristalúria e neurotoxicidade."],
 ["Oseltamivir","Antiviral",[[60,1e3,"75 mg 12/12h"],[30,60,"30 mg 12/12h"],[10,30,"30 mg 24/24h"],[0,10,"Não recomendado (fora de diálise)"]],"30 mg na hora + 30 mg após cada HD (máx. 5 dias)","Tratamento: 30 mg em dose única, após uma troca","75 mg 24/24h","Tratamento por 5 dias. Profilaxia: metade da frequência."],
-["Amicacina","Aminoglicosídeo",[[60,1e3,"15 mg/kg 24/24h"],[40,60,"15 mg/kg 36/36h"],[20,40,"15 mg/kg 48/48h"],[0,20,"Ataque 15 mg/kg; redoses guiadas por nível"]],"5–7,5 mg/kg após cada HD, guiar por nível pré-HD","","7,5 mg/kg 24–48h, guiar por nível","Nefro e ototóxica: evitar quando houver alternativa."],
-["Gentamicina","Aminoglicosídeo",[[60,1e3,"5–7 mg/kg 24/24h"],[40,60,"5–7 mg/kg 36/36h"],[20,40,"5–7 mg/kg 48/48h"],[0,20,"Ataque 2–3 mg/kg; redoses guiadas por nível"]],"1,5–2 mg/kg após cada HD, guiar por nível","","2–2,5 mg/kg 24–48h, guiar por nível","Nefro e ototóxica."],
+["Amicacina","Aminoglicosídeo",[[60,1e3,"15 mg/kg 24/24h"],[40,60,"15 mg/kg 36/36h"],[20,40,"15 mg/kg 48/48h"],[0,20,"Ataque 15 mg/kg; redoses guiadas por nível"]],"5–7,5 mg/kg após cada HD, guiar por nível pré-HD","","7,5 mg/kg 24–48h, guiar por nível","Nefro e ototóxica: evitar quando houver alternativa. Intervalo estendido e monitorização: calculadora no topo desta aba."],
+["Gentamicina","Aminoglicosídeo",[[60,1e3,"5–7 mg/kg 24/24h"],[40,60,"5–7 mg/kg 36/36h"],[20,40,"5–7 mg/kg 48/48h"],[0,20,"Ataque 2–3 mg/kg; redoses guiadas por nível"]],"1,5–2 mg/kg após cada HD, guiar por nível","","2–2,5 mg/kg 24–48h, guiar por nível","Nefro e ototóxica. Intervalo estendido e monitorização: calculadora no topo desta aba."],
 ["Amoxicilina","Betalactâmico",[[30,1e3,"500 mg 8/8h ou 875 mg 12/12h"],[10,30,"250–500 mg 12/12h"],[0,10,"250–500 mg 24/24h"]],"250–500 mg 24/24h, dose após a HD","250–500 mg 24/24h","",""],
 ["Amoxicilina-clavulanato","Betalactâmico",[[30,1e3,"500/125 mg 8/8h ou 875/125 mg 12/12h"],[10,30,"500/125 mg 12/12h (não usar 875)"],[0,10,"500/125 mg 24/24h"]],"500/125 mg 24/24h + dose extra após a HD","500/125 mg 24/24h","",""],
 ["Ampicilina-sulbactam","Betalactâmico",[[30,1e3,"1,5–3 g 6/6h"],[15,30,"1,5–3 g 12/12h"],[0,15,"1,5–3 g 24/24h"]],"1,5–3 g 24/24h, após a HD","1,5–3 g 24/24h","3 g 8/8–12/12h",""],
@@ -476,7 +518,7 @@ const D=[
 ["Piperacilina-tazobactam","Betalactâmico",[[40,1e3,"4,5 g 6/6h (ou 4,5 g 8/8h em infusão estendida)"],[20,40,"3,375 g 6/6h (ou 4,5 g 8/8h)"],[0,20,"2,25 g 6/6h (ou 4,5 g 12/12h)"]],"2,25 g 8/8–12/12h + 0,75 g após cada HD","2,25 g 8/8h","3,375–4,5 g 8/8h","Associação com vancomicina aumenta risco de lesão renal."],
 ["Ciprofloxacino VO","Quinolona",[[50,1e3,"500–750 mg 12/12h"],[30,50,"250–500 mg 12/12h"],[0,30,"250–500 mg 18/18–24/24h"]],"250–500 mg 24/24h, após a HD","250–500 mg 24/24h","IV 400 mg 12/12–24/24h","IV: ClCr <30 → 200–400 mg 18/18–24/24h."],
 ["Levofloxacino","Quinolona",[[50,1e3,"750 mg 24/24h"],[20,50,"750 mg 48/48h"],[0,20,"750 mg de ataque, depois 500 mg 48/48h"]],"750 mg de ataque, depois 500 mg 48/48h","750 mg, depois 500 mg 48/48h","750 mg, depois 500 mg 24/24h",""],
-["Vancomicina","Glicopeptídeo",[[0,1e3,"Ataque 20–35 mg/kg; manutenção guiada por AUC (400–600) ou vale"]],"Ataque 20–25 mg/kg; 500–1.000 mg após cada HD, guiado por nível pré-HD","Ataque 20–25 mg/kg; redose por nível","Ataque 20–25 mg/kg; 1 g 12/12–24/24h, guiar por nível","Monitorar creatinina; evitar associar outros nefrotóxicos."],
+["Vancomicina","Glicopeptídeo",[[0,1e3,"Ataque 20–35 mg/kg; manutenção guiada por AUC (400–600) ou vale"]],"Ataque 20–25 mg/kg; 500–1.000 mg após cada HD, guiado por nível pré-HD","Ataque 20–25 mg/kg; redose por nível","Ataque 20–25 mg/kg; 1 g 12/12–24/24h, guiar por nível","Monitorar creatinina; evitar associar outros nefrotóxicos. Para a dose de partida pela TFG, use a calculadora no topo desta aba."],
 ["Sulfametoxazol-trimetoprima","Outros antimicrobianos",[[30,1e3,"Dose habitual"],[15,30,"50% da dose"],[0,15,"Evitar (se indispensável: 50% com monitorização)"]],"50% da dose, após a HD","Evitar","Dose plena com monitorização","Eleva a creatinina sem queda real da TFG (bloqueia secreção tubular) e causa hipercalemia."],
 ["Nitrofurantoína","Outros antimicrobianos",[[60,1e3,"Dose habitual"],[30,60,"Curso curto aceitável (Beers); alguns serviços evitam abaixo de 50"],[0,30,"Evitar"]],"Evitar","Evitar","","Ineficaz e tóxica com TFG baixa."],
 ["Polimixina B","Outros antimicrobianos",[[0,1e3,"Sem ajuste renal: ataque 2–2,5 mg/kg; 1,25–1,5 mg/kg 12/12h"]],"Sem ajuste","Sem ajuste","Sem ajuste","Nefrotóxica; diferente da colistina, que exige ajuste."],
@@ -827,7 +869,7 @@ const GUIAS=`<details class="card"><summary>Síndrome nefrítica × nefrótica<s
 <div class="info"><b>Somam nefrotoxicidade:</b> AINEs, aminoglicosídeos, anfotericina, contraste, vancomicina. <b>Somam mielotoxicidade</b> com micofenolato: valganciclovir, SMX-TMP, alopurinol + azatioprina (contraindicado).</div>
 <h3 style="font-size:15px;margin:12px 0 4px">Profilaxias usuais</h3><ul><li><b>Pneumocistose:</b> SMX-TMP 400/80 mg/dia por 6–12 meses.</li><li><b>CMV:</b> D+/R− → valganciclovir 3–6 meses (ajustar à TFG); R+ → profilaxia 3 meses ou terapia preemptiva por PCR.</li><li><b>Fungos:</b> nistatina oral nos primeiros meses (conforme centro).</li><li>Vacinas: sem vacinas de vírus vivo após o transplante.</li></ul>
 <h3 style="font-size:15px;margin:12px 0 4px">Disfunção do enxerto</h3><ul><li>Pré-renal/toxicidade por inibidor de calcineurina (checar nível), rejeição (celular/anticorpo — DSA), infecção (ITU, BK vírus), obstrução, estenose de artéria renal, recidiva da doença de base.</li><li>Biópsia do enxerto se causa não definida.</li></ul></div></details>
-<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 4.4 · ${new Date().getFullYear()}</p></div></details>`;
+<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 4.5 · ${new Date().getFullYear()}</p></div></details>`;
 
 
 /* ================= PERGUNTE AO CLAUDE ================= */
@@ -1703,7 +1745,7 @@ const PROTO=`
 
 const PAGES={
 renal:["Função renal","Renal",()=>`<h2>Taxa de filtração</h2>${calcsHTML({tfg:CALCS.tfg,tfgc:CALCS.tfgc,cg:CALCS.cg})}<h2>Doença renal crônica</h2>${calcsHTML({prot:CALCS.prot,drc:CALCS.drc})}<h2>Injúria renal aguda</h2>${flowHTML("ira")}${calcsHTML({ira:CALCS.ira,fe:CALCS.fe})}${AEIOU}`,renderFlows],
-dose:["Ajuste de dose","Doses",()=>dosesHTML(),()=>{$("#dm").value=dSt.mode;$("#dt").disabled=dSt.mode!=="tfg";renderDoses()}],
+dose:["Ajuste de dose","Doses",()=>calcsHTML(CALCS6)+dosesHTML(),()=>{$("#dm").value=dSt.mode;$("#dt").disabled=dSt.mode!=="tfg";renderDoses()}],
 ele:["Eletrólitos e ácido-base","Distúrbios",()=>`<h2>Ácido-base</h2>${calcsHTML({gaso:CALCS2.gaso,osm:CALCS2.osm})}${flowHTML("acid")}<h2>Sódio</h2>${flowHTML("hn")}${calcsHTML({nac:CALCS2.nac,resg:CALCS2.resg,fwd:CALCS2.fwd})}<h2>Potássio e cálcio</h2>${flowHTML("hk")}${HIPERK}${calcsHTML({ca:CALCS2.ca})}`,renderFlows],
 drc:["DRC ambulatorial","DRC",()=>`<h2>Nefroproteção</h2>${calcsHTML(CALCS4)}<h2>Complicações da DRC</h2>${DRCREF}`],
 dial:["Diálise","Diálise",()=>`<h2>Meus pacientes</h2>${ptsHTML()}<h2>Calculadoras</h2>${calcsHTML(CALCS3)}<h2>Diálise peritoneal</h2>${calcsHTML(CALCS5)}${PERITREF}<h2>Referência</h2>${METAS}`],
