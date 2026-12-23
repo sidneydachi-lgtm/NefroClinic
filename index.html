@@ -29,6 +29,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--pr);border-color
 ul{padding-left:20px;margin:6px 0}li{margin:3px 0}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--ln);padding:6px 5px;text-align:left;vertical-align:top}th{color:var(--mu);font-weight:600;font-size:12px}
 tr.hit td{background:var(--pr2);font-weight:600}
+.pacbar{display:flex;align-items:center;gap:8px;background:var(--c);border:1px solid var(--ln);border-radius:10px;padding:7px 9px;margin-bottom:10px}
+.pacbar.vazio{display:block;color:var(--mu);font-size:12px;line-height:1.45;border-style:dashed}
+.pchips{display:flex;flex-wrap:wrap;gap:5px;flex:1}
+.pchip{background:var(--in);border:1px solid var(--ln);border-radius:20px;padding:2px 9px;font-size:12px;white-space:nowrap}
+.plimpa{background:none;border:0;color:var(--pr);font:600 12px system-ui;padding:3px 2px;cursor:pointer}
 .pilares{display:flex;flex-direction:column;gap:8px}
 .pilar{border-left:4px solid var(--mu);background:var(--c);border:1px solid var(--ln);border-left-width:4px;border-radius:8px;padding:9px 11px;font-size:14px}
 .pilar b{display:block;font-size:14px;margin-bottom:3px}
@@ -293,8 +298,12 @@ crrt:{t:"Dose de CRRT",s:"Efluente alvo e acúmulo de citrato",f:[["w","Peso (kg
  return h?h+`<p class="note">KDIGO: entregar 20–25 mL/kg/h. Acúmulo de citrato: Ca iônico baixo + Ca total subindo + acidose com AG elevado.</p>`:""}},
 };
 
-function fieldHTML([k,l,ty,opts]){return ty==="sel"?`<label>${l}<select data-k="${k}">${opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join("")}</select></label>`:`<label>${l}<input data-k="${k}" inputmode="decimal" autocomplete="off"></label>`}
-function calcsHTML(obj){return Object.entries(obj).map(([id,c])=>`<details class="card calc" data-id="${id}"><summary>${c.t}${c.s?`<small>${c.s}</small>`:""}</summary><div class="bd"><div class="fields">${c.f.map(fieldHTML).join("")}</div><div class="res"></div></div></details>`).join("")}
+function fieldHTML([k,l,ty,opts],cid){
+ const p=cid&&PMAP[cid]&&PMAP[cid][k],v=p?PAC[p]:undefined,tem=v!=null&&v!=="";
+ return ty==="sel"
+  ?`<label>${l}<select data-k="${k}">${opts.map(([o,t])=>`<option value="${o}"${tem&&String(v)===String(o)?" selected":""}>${t}</option>`).join("")}</select></label>`
+  :`<label>${l}<input data-k="${k}" inputmode="decimal" autocomplete="off"${tem?` value="${v}"`:""}></label>`}
+function calcsHTML(obj){return Object.entries(obj).map(([id,c])=>`<details class="card calc" data-id="${id}"><summary>${c.t}${c.s?`<small>${c.s}</small>`:""}</summary><div class="bd"><div class="fields">${c.f.map(f=>fieldHTML(f,id)).join("")}</div><div class="res"></div></div></details>`).join("")}
 const CALCS4={
 nefro:{t:"Checklist de nefroproteção",s:"Diz quais pilares cabem neste paciente",f:[["tfg","TFG (mL/min/1,73 m²)"],["rac","Albuminúria — RAC (mg/g)"],["dm","Diabetes tipo 2","sel",[["n","Não"],["s","Sim"]]],["ic","Insuficiência cardíaca","sel",[["n","Não"],["s","Sim"]]],["k","Potássio (mEq/L)"],["pas","PA sistólica (mmHg)"],["idade","Idade (anos)"]],
  c:v=>{if(!ok(v.tfg))return"";const L=[],dm=v.dm==="s",ic=v.ic==="s",rac=ok(v.rac)?v.rac:null,k=ok(v.k)?v.k:null;
@@ -499,7 +508,54 @@ niv:{t:"Dose de partida guiada por nível",s:"Vancomicina e aminoglicosídeo —
 };
 
 const ALLC={...CALCS,...CALCS2,...CALCS3,...CALCS4,...CALCS5,...CALCS6};
-document.addEventListener("input",e=>{const d=e.target.closest(".calc");if(!d)return;const c=ALLC[d.dataset.id],v={};d.querySelectorAll("[data-k]").forEach(x=>{v[x.dataset.k]=x.tagName==="SELECT"?x.value:N(x.value)});d.querySelector(".res").innerHTML=c.c(v)||""});
+// ===== Paciente atual: digitado uma vez, reaproveitado em todas as contas =====
+const PMAP={
+ tfg:{cr:"cr",age:"age",sex:"sex"},
+ tfgc:{cr:"cr",age:"age",sex:"sex"},
+ cg:{cr:"cr",age:"age",wt:"wt",sex:"sex"},
+ prot:{um:"um",val:"acr"},
+ drc:{tfg:"tfg",um:"um",acr:"acr",dm:"dm",k:"k"},
+ ira:{a:"cr"},
+ fe:{pna:"na",pcr:"cr"},
+ gaso:{na:"na",alb:"alb"},
+ osm:{na:"na"},
+ ca:{alb:"alb"},
+ fwd:{na:"na",wt:"wt",age:"age",sex:"sex"},
+ resg:{na:"na",wt:"wt",age:"age",sex:"sex"},
+ nac:{na:"na",wt:"wt",age:"age",sex:"sex"},
+ ktv:{w:"wt"},
+ crrt:{w:"wt"},
+ nefro:{tfg:"tfg",rac:"acr",dm:"dm",k:"k",idade:"age"},
+ perit:{wt:"wt"},
+ niv:{wt:"wt",cl:"tfg"}};
+const PLBL={wt:["Peso","kg"],age:["Idade","anos"],sex:["Sexo",""],cr:["Creatinina","mg/dL"],tfg:["TFG","mL/min"],na:["Na","mEq/L"],k:["K","mEq/L"],acr:["Proteinúria",""],alb:["Albumina","g/dL"],dm:["Diabetes",""],um:["",""]};
+let PAC={};
+try{PAC=JSON.parse(localStorage.getItem(KEY+"_pac")||"{}")}catch(e){PAC={}}
+function pacSave(){try{localStorage.setItem(KEY+"_pac",JSON.stringify(PAC))}catch(e){}}
+function pacSet(campo,val){
+ if(val===""||val==null){delete PAC[campo]}else{PAC[campo]=val}
+ pacSave();pacBar()}
+function pacLimpar(){PAC={};pacSave();go(cur)}
+// barra do paciente
+function pacHTML(){
+ const vis=["wt","age","sex","cr","tfg","na","k","acr"].filter(c=>PAC[c]!=null&&PAC[c]!=="");
+ if(!vis.length)return `<div class="pacbar vazio">Os valores que você digitar nas calculadoras ficam guardados aqui e aparecem já preenchidos nas outras.</div>`;
+ const chip=c=>{
+  if(c==="sex")return `<span class="pchip">${PAC.sex==="F"?"Feminino":"Masculino"}</span>`;
+  if(c==="acr"){const u=(UMED.find(x=>x[0]===(PAC.um||"rac"))||["","RAC"])[1].split(" ")[0];
+   return `<span class="pchip">${u} ${PAC.acr}</span>`}
+  const [n,u]=PLBL[c];return `<span class="pchip">${n} ${PAC[c]}${u?" "+u:""}</span>`};
+ return `<div class="pacbar"><div class="pchips">${vis.map(chip).join("")}</div><button class="plimpa" onclick="pacLimpar()">Limpar</button></div>`}
+function pacBar(){const el=document.getElementById("pacbar");if(el)el.innerHTML=pacHTML()}
+
+function calcRun(d,grava){const id=d.dataset.id,c=ALLC[id],v={},m=PMAP[id]||{};
+ d.querySelectorAll("[data-k]").forEach(x=>{const k=x.dataset.k,raw=x.value;
+  v[k]=x.tagName==="SELECT"?raw:N(raw);
+  if(grava&&m[k])pacSet(m[k],raw)});
+ d.querySelector(".res").innerHTML=c.c(v)||"";
+ if(id==="tfg"&&ok(v.cr,v.age)){const e=d.querySelector(".big");if(e){const n=parseInt(e.textContent,10);if(Number.isFinite(n))pacSet("tfg",String(n))}}}
+document.addEventListener("input",e=>{const d=e.target.closest(".calc");if(d)calcRun(d,true)});
+document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches(".calc")&&d.open&&!d.querySelector(".res").innerHTML)calcRun(d)},true);
 document.addEventListener("change",e=>{if(e.target.closest(".calc"))e.target.dispatchEvent(new Event("input",{bubbles:true}))});
 
 /* ================= DOSES ================= */
@@ -599,7 +655,7 @@ function renderDoses(){const q=dSt.q.normalize("NFD").replace(/[̀-ͯ]/g,"").toL
   const rows=r.map(([a,b,x])=>`<tr class="${m==="tfg"&&Number.isFinite(t)&&t>=a&&t<b?"hit":""}"><td style="white-space:nowrap;width:1%">${a===0&&b>=1e3?"Qualquer":b>=1e3?"≥ "+a:a===0?"< "+b:a+"–"+b}</td><td>${x}</td></tr>`).join("");
   const ex=[["hd","Hemodiálise",hd],["dp","Diálise peritoneal",dp],["crrt","CRRT",cr]].filter(e=>e[2]).map(e=>`<tr class="${m===e[0]?"hit":""}"><td style="white-space:nowrap">${e[1]}</td><td>${e[2]}</td></tr>`).join("");
   return`<details class="card drug"${open?" open":""}><summary>${n}<small>${c}</small>${cd?`<span class="cdose">${cd}</span>`:(m!=="tfg"?`<span class="cdose nd">Sem dado para esta situação — veja a bula</span>`:"")}</summary><div class="bd"><table><tr><th>TFG/ClCr</th><th>Dose</th></tr>${rows}${ex}</table>${o?`<p class="note">${o}</p>`:""}${srcOf(n)?`<p class="note src">Fonte: ${srcOf(n)}</p>`:""}</div></details>`}).join(""):`<div class="card mu">Nenhum medicamento encontrado.</div>`)}
-document.addEventListener("input",e=>{if(e.target.id==="dq"){dSt.q=e.target.value;renderDoses()}if(e.target.id==="dt"){dSt.tfg=e.target.value;renderDoses()}});
+document.addEventListener("input",e=>{if(e.target.id==="dq"){dSt.q=e.target.value;renderDoses()}if(e.target.id==="dt"){dSt.tfg=e.target.value,pacSet("tfg",e.target.value);renderDoses()}});
 document.addEventListener("change",e=>{if(e.target.id==="dm"){dSt.mode=e.target.value;$("#dt").disabled=dSt.mode!=="tfg";renderDoses()}});
 document.addEventListener("click",e=>{const b=e.target.closest("#dcl .chip");if(!b)return;dSt.cl=b.dataset.c;document.querySelectorAll("#dcl .chip").forEach(x=>x.classList.toggle("on",x===b));renderDoses()});
 
@@ -869,7 +925,7 @@ const GUIAS=`<details class="card"><summary>Síndrome nefrítica × nefrótica<s
 <div class="info"><b>Somam nefrotoxicidade:</b> AINEs, aminoglicosídeos, anfotericina, contraste, vancomicina. <b>Somam mielotoxicidade</b> com micofenolato: valganciclovir, SMX-TMP, alopurinol + azatioprina (contraindicado).</div>
 <h3 style="font-size:15px;margin:12px 0 4px">Profilaxias usuais</h3><ul><li><b>Pneumocistose:</b> SMX-TMP 400/80 mg/dia por 6–12 meses.</li><li><b>CMV:</b> D+/R− → valganciclovir 3–6 meses (ajustar à TFG); R+ → profilaxia 3 meses ou terapia preemptiva por PCR.</li><li><b>Fungos:</b> nistatina oral nos primeiros meses (conforme centro).</li><li>Vacinas: sem vacinas de vírus vivo após o transplante.</li></ul>
 <h3 style="font-size:15px;margin:12px 0 4px">Disfunção do enxerto</h3><ul><li>Pré-renal/toxicidade por inibidor de calcineurina (checar nível), rejeição (celular/anticorpo — DSA), infecção (ITU, BK vírus), obstrução, estenose de artéria renal, recidiva da doença de base.</li><li>Biópsia do enxerto se causa não definida.</li></ul></div></details>
-<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 4.5 · ${new Date().getFullYear()}</p></div></details>`;
+<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 4.6 · ${new Date().getFullYear()}</p></div></details>`;
 
 
 /* ================= PERGUNTE AO CLAUDE ================= */
@@ -1745,14 +1801,16 @@ const PROTO=`
 
 const PAGES={
 renal:["Função renal","Renal",()=>`<h2>Taxa de filtração</h2>${calcsHTML({tfg:CALCS.tfg,tfgc:CALCS.tfgc,cg:CALCS.cg})}<h2>Doença renal crônica</h2>${calcsHTML({prot:CALCS.prot,drc:CALCS.drc})}<h2>Injúria renal aguda</h2>${flowHTML("ira")}${calcsHTML({ira:CALCS.ira,fe:CALCS.fe})}${AEIOU}`,renderFlows],
-dose:["Ajuste de dose","Doses",()=>calcsHTML(CALCS6)+dosesHTML(),()=>{$("#dm").value=dSt.mode;$("#dt").disabled=dSt.mode!=="tfg";renderDoses()}],
+dose:["Ajuste de dose","Doses",()=>calcsHTML(CALCS6)+dosesHTML(),()=>{$("#dm").value=dSt.mode;
+ if(dSt.mode==="tfg"&&!dSt.tfg&&PAC.tfg){dSt.tfg=PAC.tfg;$("#dt").value=PAC.tfg}
+ $("#dt").disabled=dSt.mode!=="tfg";renderDoses()}],
 ele:["Eletrólitos e ácido-base","Distúrbios",()=>`<h2>Ácido-base</h2>${calcsHTML({gaso:CALCS2.gaso,osm:CALCS2.osm})}${flowHTML("acid")}<h2>Sódio</h2>${flowHTML("hn")}${calcsHTML({nac:CALCS2.nac,resg:CALCS2.resg,fwd:CALCS2.fwd})}<h2>Potássio e cálcio</h2>${flowHTML("hk")}${HIPERK}${calcsHTML({ca:CALCS2.ca})}`,renderFlows],
 drc:["DRC ambulatorial","DRC",()=>`<h2>Nefroproteção</h2>${calcsHTML(CALCS4)}<h2>Complicações da DRC</h2>${DRCREF}`],
 dial:["Diálise","Diálise",()=>`<h2>Meus pacientes</h2>${ptsHTML()}<h2>Calculadoras</h2>${calcsHTML(CALCS3)}<h2>Diálise peritoneal</h2>${calcsHTML(CALCS5)}${PERITREF}<h2>Referência</h2>${METAS}`],
 mapa:["Mapa do rim","Mapa",()=>mapaHTML(),mapaInit],
 guia:["Guias","Guias",()=>`<h2>Fluxogramas</h2>${Object.keys(FLOWS).map(flowHTML).join("")}<h2>Protocolos de parecer</h2>${PROTO}<h2>Consulta</h2>${GUIAS}`,renderFlows]};
 let cur="renal";
-function go(p,keep){const y=keep?scrollY:0;cur=p;const P=PAGES[p];$("#sub").textContent=P[0];$("#app").innerHTML=P[2]();P[3]&&P[3]();document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));scrollTo(0,y);try{localStorage.setItem(KEY+"_tab",p)}catch(e){}}
+function go(p,keep){const y=keep?scrollY:0;cur=p;const P=PAGES[p];$("#sub").textContent=P[0];$("#app").innerHTML=`<div id="pacbar">${pacHTML()}</div>`+P[2]();P[3]&&P[3]();document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));scrollTo(0,y);try{localStorage.setItem(KEY+"_tab",p)}catch(e){}}
 $("#nav").innerHTML=Object.entries(PAGES).map(([k,v])=>`<button data-p="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${v[1]}</button>`).join("");
 $("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const p=b.dataset.p;
  if(p!==cur){const v=cur,l=mapLv,a=SM.aba;navPush(()=>{mapLv=l;SM.aba=a;go(v)})}go(p)});
