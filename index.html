@@ -29,6 +29,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--pr);border-color
 ul{padding-left:20px;margin:6px 0}li{margin:3px 0}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--ln);padding:6px 5px;text-align:left;vertical-align:top}th{color:var(--mu);font-weight:600;font-size:12px}
 tr.hit td{background:var(--pr2);font-weight:600}
+.revl{margin-top:10px;padding-top:7px;border-top:1px dashed var(--ln);font-size:11.5px;line-height:1.5;color:var(--mu)}
+.revl.rpend{border-top-color:var(--wa);color:var(--tx);background:var(--wab);margin:10px -12px -10px;padding:8px 12px;border-radius:0 0 12px 12px;border-top-style:solid}
 .pacbar{display:flex;align-items:center;gap:8px;background:var(--c);border:1px solid var(--ln);border-radius:10px;padding:7px 9px;margin-bottom:10px}
 .pacbar.vazio{display:block;color:var(--mu);font-size:12px;line-height:1.45;border-style:dashed}
 .pchips{display:flex;flex-wrap:wrap;gap:5px;flex:1}
@@ -303,7 +305,7 @@ function fieldHTML([k,l,ty,opts],cid){
  return ty==="sel"
   ?`<label>${l}<select data-k="${k}">${opts.map(([o,t])=>`<option value="${o}"${tem&&String(v)===String(o)?" selected":""}>${t}</option>`).join("")}</select></label>`
   :`<label>${l}<input data-k="${k}" inputmode="decimal" autocomplete="off"${tem?` value="${v}"`:""}></label>`}
-function calcsHTML(obj){return Object.entries(obj).map(([id,c])=>`<details class="card calc" data-id="${id}"><summary>${c.t}${c.s?`<small>${c.s}</small>`:""}</summary><div class="bd"><div class="fields">${c.f.map(f=>fieldHTML(f,id)).join("")}</div><div class="res"></div></div></details>`).join("")}
+function calcsHTML(obj){return Object.entries(obj).map(([id,c])=>`<details class="card calc" data-id="${id}" data-rev="${id}"><summary>${c.t}${c.s?`<small>${c.s}</small>`:""}</summary><div class="bd"><div class="fields">${c.f.map(f=>fieldHTML(f,id)).join("")}</div><div class="res"></div></div></details>`).join("")}
 const CALCS4={
 nefro:{t:"Checklist de nefroproteção",s:"Diz quais pilares cabem neste paciente",f:[["tfg","TFG (mL/min/1,73 m²)"],["rac","Albuminúria — RAC (mg/g)"],["dm","Diabetes tipo 2","sel",[["n","Não"],["s","Sim"]]],["ic","Insuficiência cardíaca","sel",[["n","Não"],["s","Sim"]]],["k","Potássio (mEq/L)"],["pas","PA sistólica (mmHg)"],["idade","Idade (anos)"]],
  c:v=>{if(!ok(v.tfg))return"";const L=[],dm=v.dm==="s",ic=v.ic==="s",rac=ok(v.rac)?v.rac:null,k=ok(v.k)?v.k:null;
@@ -347,7 +349,7 @@ nefro:{t:"Checklist de nefroproteção",s:"Diz quais pilares cabem neste pacient
  return `<div class="pilares">${L.join("")}</div><p class="note">Baseado nas recomendações da KDIGO 2024 para DRC. Não substitui a avaliação individual: comorbidades, gestação, expectativa de vida e tolerância mudam a conduta.</p>`}},
 };
 const DRCREF=`
-<details class="card"><summary>Potássio alto sem perder o iECA/BRA<small>O erro mais caro do ambulatório</small></summary><div class="bd">
+<details class="card" data-rev="kplus"><summary>Potássio alto sem perder o iECA/BRA<small>O erro mais caro do ambulatório</small></summary><div class="bd">
 <div class="alert ok">A conduta de primeira linha é <b>baixar o potássio</b>, e não reduzir ou suspender o iECA/BRA. Perder o bloqueio do SRAA custa nefroproteção e proteção cardiovascular.</div>
 <table><tr><th>Passo</th><th>O que fazer</th></tr>
 <tr><td><b>1. Confirmar</b></td><td>Afastar pseudo-hipercalemia: hemólise na coleta, garrote demorado, punho cerrado, leucocitose ou trombocitose extremas. Repetir com coleta cuidadosa antes de mudar qualquer coisa.</td></tr>
@@ -361,7 +363,7 @@ const DRCREF=`
 <p class="note">Na finerenona, a conduta é própria: K ≤4,8 pode iniciar; 4,9–5,5 mantém a dose; acima de 5,5 suspende e retoma quando ≤5,0. KDIGO 2024 (DRC).</p>
 </div></details>
 
-<details class="card"><summary>Anemia da DRC não dialítica<small>Quando investigar, repor ferro e iniciar AEE</small></summary><div class="bd">
+<details class="card" data-rev="anemia"><summary>Anemia da DRC não dialítica<small>Quando investigar, repor ferro e iniciar AEE</small></summary><div class="bd">
 <div class="alert">Anemia na DRC: <b>Hb &lt;13 g/dL</b> no homem e <b>&lt;12 g/dL</b> na mulher. Antes de atribuir à DRC, afaste as outras causas.</div>
 <table><tr><th>Item</th><th>Conduta</th></tr>
 <tr><td>O que pedir</td><td>Hemograma com reticulócitos, ferritina e saturação de transferrina. Ferritina &lt;45 ou anemia microcítica pede investigação de perda sanguínea.</td></tr>
@@ -378,7 +380,7 @@ const DRCREF=`
 <p class="note">KDIGO 2026 (anemia na DRC). Mudou em relação ao que se ensinava: o limiar de ferro no não dialítico ficou mais baixo e mais específico.</p>
 </div></details>
 
-<details class="card"><summary>Distúrbio mineral e ósseo (DMO)<small>Fósforo, cálcio, PTH e vitamina D fora da diálise</small></summary><div class="bd">
+<details class="card" data-rev="dmo"><summary>Distúrbio mineral e ósseo (DMO)<small>Fósforo, cálcio, PTH e vitamina D fora da diálise</small></summary><div class="bd">
 <table><tr><th>Item</th><th>Conduta</th></tr>
 <tr><td>Quando começar a dosar</td><td>Cálcio, fósforo, PTH e fosfatase alcalina a partir do <b>G3a</b>. A frequência sobe conforme o estágio e a velocidade da alteração.</td></tr>
 <tr><td>Como interpretar</td><td>Os três valores são lidos <b>em conjunto</b> e em série — a tendência vale mais que um valor isolado.</td></tr>
@@ -392,7 +394,7 @@ const DRCREF=`
 <p class="note">KDIGO 2017 (atualização de DMO). A mudança que mais pega: sair da meta numérica de fósforo e de PTH fora da diálise.</p>
 </div></details>
 
-<details class="card"><summary>Acidose metabólica da DRC<small>O limiar mudou: 18, não 22</small></summary><div class="bd">
+<details class="card" data-rev="acid"><summary>Acidose metabólica da DRC<small>O limiar mudou: 18, não 22</small></summary><div class="bd">
 <div class="alert">Acidose metabólica da DRC se define por bicarbonato <b>&lt;22 mEq/L</b>, mas o limiar para <b>tratar</b> passou a ser <b>&lt;18 mEq/L</b> na KDIGO 2024.</div>
 <table><tr><th>Item</th><th>Conduta</th></tr>
 <tr><td>Por que mudou</td><td>As revisões sistemáticas não mostraram benefício claro de repor bicarbonato acima desse patamar, e o sódio da reposição tem custo: volume e pressão.</td></tr>
@@ -404,7 +406,7 @@ const DRCREF=`
 <p class="note">KDIGO 2024 (DRC), prática 3.10.1 e 3.10.2.</p>
 </div></details>
 
-<details class="card"><summary>Quando encaminhar ao nefrologista<small>Critérios da KDIGO 2024</small></summary><div class="bd">
+<details class="card" data-rev="enc"><summary>Quando encaminhar ao nefrologista<small>Critérios da KDIGO 2024</small></summary><div class="bd">
 <ul class="lst">
 <li>TFG abaixo de <b>30</b> mL/min/1,73 m².</li>
 <li>Risco de falência renal em 5 anos acima de <b>3–5%</b> por equação validada (KFRE).</li>
@@ -445,7 +447,7 @@ perit:{t:"Peritonite em DP — doses intraperitoneais",s:"Calcula o esquema emp�
  <p class="note">Alternativa em monoterapia: <b>cefepima</b> 1.000 mg/dia intermitente, ou 500 mg/L de ataque e 125 mg/L de manutenção. Meropenem: 500 mg/dia (permanência longa) ou 1.000 mg/dia (curta). Fluconazol: 150–200 mg IP a cada 24–48 h.</p>
  <p class="note">Doses da ISPD 2022. Boa parte vem de experiência publicada, não de farmacocinética formal, e a maioria dos estudos é em DPAC. Função renal residual relevante pode exigir dose maior.</p>`}},
 };
-const PERITREF=`<details class="card"><summary>Peritonite em DP — diagnóstico e duração<small>Critérios, tempo de tratamento e retirada do cateter</small></summary><div class="bd">
+const PERITREF=`<details class="card" data-rev="peritref"><summary>Peritonite em DP — diagnóstico e duração<small>Critérios, tempo de tratamento e retirada do cateter</small></summary><div class="bd">
 <div class="alert">Diagnóstico com <b>2 de 3</b>: dor abdominal e/ou efluente turvo; leucócitos no efluente <b>acima de 100/µL</b> após permanência de pelo menos 2 h, com mais de 50% de polimorfonucleares; cultura positiva.</div>
 <table><tr><th>Item</th><th>Conduta</th></tr>
 <tr><td><b>Primeiros passos</b></td><td>Colher efluente para contagem com diferencial, Gram e cultura — e <b>começar o antibiótico sem esperar o resultado</b>. Esquema empírico cobre gram-positivo (cefalosporina de 1ª geração ou vancomicina) e gram-negativo (cefalosporina de 3ª geração ou aminoglicosídeo); cefepima em monoterapia é alternativa aceitável. O esquema deve ser o do seu serviço, guiado pelo perfil local.</td></tr>
@@ -508,6 +510,35 @@ niv:{t:"Dose de partida guiada por nível",s:"Vancomicina e aminoglicosídeo —
 };
 
 const ALLC={...CALCS,...CALCS2,...CALCS3,...CALCS4,...CALCS5,...CALCS6};
+// Procedencia: so os cartoes escritos ou reconferidos contra a fonte nesta sessao
+// declaram fonte. Os demais ficam marcados como sem conferencia registrada.
+const REV={
+ prot:["Sumida et al., Ann Intern Med 2020;173:426-435","dez/2026"],
+ drc:["KDIGO 2024 (avaliação e manejo da DRC)","dez/2026"],
+ nefro:["KDIGO 2024 (avaliação e manejo da DRC)","dez/2026"],
+ kplus:["KDIGO 2024 (avaliação e manejo da DRC)","dez/2026"],
+ anemia:["KDIGO 2026 (anemia na DRC)","dez/2026"],
+ dmo:["KDIGO 2017 (atualização de DMO)","dez/2026"],
+ acid:["KDIGO 2024 (avaliação e manejo da DRC)","dez/2026"],
+ enc:["KDIGO 2024 (avaliação e manejo da DRC)","dez/2026"],
+ resg:["Literatura de hipercorreção do sódio: desmopressina com SG 5%","dez/2026"],
+ contraste:["ACR 2024 (manual de meios de contraste)","dez/2026"],
+ rabdo:["Revisões e coortes de rabdomiólise","dez/2026"],
+ shr:["Consenso ICA-ADQI 2024 e estudo CONFIRM","dez/2026"],
+ cardio:["Ensaios DOSE, ADVOR, CLOROTIC, CARRESS-HF e EMPULSE","dez/2026"],
+ perit:["ISPD 2022 (peritonite em diálise peritoneal)","dez/2026"],
+ peritref:["ISPD 2022 (peritonite em diálise peritoneal)","dez/2026"],
+ niv:["Consenso ASHP/IDSA/PIDS/SIDP 2020 (vancomicina)","dez/2026"]};
+const SEMREV=["tfg","tfgc","cg","ira","fe","gaso","osm","ca","fwd","nac","ktv","uf","crrt",
+ "hiperk","metas","hd","tx","nefnefr","sedi"];
+function revHTML(k){const r=REV[k];
+ if(r)return `<div class="revl"><b>Fonte:</b> ${r[0]}<br><b>Conferido contra a fonte em ${r[1]}.</b></div>`;
+ if(SEMREV.indexOf(k)>=0)return `<div class="revl rpend"><b>Sem conferência registrada.</b> Este cartão ainda não passou pela revisão com a fonte na mão. Confira antes de usar para decidir.</div>`;
+ return ""}
+function revPaint(){document.querySelectorAll("[data-rev]").forEach(d=>{
+ if(d.querySelector(":scope > .bd > .revl"))return;
+ const bd=d.querySelector(":scope > .bd");if(bd)bd.insertAdjacentHTML("beforeend",revHTML(d.dataset.rev))})}
+
 // ===== Paciente atual: digitado uma vez, reaproveitado em todas as contas =====
 const PMAP={
  tfg:{cr:"cr",age:"age",sex:"sex"},
@@ -756,7 +787,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-fl]");if(!
  const els=document.querySelectorAll("#fl_"+id+" .fn");els[els.length-1].scrollIntoView({behavior:"smooth",block:"nearest"})});
 function renderFlows(){Object.keys(FLOWS).forEach(id=>{if(document.getElementById("fl_"+id))renderFlow(id)})}
 
-const HIPERK=`<details class="card"><summary>Hipercalemia — prescrição<small>Tabela de doses da urgência</small></summary><div class="bd">
+const HIPERK=`<details class="card" data-rev="hiperk"><summary>Hipercalemia — prescrição<small>Tabela de doses da urgência</small></summary><div class="bd">
 <div class="alert">Indica tratamento imediato: <b>K ≥6,5</b> ou alteração de ECG (T apiculada, QRS largo, perda da onda P, bradicardia).</div>
 <table><tr><th>Objetivo</th><th>Prescrição</th></tr>
 <tr><td><b>1. Estabilizar membrana</b></td><td>Gluconato de cálcio 10% <b>30 mL</b> (3 ampolas) IV em 5–10 min; repetir se o ECG não melhorar. Início 1–3 min, dura 30–60 min.</td></tr>
@@ -841,7 +872,7 @@ function exportDB(){const b=new Blob([JSON.stringify(DB,null,1)],{type:"applicat
  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:"Backup NefroClinic"}).catch(()=>{});else{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click()}}
 function importDB(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.pts))throw 0;if(!confirm("Substituir os pacientes deste aparelho pelos do backup ("+d.pts.length+")?"))return;DB=d;save();go("dial",true)}catch(e){alert("Arquivo inválido.")}};r.readAsText(f)}
 
-const METAS=`<details class="card"><summary>Metas KDIGO no paciente dialítico<small>Anemia, DMO, adequação, nutrição</small></summary><div class="bd"><table>
+const METAS=`<details class="card" data-rev="metas"><summary>Metas KDIGO no paciente dialítico<small>Anemia, DMO, adequação, nutrição</small></summary><div class="bd"><table>
 <tr><th>Parâmetro</th><th>Meta / conduta</th></tr>
 <tr><td>Hemoglobina</td><td>Iniciar AEE se Hb &lt;10; manter 10–11,5; não buscar &gt;13 (AVC, trombose de acesso).</td></tr>
 <tr><td>Ferro</td><td>Repor ferro IV se Sat ≤30% e ferritina ≤500 (HD). Ferro deficiente: Sat &lt;20% ou ferritina &lt;200 (HD) / &lt;100 (DP).</td></tr>
@@ -854,7 +885,7 @@ const METAS=`<details class="card"><summary>Metas KDIGO no paciente dialítico<s
 <tr><td>Albumina</td><td>≥3,8–4,0 g/dL; queda sugere desnutrição/inflamação.</td></tr>
 <tr><td>Bicarbonato pré-HD</td><td>≥22 mEq/L.</td></tr></table>
 <h3 style="font-size:15px;margin:12px 0 4px">Rotina de exames</h3><ul><li>Mensal: Hb, Ca, P, K, Na, ureia pré/pós (Kt/V), albumina (trimestral em alguns serviços).</li><li>Trimestral: ferritina, Sat. transferrina, PTH, fosfatase alcalina.</li><li>Semestral: HBsAg, anti-HBs, anti-HCV, HIV (conforme RDC/serviço); anti-HBs para reforço vacinal.</li></ul></div></details>
-<details class="card"><summary>Prescrição de hemodiálise — referência<small>Parâmetros usuais de partida</small></summary><div class="bd"><table>
+<details class="card" data-rev="hd"><summary>Prescrição de hemodiálise — referência<small>Parâmetros usuais de partida</small></summary><div class="bd"><table>
 <tr><td>Fluxo de sangue (Qb)</td><td>300–400 mL/min (FAV); 250–350 em cateter. 1ª sessão: 150–250 mL/min, 2 h (prevenir síndrome do desequilíbrio).</td></tr>
 <tr><td>Fluxo de dialisato (Qd)</td><td>500 mL/min (1,5–2× Qb).</td></tr>
 <tr><td>Tempo</td><td>≥4 h, 3x/semana.</td></tr>
@@ -906,7 +937,7 @@ function openSedi(id){const o=SEDI.find(x=>x.id===id);
  <p>${o.d}</p><h3 class="hh">Na prática</h3><ul>${o.l.map(x=>`<li>${x}</li>`).join("")}</ul>
  <p class="disc">Desenho esquemático, feito para reconhecer o padrão. Não substitui a microscopia.</p></div>`)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-sd]");if(b)openSedi(b.dataset.sd)});
-const GUIAS=`<details class="card"><summary>Síndrome nefrítica × nefrótica<small>Achados, causas e investigação</small></summary><div class="bd">
+const GUIAS=`<details class="card" data-rev="nefnefr"><summary>Síndrome nefrítica × nefrótica<small>Achados, causas e investigação</small></summary><div class="bd">
 <div class="cmp f-rd"><h4>Síndrome nefrítica</h4><p><b>Achados:</b> hematúria dismórfica, cilindros hemáticos, HAS, edema, oligúria; proteinúria &lt;3,5 g/dia.</p><p><b>Complemento baixo:</b> GN pós-estreptocócica (C3), lúpus (C3 e C4), GN membranoproliferativa/C3, crioglobulinemia (C4), endocardite.</p><p><b>Complemento normal:</b> nefropatia por IgA, vasculite ANCA, anti-MBG (Goodpasture).</p></div>
 <div class="cmp f-pr"><h4>Síndrome nefrótica</h4><p><b>Achados:</b> proteinúria &gt;3,5 g/dia, albumina &lt;3 g/dL, edema, dislipidemia, lipidúria.</p><p><b>Causas:</b> lesão mínima, GESF, membranosa, diabetes, amiloidose. Complemento quase sempre normal (exceto lúpus classe V).</p><p><b>Complicações:</b> trombose (sobretudo membranosa com albumina &lt;2,5), infecção, dislipidemia.</p></div>
 <p class="note">Para chegar à hipótese passo a passo, use o fluxograma de glomerulopatias acima.</p>
@@ -914,10 +945,10 @@ const GUIAS=`<details class="card"><summary>Síndrome nefrítica × nefrótica<s
 <div class="alert"><b>GN rapidamente progressiva</b> (perda de função em dias a semanas + sedimento nefrítico): urgência. Pedir ANCA e anti-MBG, biopsiar cedo e considerar pulso de metilprednisolona antes do resultado.</div>
 <h3 style="font-size:15px;margin:12px 0 4px">Quando biopsiar</h3><ul><li>Síndrome nefrótica no adulto (exceto diabetes típico ou anti-PLA2R com títulos altos e TFG preservada).</li><li>Síndrome nefrítica / GNRP.</li><li>IRA sem causa definida ou que não recupera.</li><li>Proteinúria &gt;0,5–1 g/dia persistente ou hematúria glomerular com proteinúria.</li><li>Disfunção do enxerto renal.</li></ul>
 <p class="note">Contraindicações relativas: rim único nativo, rins pequenos (&lt;9 cm), coagulopatia, PA não controlada, hidronefrose, infecção ativa.</p></div></details>
-<details class="card"><summary>Exame de urina e sedimento<small>Toque em cada achado</small></summary><div class="bd">
+<details class="card" data-rev="sedi"><summary>Exame de urina e sedimento<small>Toque em cada achado</small></summary><div class="bd">
 <div class="sdgrid">${SEDI.map(o=>`<button class="sdc" data-sd="${o.id}">${sediSVG(o.id,"sdim")}<b>${o.n}</b><i>${o.s}</i></button>`).join("")}</div>
 <p class="note">Desenhos esquemáticos, para reconhecer o padrão rápido. Não substituem a microscopia.</p></div></details>
-<details class="card"><summary>Transplante renal<small>Tacrolimo, interações e profilaxias</small></summary><div class="bd">
+<details class="card" data-rev="tx"><summary>Transplante renal<small>Tacrolimo, interações e profilaxias</small></summary><div class="bd">
 <h3 style="font-size:15px;margin:0 0 4px">Nível de tacrolimo (vale, ng/mL)</h3><table><tr><td>0–3 meses</td><td>8–12</td></tr><tr><td>3–12 meses</td><td>6–10</td></tr><tr><td>&gt;12 meses</td><td>5–8</td></tr></table><p class="note">Faixas usuais; seguir o protocolo do centro transplantador (indução, risco imunológico, esquema associado).</p>
 <h3 style="font-size:15px;margin:12px 0 4px">Interações que importam</h3>
 <div class="alert"><b>Aumentam</b> o nível (inibem CYP3A4/P-gp): fluconazol, voriconazol, posaconazol, claritromicina, eritromicina, diltiazem, verapamil, amiodarona, <b>nirmatrelvir/ritonavir</b> (pode elevar dramaticamente: discutir com o centro), letermovir, suco de toranja.</div>
@@ -925,7 +956,7 @@ const GUIAS=`<details class="card"><summary>Síndrome nefrítica × nefrótica<s
 <div class="info"><b>Somam nefrotoxicidade:</b> AINEs, aminoglicosídeos, anfotericina, contraste, vancomicina. <b>Somam mielotoxicidade</b> com micofenolato: valganciclovir, SMX-TMP, alopurinol + azatioprina (contraindicado).</div>
 <h3 style="font-size:15px;margin:12px 0 4px">Profilaxias usuais</h3><ul><li><b>Pneumocistose:</b> SMX-TMP 400/80 mg/dia por 6–12 meses.</li><li><b>CMV:</b> D+/R− → valganciclovir 3–6 meses (ajustar à TFG); R+ → profilaxia 3 meses ou terapia preemptiva por PCR.</li><li><b>Fungos:</b> nistatina oral nos primeiros meses (conforme centro).</li><li>Vacinas: sem vacinas de vírus vivo após o transplante.</li></ul>
 <h3 style="font-size:15px;margin:12px 0 4px">Disfunção do enxerto</h3><ul><li>Pré-renal/toxicidade por inibidor de calcineurina (checar nível), rejeição (celular/anticorpo — DSA), infecção (ITU, BK vírus), obstrução, estenose de artéria renal, recidiva da doença de base.</li><li>Biópsia do enxerto se causa não definida.</li></ul></div></details>
-<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 4.6 · ${new Date().getFullYear()}</p></div></details>`;
+<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 4.7 · ${new Date().getFullYear()}</p></div></details>`;
 
 
 /* ================= PERGUNTE AO CLAUDE ================= */
@@ -1743,7 +1774,7 @@ dial:'<rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="curren
 mapa:'<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v13M15 7v13" stroke="currentColor" stroke-width="2"/>',
 guia:'<path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9h6M9 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
 const PROTO=`
-<details class="card"><summary>Contraste iodado — prevenção<small>Quem realmente corre risco, e o que fazer</small></summary><div class="bd">
+<details class="card" data-rev="contraste"><summary>Contraste iodado — prevenção<small>Quem realmente corre risco, e o que fazer</small></summary><div class="bd">
 <div class="alert ok">O risco é bem menor do que se ensinava. Com função renal estável e TFG acima de 30, o contraste venoso raramente é a causa da lesão: boa parte do que se chamava de nefropatia por contraste era a própria doença do paciente.</div>
 <table><tr><th>Item</th><th>Conduta</th></tr>
 <tr><td><b>Quem preocupa</b></td><td>TFG abaixo de 30; IRA em curso (aí a creatinina não serve para estimar nada); contraste intra-arterial com passagem renal direta; hipotensão, sepse, volume alto de contraste e exposições repetidas em poucos dias.</td></tr>
@@ -1758,7 +1789,7 @@ const PROTO=`
 <p class="note">ACR 2024 (manual de meios de contraste) e consenso ACR/NKF. O maior erro hoje não é dar contraste: é <b>deixar de fazer o exame necessário</b> por medo desatualizado.</p>
 </div></details>
 
-<details class="card"><summary>Rabdomiólise<small>Volume cedo; bicarbonato e manitol não se sustentam</small></summary><div class="bd">
+<details class="card" data-rev="rabdo"><summary>Rabdomiólise<small>Volume cedo; bicarbonato e manitol não se sustentam</small></summary><div class="bd">
 <div class="alert">CK acima de <b>1.000 U/L</b> (ou 5× o limite) fecha o diagnóstico — mas a <b>CK não prediz bem</b> quem vai perder a função renal. Mioglobina de pico prediz melhor; na prática, valem o contexto, a diurese e a evolução.</div>
 <table><tr><th>Item</th><th>Conduta</th></tr>
 <tr><td><b>Volume, cedo</b></td><td>O que mais muda desfecho é começar cedo. Cristaloide isotônico titulado pela diurese, alvo em torno de <b>200–300 mL/h</b>. Reavaliar de hora em hora.</td></tr>
@@ -1771,7 +1802,7 @@ const PROTO=`
 </table>
 </div></details>
 
-<details class="card"><summary>Síndrome hepatorrenal (SHR-IRA)<small>Terlipressina e albumina — doses e alvos</small></summary><div class="bd">
+<details class="card" data-rev="shr"><summary>Síndrome hepatorrenal (SHR-IRA)<small>Terlipressina e albumina — doses e alvos</small></summary><div class="bd">
 <div class="alert">Diagnóstico de exclusão: IRA em cirrose com ascite, sem choque, sem nefrotóxico recente, sem doença estrutural (proteinúria e hematúria mínimas, ultrassom sem obstrução) e <b>sem resposta à retirada de diurético e à expansão</b>.</div>
 <table><tr><th>Passo</th><th>Conduta</th></tr>
 <tr><td><b>1. Antes de rotular</b></td><td>Suspender diurético e betabloqueador se houver hipotensão. Tratar o que precipitou: peritonite bacteriana espontânea, hemorragia digestiva, outra infecção, paracentese de grande volume sem reposição.</td></tr>
@@ -1785,7 +1816,7 @@ const PROTO=`
 </table>
 </div></details>
 
-<details class="card"><summary>Síndrome cardiorrenal<small>A creatinina que sobe descongestionando costuma não ser lesão</small></summary><div class="bd">
+<details class="card" data-rev="cardio"><summary>Síndrome cardiorrenal<small>A creatinina que sobe descongestionando costuma não ser lesão</small></summary><div class="bd">
 <div class="alert ok">O que prediz mau desfecho é a <b>congestão residual</b>, não a creatinina que subiu enquanto o paciente descongestionava. Parar o diurético na primeira subida de creatinina, com o paciente ainda congesto, costuma piorar o desfecho.</div>
 <table><tr><th>Item</th><th>Conduta</th></tr>
 <tr><td><b>Primeiro, decidir</b></td><td>O paciente está congesto ou seco? Exame, peso, ultrassom (veia cava, linhas B, padrão venoso) e resposta ao diurético valem mais que a creatinina isolada.</td></tr>
@@ -1810,7 +1841,7 @@ dial:["Diálise","Diálise",()=>`<h2>Meus pacientes</h2>${ptsHTML()}<h2>Calculad
 mapa:["Mapa do rim","Mapa",()=>mapaHTML(),mapaInit],
 guia:["Guias","Guias",()=>`<h2>Fluxogramas</h2>${Object.keys(FLOWS).map(flowHTML).join("")}<h2>Protocolos de parecer</h2>${PROTO}<h2>Consulta</h2>${GUIAS}`,renderFlows]};
 let cur="renal";
-function go(p,keep){const y=keep?scrollY:0;cur=p;const P=PAGES[p];$("#sub").textContent=P[0];$("#app").innerHTML=`<div id="pacbar">${pacHTML()}</div>`+P[2]();P[3]&&P[3]();document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));scrollTo(0,y);try{localStorage.setItem(KEY+"_tab",p)}catch(e){}}
+function go(p,keep){const y=keep?scrollY:0;cur=p;const P=PAGES[p];$("#sub").textContent=P[0];$("#app").innerHTML=`<div id="pacbar">${pacHTML()}</div>`+P[2]();revPaint();P[3]&&P[3]();document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));scrollTo(0,y);try{localStorage.setItem(KEY+"_tab",p)}catch(e){}}
 $("#nav").innerHTML=Object.entries(PAGES).map(([k,v])=>`<button data-p="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${v[1]}</button>`).join("");
 $("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const p=b.dataset.p;
  if(p!==cur){const v=cur,l=mapLv,a=SM.aba;navPush(()=>{mapLv=l;SM.aba=a;go(v)})}go(p)});
