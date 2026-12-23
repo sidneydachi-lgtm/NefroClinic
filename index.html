@@ -779,7 +779,7 @@ const GUIAS=`<details class="card"><summary>Síndrome nefrítica × nefrótica<s
 <div class="info"><b>Somam nefrotoxicidade:</b> AINEs, aminoglicosídeos, anfotericina, contraste, vancomicina. <b>Somam mielotoxicidade</b> com micofenolato: valganciclovir, SMX-TMP, alopurinol + azatioprina (contraindicado).</div>
 <h3 style="font-size:15px;margin:12px 0 4px">Profilaxias usuais</h3><ul><li><b>Pneumocistose:</b> SMX-TMP 400/80 mg/dia por 6–12 meses.</li><li><b>CMV:</b> D+/R− → valganciclovir 3–6 meses (ajustar à TFG); R+ → profilaxia 3 meses ou terapia preemptiva por PCR.</li><li><b>Fungos:</b> nistatina oral nos primeiros meses (conforme centro).</li><li>Vacinas: sem vacinas de vírus vivo após o transplante.</li></ul>
 <h3 style="font-size:15px;margin:12px 0 4px">Disfunção do enxerto</h3><ul><li>Pré-renal/toxicidade por inibidor de calcineurina (checar nível), rejeição (celular/anticorpo — DSA), infecção (ITU, BK vírus), obstrução, estenose de artéria renal, recidiva da doença de base.</li><li>Biópsia do enxerto se causa não definida.</li></ul></div></details>
-<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 4.2 · ${new Date().getFullYear()}</p></div></details>`;
+<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 4.3 · ${new Date().getFullYear()}</p></div></details>`;
 
 
 /* ================= PERGUNTE AO CLAUDE ================= */
@@ -1596,6 +1596,63 @@ ele:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" fill="none" stro
 dial:'<rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h3M13 12h3M8 16h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
 mapa:'<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v13M15 7v13" stroke="currentColor" stroke-width="2"/>',
 guia:'<path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9h6M9 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
+const PROTO=`
+<details class="card"><summary>Contraste iodado — prevenção<small>Quem realmente corre risco, e o que fazer</small></summary><div class="bd">
+<div class="alert ok">O risco é bem menor do que se ensinava. Com função renal estável e TFG acima de 30, o contraste venoso raramente é a causa da lesão: boa parte do que se chamava de nefropatia por contraste era a própria doença do paciente.</div>
+<table><tr><th>Item</th><th>Conduta</th></tr>
+<tr><td><b>Quem preocupa</b></td><td>TFG abaixo de 30; IRA em curso (aí a creatinina não serve para estimar nada); contraste intra-arterial com passagem renal direta; hipotensão, sepse, volume alto de contraste e exposições repetidas em poucos dias.</td></tr>
+<tr><td><b>Profilaxia</b></td><td>Expansão venosa com <b>cristaloide isotônico</b> (SF 0,9%) antes do exame. Esquemas usuais: 1 mL/kg/h por 3–12 h antes e depois, ou 3 mL/kg/h por 1 h antes e 1–1,5 mL/kg/h por 4–6 h depois. Reduzir ou individualizar se houver risco de congestão.</td></tr>
+<tr><td>Bicarbonato em vez de salina</td><td>Não é superior à salina isotônica. Não vale a troca.</td></tr>
+<tr><td>N-acetilcisteína</td><td>Sem benefício demonstrado. O PRESERVE encerrou a discussão.</td></tr>
+<tr><td><b>Metformina</b></td><td>Não causa lesão por contraste — o medo é acidose láctica se a lesão acontecer. Suspender se TFG abaixo de 30 ou IRA em curso; com TFG 30–60 muitos serviços suspendem por 48 h após; acima de 60 não é preciso suspender.</td></tr>
+<tr><td>iECA/BRA e iSGLT2</td><td>Não suspender de rotina. Considerar segurar diurético e AINE em quem está no limite da volemia.</td></tr>
+<tr><td>Paciente em diálise</td><td>Não precisa de TFG nem de sessão extra de hemodiálise só por causa do contraste. Preservar função residual conta mais.</td></tr>
+<tr><td>Gadolínio</td><td>Com os agentes de grupo II, o risco de fibrose sistêmica nefrogênica é muito baixo, mesmo em TFG reduzida.</td></tr>
+</table>
+<p class="note">ACR 2024 (manual de meios de contraste) e consenso ACR/NKF. O maior erro hoje não é dar contraste: é <b>deixar de fazer o exame necessário</b> por medo desatualizado.</p>
+</div></details>
+
+<details class="card"><summary>Rabdomiólise<small>Volume cedo; bicarbonato e manitol não se sustentam</small></summary><div class="bd">
+<div class="alert">CK acima de <b>1.000 U/L</b> (ou 5× o limite) fecha o diagnóstico — mas a <b>CK não prediz bem</b> quem vai perder a função renal. Mioglobina de pico prediz melhor; na prática, valem o contexto, a diurese e a evolução.</div>
+<table><tr><th>Item</th><th>Conduta</th></tr>
+<tr><td><b>Volume, cedo</b></td><td>O que mais muda desfecho é começar cedo. Cristaloide isotônico titulado pela diurese, alvo em torno de <b>200–300 mL/h</b>. Reavaliar de hora em hora.</td></tr>
+<tr><td>Quanto é demais</td><td>Volumes muito altos (acima de ~5,5 mL/kg/h) foram associados a <b>pior</b> desfecho, não melhor. Vigiar congestão, diurese horária e, se possível, medida objetiva de volemia.</td></tr>
+<tr><td><b>Bicarbonato</b></td><td>Não há benefício demonstrado em alcalinizar a urina; em coorte pareada, o grupo com bicarbonato teve <b>mais</b> IRA, mais diálise e mais mortalidade. Reservar para indicação própria (acidemia grave, hipercalemia), não como rotina.</td></tr>
+<tr><td>Manitol</td><td>Sem evidência de benefício. Pode piorar se houver oligúria.</td></tr>
+<tr><td><b>Eletrólitos</b></td><td>Hipercalemia (a mais perigosa), hiperfosfatemia, hiperuricemia e <b>hipocalcemia</b>. Não corrigir hipocalcemia assintomática: o cálcio volta na fase de recuperação e vira hipercalcemia de rebote.</td></tr>
+<tr><td>Não esquecer</td><td>Síndrome compartimental — dor desproporcional, compartimento tenso, pressão compartimental. É cirúrgica e passa despercebida no paciente sedado.</td></tr>
+<tr><td>Diálise</td><td>Pelas indicações habituais. A remoção de mioglobina por hemodiálise convencional é pequena e não é motivo isolado para indicar.</td></tr>
+</table>
+</div></details>
+
+<details class="card"><summary>Síndrome hepatorrenal (SHR-IRA)<small>Terlipressina e albumina — doses e alvos</small></summary><div class="bd">
+<div class="alert">Diagnóstico de exclusão: IRA em cirrose com ascite, sem choque, sem nefrotóxico recente, sem doença estrutural (proteinúria e hematúria mínimas, ultrassom sem obstrução) e <b>sem resposta à retirada de diurético e à expansão</b>.</div>
+<table><tr><th>Passo</th><th>Conduta</th></tr>
+<tr><td><b>1. Antes de rotular</b></td><td>Suspender diurético e betabloqueador se houver hipotensão. Tratar o que precipitou: peritonite bacteriana espontânea, hemorragia digestiva, outra infecção, paracentese de grande volume sem reposição.</td></tr>
+<tr><td><b>2. Prova de volume</b></td><td>Albumina <b>1 g/kg/dia</b> (máximo 100 g) por 2 dias. Se o paciente estiver congesto ou com edema pulmonar, <b>não</b> fazer a prova às cegas — avaliar volemia primeiro (consenso ICA-ADQI 2024).</td></tr>
+<tr><td><b>3. Tratamento</b></td><td>Confirmada a SHR-IRA, iniciar <b>imediatamente</b> vasoconstritor + albumina 20–25%. A terlipressina é a primeira escolha.</td></tr>
+<tr><td><b>Terlipressina</b></td><td><b>1 mg IV a cada 6 h.</b> Se a creatinina não cair de forma significativa em 48–72 h, subir para <b>2 mg a cada 6 h</b>. Alternativa: infusão contínua de 2 mg/24 h, com menos efeitos adversos.</td></tr>
+<tr><td>Albumina junto</td><td>20–40 g/dia durante o tratamento, ajustada pela volemia.</td></tr>
+<tr><td><b>Vigiar</b></td><td>Isquemia (dedos, mesentérica, coronária) e sobretudo <b>congestão e insuficiência respiratória</b> — foi o efeito adverso que pesou no CONFIRM. Reavaliar volemia todos os dias.</td></tr>
+<tr><td>Alvo e duração</td><td>Creatinina voltando para até 0,3 mg/dL acima do basal. Em geral até 14 dias; suspender se não houver resposta.</td></tr>
+<tr><td>Em paralelo</td><td>Avaliar <b>transplante hepático</b> desde o primeiro dia — é o único tratamento definitivo. A resposta à terlipressina não deve atrasar o encaminhamento.</td></tr>
+</table>
+</div></details>
+
+<details class="card"><summary>Síndrome cardiorrenal<small>A creatinina que sobe descongestionando costuma não ser lesão</small></summary><div class="bd">
+<div class="alert ok">O que prediz mau desfecho é a <b>congestão residual</b>, não a creatinina que subiu enquanto o paciente descongestionava. Parar o diurético na primeira subida de creatinina, com o paciente ainda congesto, costuma piorar o desfecho.</div>
+<table><tr><th>Item</th><th>Conduta</th></tr>
+<tr><td><b>Primeiro, decidir</b></td><td>O paciente está congesto ou seco? Exame, peso, ultrassom (veia cava, linhas B, padrão venoso) e resposta ao diurético valem mais que a creatinina isolada.</td></tr>
+<tr><td>Dose inicial</td><td>Diurético de alça <b>IV</b>, de 1 a 2,5× a dose oral de casa (DOSE). Quem já usa dose alta em casa precisa de dose alta aqui.</td></tr>
+<tr><td><b>Checar a resposta cedo</b></td><td>Sódio urinário em amostra <b>2 h</b> após a dose e diurese das primeiras <b>6 h</b>. Resposta insuficiente (Na urinário abaixo de ~50–70 mEq/L, diurese baixa) pede <b>dobrar</b> a dose, não esperar o dia seguinte.</td></tr>
+<tr><td>Bloqueio sequencial</td><td><b>Acetazolamida</b> 500 mg IV/dia por 3 dias melhorou a descongestão (ADVOR). <b>Tiazídico</b> associado aumenta a perda de peso (CLOROTIC), ao custo de mais hipocalemia e mais alteração de creatinina; o efeito cai com TFG abaixo de 45.</td></tr>
+<tr><td>iSGLT2</td><td>Manter, e iniciar ainda na internação quando houver indicação (EMPULSE).</td></tr>
+<tr><td>iECA/BRA</td><td>Não suspender de rotina pela subida de creatinina. Rever se houver hipotensão sintomática ou hipercalemia incontrolável.</td></tr>
+<tr><td>Ultrafiltração</td><td>Para refratariedade verdadeira. No CARRESS-HF não foi superior ao esquema escalonado de diurético e deu mais eventos adversos.</td></tr>
+<tr><td><b>Quando desconfiar de lesão</b></td><td>Creatinina subindo <b>com</b> congestão persistente, oligúria, sedimento alterado ou hipotensão — aí não é descongestão, é hipoperfusão ou outra causa.</td></tr>
+</table>
+</div></details>`;
+
 const PAGES={
 renal:["Função renal","Renal",()=>`<h2>Taxa de filtração</h2>${calcsHTML({tfg:CALCS.tfg,tfgc:CALCS.tfgc,cg:CALCS.cg})}<h2>Doença renal crônica</h2>${calcsHTML({prot:CALCS.prot,drc:CALCS.drc})}<h2>Injúria renal aguda</h2>${flowHTML("ira")}${calcsHTML({ira:CALCS.ira,fe:CALCS.fe})}${AEIOU}`,renderFlows],
 dose:["Ajuste de dose","Doses",()=>dosesHTML(),()=>{$("#dm").value=dSt.mode;$("#dt").disabled=dSt.mode!=="tfg";renderDoses()}],
@@ -1603,7 +1660,7 @@ ele:["Eletrólitos e ácido-base","Distúrbios",()=>`<h2>Ácido-base</h2>${calcs
 drc:["DRC ambulatorial","DRC",()=>`<h2>Nefroproteção</h2>${calcsHTML(CALCS4)}<h2>Complicações da DRC</h2>${DRCREF}`],
 dial:["Diálise","Diálise",()=>`<h2>Meus pacientes</h2>${ptsHTML()}<h2>Calculadoras</h2>${calcsHTML(CALCS3)}<h2>Referência</h2>${METAS}`],
 mapa:["Mapa do rim","Mapa",()=>mapaHTML(),mapaInit],
-guia:["Guias","Guias",()=>`<h2>Fluxogramas</h2>${Object.keys(FLOWS).map(flowHTML).join("")}<h2>Consulta</h2>${GUIAS}`,renderFlows]};
+guia:["Guias","Guias",()=>`<h2>Fluxogramas</h2>${Object.keys(FLOWS).map(flowHTML).join("")}<h2>Protocolos de parecer</h2>${PROTO}<h2>Consulta</h2>${GUIAS}`,renderFlows]};
 let cur="renal";
 function go(p,keep){const y=keep?scrollY:0;cur=p;const P=PAGES[p];$("#sub").textContent=P[0];$("#app").innerHTML=P[2]();P[3]&&P[3]();document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));scrollTo(0,y);try{localStorage.setItem(KEY+"_tab",p)}catch(e){}}
 $("#nav").innerHTML=Object.entries(PAGES).map(([k,v])=>`<button data-p="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${v[1]}</button>`).join("");
