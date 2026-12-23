@@ -164,6 +164,21 @@ const RISKN={g:"Baixo",y:"Moderado",o:"Alto",r:"Muito alto",dr:"Muito alto"};
 function tbwF(sex,age){return sex==="F"?(age>=65?.45:.5):(age>=65?.5:.6)}
 
 const SEX=[["M","Masculino"],["F","Feminino"]];
+// Conversao PCR -> RAC estimado (Sumida et al., Ann Intern Med 2020;173:426-435, modelo bruto)
+function pcr2acr(p){const L=Math.log;
+ return Math.exp(5.3920+0.3072*L(Math.min(p/50,1))+1.5793*L(Math.max(Math.min(p/500,1),.1))+1.1266*L(Math.max(p/500,1)))}
+const UMED=[["rac","RAC — alb/creat (mg/g)"],["pcr","PCR — prot/creat (mg/g)"],["p24","Proteinúria 24 h (g/dia)"],["a24","Albuminúria 24 h (mg/dia)"]];
+// devolve {acr, est, nota}
+function toACR(val,um){
+ if(!Number.isFinite(val))return null;
+ if(um==="rac")return{acr:val,est:false};
+ if(um==="a24")return{acr:val,est:true,nota:"Albuminúria de 24 h em mg/dia equivale, na prática, ao RAC em mg/g."};
+ const pcr=um==="p24"?val*1000:val;
+ const acr=pcr2acr(pcr);
+ const base=um==="p24"?"Proteinúria de 24 h convertida para proteína/creatinina (1 g/dia ≈ 1.000 mg/g, assumindo excreção de ~1 g de creatinina por dia) e depois para RAC":"Proteína/creatinina convertida para RAC";
+ let nota=base+" pela equação de Sumida (2020).";
+ if(pcr<50)nota+=" <b>Abaixo de 50 mg/g de proteína/creatinina a conversão é pouco confiável</b> — nessa faixa, peça o RAC.";
+ return{acr,est:true,nota}}
 const CALCS={
 tfg:{t:"TFG — CKD-EPI 2021 (creatinina)",s:"Sem coeficiente de raça",f:[["cr","Creatinina (mg/dL)"],["age","Idade (anos)"],["sex","Sexo","sel",SEX]],
  c:v=>{if(!ok(v.cr,v.age))return"";const t=ckdepiCr(v.cr,v.age,v.sex);return`<div class="out"><div class="big">${F(t,0)} <small>mL/min/1,73 m²</small></div>${tag(gStage(t))} <span class="note">Não usar em IRA (creatinina fora do estado estável).</span></div>`}},
@@ -171,18 +186,20 @@ tfgc:{t:"TFG — CKD-EPI 2021 (creatinina + cistatina C)",s:"Mais precisa: confi
  c:v=>{if(!ok(v.cr,v.cys,v.age))return"";const t=ckdepiCrCys(v.cr,v.cys,v.age,v.sex);return`<div class="out"><div class="big">${F(t,0)} <small>mL/min/1,73 m²</small></div>${tag(gStage(t))}</div>`}},
 cg:{t:"Clearance de creatinina — Cockcroft-Gault",s:"Referência de muitas bulas para ajuste de dose",f:[["cr","Creatinina (mg/dL)"],["age","Idade (anos)"],["wt","Peso (kg)"],["sex","Sexo","sel",SEX]],
  c:v=>{if(!ok(v.cr,v.age,v.wt))return"";const t=(140-v.age)*v.wt/(72*v.cr)*(v.sex==="F"?.85:1);return`<div class="out"><div class="big">${F(t,0)} <small>mL/min</small></div><span class="note">Em obesos, considerar peso ajustado; superestima em idosos sarcopênicos.</span></div>`}},
-drc:{t:"Estadiamento da DRC (KDIGO)",s:"Mapa de risco TFG × albuminúria e condutas",f:[["tfg","TFG (mL/min/1,73 m²)"],["acr","Albumina/creatinina urinária (mg/g)"],["dm","Diabetes tipo 2?","sel",[["n","Não"],["s","Sim"]]],["k","Potássio (mEq/L) — opcional"]],
- c:v=>{if(!ok(v.tfg,v.acr))return"";const g=gStage(v.tfg),a=aStage(v.acr),ai=+a[1]-1,r=RISK[g][ai];
+prot:{t:"Proteinúria — converter para RAC",s:"Seu laboratório deu PCR ou 24 h? Converta antes de estadiar",f:[["um","O que você tem","sel",UMED],["val","Valor"]],
+ c:v=>{if(!ok(v.val))return"";const r=toACR(v.val,v.um||"rac");if(!r)return"";
+ const a=aStage(r.acr),nome={A1:"normal a levemente aumentada",A2:"moderadamente aumentada",A3:"gravemente aumentada"}[a];
+ return`<div class="out"><div class="big">RAC ${r.est?"≈ ":""}${F(r.acr,r.acr<10?1:0)} mg/g</div>${tag(a+" — "+nome,a==="A1"?"ok":a==="A2"?"wa":"rd")}
+ <p class="note" style="margin-top:8px">A1 &lt;30 · A2 30–300 · A3 &gt;300 mg/g</p></div>
+ ${r.nota?`<p class="note">${r.nota}</p>`:""}
+ <p class="note">O RAC é a medida preferida para definir e estadiar a DRC. A relação entre proteinúria e albuminúria não é linear: não existe fator fixo de conversão, e o valor estimado serve para classificar e acompanhar, não para substituir o exame.</p>`}},
+drc:{t:"Estadiamento da DRC (KDIGO)",s:"Mapa de risco TFG × albuminúria e condutas",f:[["tfg","TFG (mL/min/1,73 m²)"],["um","Medida da proteinúria","sel",UMED],["acr","Valor"],["dm","Diabetes tipo 2?","sel",[["n","Não"],["s","Sim"]]],["k","Potássio (mEq/L) — opcional"]],
+ c:v=>{if(!ok(v.tfg,v.acr))return"";const cv=toACR(v.acr,v.um||"rac");if(!cv)return"";const ACR=cv.acr,g=gStage(v.tfg),a=aStage(ACR),ai=+a[1]-1,r=RISK[g][ai];
  const rows=["G1","G2","G3a","G3b","G4","G5"].map(G=>`<div class="h">${G}</div>`+RISK[G].map((c,i)=>`<div class="g-${c}${G===g&&i===ai?" sel":""}">${FREQ[G][i]}</div>`).join("")).join("");
  const L=[];
- if(v.acr>=30)L.push("<b>iECA ou BRA</b> na dose máxima tolerada (aceitar queda de até 30% da creatinina; checar K e Cr em 2–4 semanas).");
- if(v.tfg>=20)L.push("<b>iSGLT2</b> (dapagliflozina/empagliflozina): indicado se DM2, ou RAC ≥200 mg/g, ou insuficiência cardíaca; pode iniciar com TFG ≥20 e manter até diálise.");
- if(v.dm==="s"&&v.tfg>=25&&v.acr>=30&&!(v.k>5))L.push("<b>Finerenona</b>: DM2 + TFG ≥25 + RAC ≥30 + K normal (≤4,8 para iniciar), já em uso de iECA/BRA.");
- if(v.dm==="s")L.push("<b>Agonista GLP-1</b> (semaglutida reduziu desfechos renais no FLOW) se necessidade de controle glicêmico/peso.");
- L.push("<b>PA</b>: meta de PAS &lt;120 mmHg quando tolerado (KDIGO 2021).");
- L.push("<b>Estatina</b> se ≥50 anos (ou &lt;50 com DM, DAC, AVC ou risco elevado).");
+ if(ACR>=30||v.dm==="s"||v.tfg<60)L.push('<b>Conduta:</b> use o <b>Checklist de nefroproteção</b> na aba DRC — ele cruza TFG, albuminúria, diabetes, potássio, PA e idade e diz quais pilares cabem, com a dose da finerenona pelo potássio.');
  if(v.tfg<45)L.push("Pesquisar <b>anemia, DMO</b> (Ca, P, PTH, 25-OH-vit D) e <b>acidose</b> (tratar se HCO₃ &lt;18).");
- if(v.tfg<30||v.acr>=300||v.tfg<15)L.push("<b>Encaminhar ao nefrologista</b> (TFG &lt;30 ou RAC ≥300).");
+ if(v.tfg<30||ACR>=300||v.tfg<15)L.push("<b>Encaminhar ao nefrologista</b> (TFG &lt;30 ou RAC ≥300).");
  if(v.tfg<20)L.push("Planejar <b>TRS</b>: educação sobre modalidades, confecção de FAV, avaliação para transplante preemptivo.");
  return`<div class="out"><div class="big">${g} ${a}</div>${tag("Risco "+RISKN[r],r==="g"?"ok":r==="y"||r==="o"?"wa":"rd")} ${tag("Consultas/ano: "+FREQ[g][ai])}</div>
  <div class="grid"><div class="h"></div><div class="h">A1<br>&lt;30</div><div class="h">A2<br>30–300</div><div class="h">A3<br>&gt;300</div>${rows}</div>
@@ -737,7 +754,7 @@ const GUIAS=`<details class="card"><summary>Síndrome nefrítica × nefrótica<s
 <div class="info"><b>Somam nefrotoxicidade:</b> AINEs, aminoglicosídeos, anfotericina, contraste, vancomicina. <b>Somam mielotoxicidade</b> com micofenolato: valganciclovir, SMX-TMP, alopurinol + azatioprina (contraindicado).</div>
 <h3 style="font-size:15px;margin:12px 0 4px">Profilaxias usuais</h3><ul><li><b>Pneumocistose:</b> SMX-TMP 400/80 mg/dia por 6–12 meses.</li><li><b>CMV:</b> D+/R− → valganciclovir 3–6 meses (ajustar à TFG); R+ → profilaxia 3 meses ou terapia preemptiva por PCR.</li><li><b>Fungos:</b> nistatina oral nos primeiros meses (conforme centro).</li><li>Vacinas: sem vacinas de vírus vivo após o transplante.</li></ul>
 <h3 style="font-size:15px;margin:12px 0 4px">Disfunção do enxerto</h3><ul><li>Pré-renal/toxicidade por inibidor de calcineurina (checar nível), rejeição (celular/anticorpo — DSA), infecção (ITU, BK vírus), obstrução, estenose de artéria renal, recidiva da doença de base.</li><li>Biópsia do enxerto se causa não definida.</li></ul></div></details>
-<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 4.0 · ${new Date().getFullYear()}</p></div></details>`;
+<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 4.1 · ${new Date().getFullYear()}</p></div></details>`;
 
 
 /* ================= PERGUNTE AO CLAUDE ================= */
@@ -1555,7 +1572,7 @@ dial:'<rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="curren
 mapa:'<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v13M15 7v13" stroke="currentColor" stroke-width="2"/>',
 guia:'<path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9h6M9 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
 const PAGES={
-renal:["Função renal","Renal",()=>`<h2>Taxa de filtração</h2>${calcsHTML({tfg:CALCS.tfg,tfgc:CALCS.tfgc,cg:CALCS.cg})}<h2>Doença renal crônica</h2>${calcsHTML({drc:CALCS.drc})}<h2>Injúria renal aguda</h2>${flowHTML("ira")}${calcsHTML({ira:CALCS.ira,fe:CALCS.fe})}${AEIOU}`,renderFlows],
+renal:["Função renal","Renal",()=>`<h2>Taxa de filtração</h2>${calcsHTML({tfg:CALCS.tfg,tfgc:CALCS.tfgc,cg:CALCS.cg})}<h2>Doença renal crônica</h2>${calcsHTML({prot:CALCS.prot,drc:CALCS.drc})}<h2>Injúria renal aguda</h2>${flowHTML("ira")}${calcsHTML({ira:CALCS.ira,fe:CALCS.fe})}${AEIOU}`,renderFlows],
 dose:["Ajuste de dose","Doses",()=>dosesHTML(),()=>{$("#dm").value=dSt.mode;$("#dt").disabled=dSt.mode!=="tfg";renderDoses()}],
 ele:["Eletrólitos e ácido-base","Distúrbios",()=>`<h2>Ácido-base</h2>${calcsHTML({gaso:CALCS2.gaso,osm:CALCS2.osm})}${flowHTML("acid")}<h2>Sódio</h2>${flowHTML("hn")}${calcsHTML({nac:CALCS2.nac,fwd:CALCS2.fwd})}<h2>Potássio e cálcio</h2>${flowHTML("hk")}${HIPERK}${calcsHTML({ca:CALCS2.ca})}`,renderFlows],
 drc:["DRC ambulatorial","DRC",()=>`<h2>Nefroproteção</h2>${calcsHTML(CALCS4)}<h2>Complicações da DRC</h2>${DRCREF}`],
