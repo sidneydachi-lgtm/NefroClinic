@@ -36,6 +36,7 @@ tr.hit td{background:var(--pr2);font-weight:600}
 .pilar.meio{border-left-color:var(--wa);background:var(--wab)}
 .pilar.no{border-left-color:var(--rd);background:var(--rdb)}
 .pilar .pnote{margin-top:5px;font-size:12.5px;color:var(--mu)}
+.lab2{font:700 11px/1 system-ui;letter-spacing:.06em;color:var(--pr)}
 .lst{margin:4px 0 0;padding-left:18px;font-size:14px;line-height:1.6}
 .lst li{margin-bottom:5px}
 .alert.ok{border-left-color:var(--ok);background:var(--okb)}
@@ -408,7 +409,54 @@ const DRCREF=`
 </ul>
 </div></details>`;
 
-const ALLC={...CALCS,...CALCS2,...CALCS3,...CALCS4};
+const CALCS5={
+perit:{t:"Peritonite em DP — doses intraperitoneais",s:"Calcula o esquema empírico pelo peso e pela bolsa",f:[["wt","Peso (kg)"],["mod","Modalidade","sel",[["capd","DPAC (manual, permanência longa)"],["apd","DPA (cicladora, permanência curta)"]]],["esq","Esquema","sel",[["int","Intermitente (1 troca/dia, ≥6 h)"],["cont","Contínuo (em todas as trocas)"]]],["vol","Volume da bolsa (L)"],["gp","Cobertura gram-positiva","sel",[["cefa","Cefazolina"],["vanco","Vancomicina"]]],["gn","Cobertura gram-negativa","sel",[["cefta","Ceftazidima"],["ami","Amicacina"]]]],
+ c:v=>{if(!ok(v.wt))return"";
+ const apd=v.mod==="apd",cont=v.esq==="cont",L=ok(v.vol)?v.vol:2,R=[];
+ const linha=(n,d,o)=>`<tr><td><b>${n}</b></td><td>${d}${o?`<div class="note">${o}</div>`:""}</td></tr>`;
+ if(cont){
+  R.push(linha(v.gp==="vanco"?"Vancomicina":"Cefazolina",
+   v.gp==="vanco"
+    ?`Ataque <b>${F(v.wt*20,0)}–${F(v.wt*25,0)} mg</b> (20–25 mg/kg), depois <b>${F(25*L,0)} mg</b> em cada bolsa (25 mg/L)`
+    :`Ataque <b>${F(500*L,0)} mg</b> (500 mg/L), depois <b>${F(125*L,0)} mg</b> em cada bolsa (125 mg/L)`));
+  R.push(v.gn==="ami"
+   ?linha("Amicacina",`<b>${F(v.wt*2,0)} mg</b> por dia, em uma troca (${F(2,0)} mg/kg)`,"Aminoglicosídeo <b>não</b> se faz contínuo — só intermitente, uma vez ao dia.")
+   :linha("Ceftazidima",`Ataque <b>${F(500*L,0)} mg</b> (500 mg/L), depois <b>${F(125*L,0)} mg</b> em cada bolsa (125 mg/L)`));
+ }else{
+  R.push(v.gp==="vanco"
+   ?linha("Vancomicina",apd?`<b>${F(v.wt*15,0)} mg</b> a cada 4 dias (15 mg/kg)`:`<b>${F(v.wt*15,0)}–${F(v.wt*30,0)} mg</b> a cada 5–7 dias (15–30 mg/kg)`,"Guiar pelo nível sérico, sobretudo se houver função renal residual: o vale cai mais rápido.")
+   :linha("Cefazolina",apd?`<b>${F(v.wt*20,0)} mg</b> por dia (20 mg/kg, permanência curta)`:`<b>${F(v.wt*15,0)} mg</b> por dia (15 mg/kg, permanência longa)`));
+  R.push(v.gn==="ami"
+   ?linha("Amicacina",`<b>${F(v.wt*2,0)} mg</b> por dia (2 mg/kg)`,"Gentamicina, tobramicina ou netilmicina: 0,6 mg/kg/dia (≈ "+F(v.wt*.6,0)+" mg). Evitar cursos prolongados.")
+   :linha("Ceftazidima",apd?`<b>${F(v.wt*20,0)} mg</b> por dia (20 mg/kg, permanência curta)`:`<b>1.000–1.500 mg</b> por dia (permanência longa)`));
+ }
+ return `<div class="out"><div class="lab2">ESQUEMA EMPÍRICO — ${cont?"CONTÍNUO":"INTERMITENTE"} · ${apd?"DPA":"DPAC"}</div>
+ <table style="margin-top:6px">${R.join("")}</table></div>
+ <p class="note">${cont?"No esquema contínuo o antibiótico entra em <b>todas</b> as bolsas.":"No esquema intermitente a bolsa com antibiótico precisa de <b>permanência mínima de 6 h</b>."} Volume usado no cálculo: ${F(L,1)} L por bolsa.</p>
+ <p class="note">Alternativa em monoterapia: <b>cefepima</b> 1.000 mg/dia intermitente, ou 500 mg/L de ataque e 125 mg/L de manutenção. Meropenem: 500 mg/dia (permanência longa) ou 1.000 mg/dia (curta). Fluconazol: 150–200 mg IP a cada 24–48 h.</p>
+ <p class="note">Doses da ISPD 2022. Boa parte vem de experiência publicada, não de farmacocinética formal, e a maioria dos estudos é em DPAC. Função renal residual relevante pode exigir dose maior.</p>`}},
+};
+const PERITREF=`<details class="card"><summary>Peritonite em DP — diagnóstico e duração<small>Critérios, tempo de tratamento e retirada do cateter</small></summary><div class="bd">
+<div class="alert">Diagnóstico com <b>2 de 3</b>: dor abdominal e/ou efluente turvo; leucócitos no efluente <b>acima de 100/µL</b> após permanência de pelo menos 2 h, com mais de 50% de polimorfonucleares; cultura positiva.</div>
+<table><tr><th>Item</th><th>Conduta</th></tr>
+<tr><td><b>Primeiros passos</b></td><td>Colher efluente para contagem com diferencial, Gram e cultura — e <b>começar o antibiótico sem esperar o resultado</b>. Esquema empírico cobre gram-positivo (cefalosporina de 1ª geração ou vancomicina) e gram-negativo (cefalosporina de 3ª geração ou aminoglicosídeo); cefepima em monoterapia é alternativa aceitável. O esquema deve ser o do seu serviço, guiado pelo perfil local.</td></tr>
+<tr><td colspan="2" style="background:var(--in)"><b>Duração por germe</b></td></tr>
+<tr><td>Estafilococo coagulase-negativo</td><td>2 semanas.</td></tr>
+<tr><td><b>S. aureus</b> (inclusive MRSA)</td><td>3 semanas.</td></tr>
+<tr><td>Estreptococo</td><td>2 semanas.</td></tr>
+<tr><td>Enterococo</td><td>3 semanas (amoxicilina oral se sensível à ampicilina, ou vancomicina IP). Ampicilina IP não é recomendada aqui.</td></tr>
+<tr><td><b>Pseudomonas</b></td><td>3 semanas, com <b>dois</b> antibióticos de mecanismos diferentes aos quais o germe seja sensível.</td></tr>
+<tr><td>Gram-negativo entérico</td><td>Ao menos 3 semanas. <i>Stenotrophomonas</i>: ao menos 3 semanas com dois antibióticos.</td></tr>
+<tr><td>Cultura negativa</td><td>2 semanas — só nos episódios que melhoram rápido com o antibiótico.</td></tr>
+<tr><td><b>Fungo</b></td><td><b>Retirar o cateter assim que o fungo for identificado</b>: o biofilme torna o tratamento clínico isolado não confiável. Antifúngico por pelo menos 2 semanas após a retirada, às vezes até 4.</td></tr>
+<tr><td colspan="2" style="background:var(--in)"><b>Quando retirar o cateter</b></td></tr>
+<tr><td>Refratária</td><td>Efluente que não clareia após <b>5 dias</b> de antibiótico adequado — ou antes, se o paciente estiver piorando. É razoável observar além dos 5 dias se a contagem estiver caindo em direção ao normal.</td></tr>
+<tr><td>Recidivante, recorrente ou de repetição</td><td>Considerar retirada oportuna. Retirada e reinserção no mesmo tempo podem ser consideradas quando a cultura estiver negativa, os leucócitos abaixo de 100/µL e sem infecção de orifício ou túnel.</td></tr>
+</table>
+<p class="note">ISPD 2022 (prevenção e tratamento da peritonite).</p>
+</div></details>`;
+
+const ALLC={...CALCS,...CALCS2,...CALCS3,...CALCS4,...CALCS5};
 document.addEventListener("input",e=>{const d=e.target.closest(".calc");if(!d)return;const c=ALLC[d.dataset.id],v={};d.querySelectorAll("[data-k]").forEach(x=>{v[x.dataset.k]=x.tagName==="SELECT"?x.value:N(x.value)});d.querySelector(".res").innerHTML=c.c(v)||""});
 document.addEventListener("change",e=>{if(e.target.closest(".calc"))e.target.dispatchEvent(new Event("input",{bubbles:true}))});
 
@@ -779,7 +827,7 @@ const GUIAS=`<details class="card"><summary>Síndrome nefrítica × nefrótica<s
 <div class="info"><b>Somam nefrotoxicidade:</b> AINEs, aminoglicosídeos, anfotericina, contraste, vancomicina. <b>Somam mielotoxicidade</b> com micofenolato: valganciclovir, SMX-TMP, alopurinol + azatioprina (contraindicado).</div>
 <h3 style="font-size:15px;margin:12px 0 4px">Profilaxias usuais</h3><ul><li><b>Pneumocistose:</b> SMX-TMP 400/80 mg/dia por 6–12 meses.</li><li><b>CMV:</b> D+/R− → valganciclovir 3–6 meses (ajustar à TFG); R+ → profilaxia 3 meses ou terapia preemptiva por PCR.</li><li><b>Fungos:</b> nistatina oral nos primeiros meses (conforme centro).</li><li>Vacinas: sem vacinas de vírus vivo após o transplante.</li></ul>
 <h3 style="font-size:15px;margin:12px 0 4px">Disfunção do enxerto</h3><ul><li>Pré-renal/toxicidade por inibidor de calcineurina (checar nível), rejeição (celular/anticorpo — DSA), infecção (ITU, BK vírus), obstrução, estenose de artéria renal, recidiva da doença de base.</li><li>Biópsia do enxerto se causa não definida.</li></ul></div></details>
-<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 4.3 · ${new Date().getFullYear()}</p></div></details>`;
+<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 4.4 · ${new Date().getFullYear()}</p></div></details>`;
 
 
 /* ================= PERGUNTE AO CLAUDE ================= */
@@ -1658,7 +1706,7 @@ renal:["Função renal","Renal",()=>`<h2>Taxa de filtração</h2>${calcsHTML({tf
 dose:["Ajuste de dose","Doses",()=>dosesHTML(),()=>{$("#dm").value=dSt.mode;$("#dt").disabled=dSt.mode!=="tfg";renderDoses()}],
 ele:["Eletrólitos e ácido-base","Distúrbios",()=>`<h2>Ácido-base</h2>${calcsHTML({gaso:CALCS2.gaso,osm:CALCS2.osm})}${flowHTML("acid")}<h2>Sódio</h2>${flowHTML("hn")}${calcsHTML({nac:CALCS2.nac,resg:CALCS2.resg,fwd:CALCS2.fwd})}<h2>Potássio e cálcio</h2>${flowHTML("hk")}${HIPERK}${calcsHTML({ca:CALCS2.ca})}`,renderFlows],
 drc:["DRC ambulatorial","DRC",()=>`<h2>Nefroproteção</h2>${calcsHTML(CALCS4)}<h2>Complicações da DRC</h2>${DRCREF}`],
-dial:["Diálise","Diálise",()=>`<h2>Meus pacientes</h2>${ptsHTML()}<h2>Calculadoras</h2>${calcsHTML(CALCS3)}<h2>Referência</h2>${METAS}`],
+dial:["Diálise","Diálise",()=>`<h2>Meus pacientes</h2>${ptsHTML()}<h2>Calculadoras</h2>${calcsHTML(CALCS3)}<h2>Diálise peritoneal</h2>${calcsHTML(CALCS5)}${PERITREF}<h2>Referência</h2>${METAS}`],
 mapa:["Mapa do rim","Mapa",()=>mapaHTML(),mapaInit],
 guia:["Guias","Guias",()=>`<h2>Fluxogramas</h2>${Object.keys(FLOWS).map(flowHTML).join("")}<h2>Protocolos de parecer</h2>${PROTO}<h2>Consulta</h2>${GUIAS}`,renderFlows]};
 let cur="renal";
