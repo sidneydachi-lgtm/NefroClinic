@@ -303,14 +303,25 @@ const CALCS3={
 ktv:{t:"Kt/V (Daugirdas II) e URR",s:"Adequação da hemodiálise",f:[["pre","Ureia pré (mg/dL)"],["pos","Ureia pós (mg/dL)"],["t","Duração (h)"],["uf","UF (L)"],["w","Peso pós (kg)"]],
  c:v=>{if(!ok(v.pre,v.pos))return"";const R=v.pos/v.pre,urr=(1-R)*100;let h=`<div class="out">URR: <b>${F(urr,1)}%</b> ${urr>=65?tag("≥65% ok","ok"):tag("<65%","rd")}`;
  if(ok(v.t,v.uf,v.w)){const k=-Math.log(R-.008*v.t)+(4-3.5*R)*v.uf/v.w;h+=`<div class="big">spKt/V ${F(k,2)}</div>${k>=1.4?tag("Alvo ≥1,4 atingido","ok"):k>=1.2?tag("Mínimo 1,2 ok, abaixo do alvo 1,4","wa"):tag("<1,2 inadequado","rd")}`}
- return h+`</div><p class="note">Coletar ureia pós com fluxo de sangue reduzido (técnica de baixo fluxo) para evitar recirculação.</p>`}},
+ return h+`</div>
+ <p class="note">Coletar a ureia pós com <b>fluxo de sangue reduzido</b> (técnica de baixo fluxo) para evitar recirculação — é o erro que mais infla o Kt/V.</p>
+ <p class="note">A equação de Daugirdas de segunda geração é validada na faixa de Kt/V de cerca de <b>0,7 a 2,0</b>. Fora dela, o valor perde confiabilidade.</p>`}},
 uf:{t:"Ultrafiltração da sessão",s:"Taxa de UF segura",f:[["pre","Peso pré (kg)"],["ps","Peso seco (kg)"],["t","Duração (h)"],["ing","Ingesta + soro na sessão (mL, opc.)"]],
  c:v=>{if(!ok(v.pre,v.ps,v.t))return"";const uf=(v.pre-v.ps)*1000+(Number.isFinite(v.ing)?v.ing:0),r=uf/v.ps/v.t,gp=(v.pre-v.ps)/v.ps*100;
- return`<div class="out"><div class="big">${F(uf,0)} <small>mL</small></div>Taxa: <b>${F(r,1)} mL/kg/h</b> ${r>13?tag(">13: risco de hipotensão/atordoamento miocárdico","rd"):r>10?tag("10–13: atenção","wa"):tag("≤10 ok","ok")}<br>Ganho interdialítico: <b>${F(gp,1)}%</b> do peso seco ${gp>4.5?tag("alto","rd"):""}</div><p class="note">Se taxa alta: estender o tempo, sessão extra, revisar peso seco e restrição de sal/líquidos.</p>`}},
+ const abs=uf/v.t;
+ return`<div class="out"><div class="big">${F(uf,0)} <small>mL</small></div>
+ Taxa: <b>${F(r,1)} mL/kg/h</b> ${r>13?tag(">13: risco alto","rd"):r>10?tag("10–13: atenção","wa"):r>=8?tag("8–10: risco já detectável","wa"):tag("<8 ok","ok")}
+ <br>Taxa absoluta: <b>${F(abs,0)} mL/h</b> ${abs>1000?tag(">1.000 mL/h: risco independe do peso","rd"):""}
+ <br>Ganho interdialítico: <b>${F(gp,1)}%</b> do peso seco ${gp>4.5?tag("alto","rd"):""}</div>
+ <p class="note"><b>O risco é gradual, não um degrau em 13.</b> A mortalidade sobe de forma contínua com a taxa, e o excesso já é detectável entre 8 e 10 mL/kg/h. Pense em 13 como <b>teto, não meta</b>.</p>
+ <p class="note"><b>Dividir pelo peso engana nos extremos.</b> A 13 mL/kg/h o risco é bem maior num paciente de 100 kg do que num de 60 — por isso a taxa absoluta também aparece aqui: acima de cerca de <b>1.000 mL/h</b> o risco sobe independentemente do tamanho.</p>
+ <p class="note">Se a taxa estiver alta: estender o tempo, sessão extra, revisar o peso seco e a restrição de sal e líquidos.</p>`}},
 crrt:{t:"Dose de CRRT",s:"Efluente alvo e acúmulo de citrato",f:[["w","Peso (kg)"],["d","Dose alvo (mL/kg/h)"],["dt","Pausas previstas (%)"],["cat","Ca total (mg/dL, opc.)"],["cai","Ca iônico sistêmico (mmol/L, opc.)"]],
  c:v=>{let h="";if(ok(v.w)){const d=Number.isFinite(v.d)?v.d:25,dt=Number.isFinite(v.dt)?v.dt:10,e=v.w*d/(1-dt/100);h+=`<div class="out">Efluente a prescrever: <div class="big">${F(e,0)} <small>mL/h</small></div>para entregar ${F(d,0)} mL/kg/h com ${F(dt,0)}% de pausas</div>`}
  if(ok(v.cat,v.cai)){const r=(v.cat/4.008)/v.cai;h+=`<div class="out">Relação Ca total/Ca iônico: <b>${F(r,2)}</b> ${r>2.5?tag(">2,5: acúmulo de citrato","rd"):tag("Sem sinal de acúmulo","ok")}</div>`}
- return h?h+`<p class="note">KDIGO: entregar 20–25 mL/kg/h. Acúmulo de citrato: Ca iônico baixo + Ca total subindo + acidose com AG elevado.</p>`:""}},
+ return h?h+`<p class="note">KDIGO: entregar <b>20–25 mL/kg/h</b>. Prescrever acima disso compensa as pausas (coagulação do filtro, exames, transporte).</p>
+ <p class="note"><b>Acúmulo de citrato</b> não se diagnostica por um número só. Procure a combinação: relação total/iônico <b>≥2,5</b> <i>e em subida</i>, cálcio iônico sistêmico caindo (abaixo de ~1,1 mmol/L), necessidade crescente de reposição de cálcio, e acidose metabólica. O limiar varia entre serviços (2,25 a 2,5).</p>
+ <p class="note">A relação depende da <b>albumina</b>: como o cálcio circulante é sobretudo ligado a proteína, hipoalbuminemia desloca o valor. Use cálcio total <b>sem</b> correção para esta conta, e nas mesmas unidades dos dois lados — corrigir pela albumina joga pacientes acima do limiar sem acúmulo real. Fígado doente é o principal fator de risco.</p>`:""}},
 };
 
 function fieldHTML([k,l,ty,opts],cid){
@@ -531,6 +542,11 @@ gaso:["Winter (Albert 1967); regras de compensação; AG corrigido pela albumina
  ca:["Correção de Payne","dez/2026"],
  fwd:["Adrogué & Madias, NEJM 2000; frações de água corporal de Watson","dez/2026"],
  nac:["Adrogué & Madias, NEJM 2000; limites de correção por 24 h","dez/2026"],
+ktv:["Daugirdas, J Am Soc Nephrol 1993 (2ª geração); metas KDOQI","dez/2026"],
+ uf:["Flythe 2011 (HEMO); Assimon/Raimann — risco gradual e taxa absoluta","dez/2026"],
+ crrt:["KDIGO 2012 (dose); consenso Delphi 2026 sobre citrato","dez/2026"],
+ metas:["KDIGO 2026 (anemia), KDIGO 2017 (DMO), metas KDOQI de adequação","dez/2026"],
+ hd:["Parâmetros usuais de partida; banho de K e morte súbita (AJKD Core Curriculum 2021, DOPPS). Seguir sempre o protocolo do serviço","dez/2026"],
  prot:["Sumida et al., Ann Intern Med 2020;173:426-435","dez/2026"],
  drc:["KDIGO 2024 (avaliação e manejo da DRC)","dez/2026"],
  nefro:["KDIGO 2024 (avaliação e manejo da DRC)","dez/2026"],
@@ -552,7 +568,7 @@ gaso:["Winter (Albert 1967); regras de compensação; AG corrigido pela albumina
  cg:["Cockcroft & Gault, Nephron 1976;16:31-41","dez/2026"],
  ira:["KDIGO 2012 (injúria renal aguda)","dez/2026"],
  fe:["Espinel, JAMA 1976; Carvounis, Kidney Int 2002;62:2223-2229","dez/2026"]};
-const SEMREV=["ktv","uf","crrt","hiperk","metas","hd","tx","nefnefr","sedi"];
+const SEMREV=["hiperk","tx","nefnefr","sedi"];
 function revHTML(k){const r=REV[k];
  if(r)return `<div class="revl"><b>Fonte:</b> ${r[0]}<br><b>Conferido contra a fonte em ${r[1]}.</b></div>`;
  if(SEMREV.indexOf(k)>=0)return `<div class="revl rpend"><b>Sem conferência registrada.</b> Este cartão ainda não passou pela revisão com a fonte na mão. Confira antes de usar para decidir.</div>`;
@@ -896,25 +912,26 @@ function importDB(inp){const f=inp.files[0];if(!f)return;const r=new FileReader(
 
 const METAS=`<details class="card" data-rev="metas"><summary>Metas KDIGO no paciente dialítico<small>Anemia, DMO, adequação, nutrição</small></summary><div class="bd"><table>
 <tr><th>Parâmetro</th><th>Meta / conduta</th></tr>
-<tr><td>Hemoglobina</td><td>Iniciar AEE se Hb &lt;10; manter 10–11,5; não buscar &gt;13 (AVC, trombose de acesso).</td></tr>
+<tr><td>Hemoglobina</td><td>Iniciar AEE quando Hb <b>≤9–10</b> g/dL, depois de corrigir ferro e as demais causas. Alvo em uso de AEE: <b>abaixo de 11,5</b>, em geral entre 10 e 11,5 — é a única recomendação forte da diretriz. Dosar Hb a cada 2–4 semanas após iniciar ou ajustar, evitando subida acima de 1 g/dL nesse intervalo.</td></tr>
 <tr><td>Ferro</td><td>Repor ferro IV se Sat ≤30% e ferritina ≤500 (HD). Ferro deficiente: Sat &lt;20% ou ferritina &lt;200 (HD) / &lt;100 (DP).</td></tr>
-<tr><td>Fósforo</td><td>Reduzir em direção ao normal (3,5–5,5): dieta, quelante (sevelamer, carbonato de cálcio), adequação dialítica.</td></tr>
+<tr><td>Fósforo</td><td><b>Baixar o fósforo elevado em direção ao normal</b> — a KDIGO 2017 deixou de fixar faixa-alvo. Dieta (sobretudo aditivos de ultraprocessados), quelante com restrição dos à base de cálcio, e adequação dialítica.</td></tr>
 <tr><td>Cálcio</td><td>Evitar hipercalcemia; banho de Ca 2,5–3,0 mEq/L.</td></tr>
 <tr><td>PTH</td><td>2–9× o limite superior (≈130–585 pg/mL): calcitriol/paricalcitol, cinacalcete; paratireoidectomia se refratário.</td></tr>
 <tr><td>Kt/V (HD 3x/sem)</td><td>spKt/V mínimo 1,2; alvo 1,4. URR ≥65%.</td></tr>
 <tr><td>Kt/V (DP)</td><td>Kt/V semanal ≥1,7 (diálise + função residual).</td></tr>
-<tr><td>Ganho interdialítico</td><td>Idealmente &lt;3–4,5% do peso seco; taxa de UF ≤10–13 mL/kg/h.</td></tr>
+<tr><td>Ganho interdialítico</td><td>Idealmente &lt;3–4,5% do peso seco. Taxa de UF: o risco é <b>gradual</b> e já aparece entre 8 e 10 mL/kg/h; 13 é teto, não meta.</td></tr>
 <tr><td>Albumina</td><td>≥3,8–4,0 g/dL; queda sugere desnutrição/inflamação.</td></tr>
 <tr><td>Bicarbonato pré-HD</td><td>≥22 mEq/L.</td></tr></table>
 <h3 style="font-size:15px;margin:12px 0 4px">Rotina de exames</h3><ul><li>Mensal: Hb, Ca, P, K, Na, ureia pré/pós (Kt/V), albumina (trimestral em alguns serviços).</li><li>Trimestral: ferritina, Sat. transferrina, PTH, fosfatase alcalina.</li><li>Semestral: HBsAg, anti-HBs, anti-HCV, HIV (conforme RDC/serviço); anti-HBs para reforço vacinal.</li></ul></div></details>
 <details class="card" data-rev="hd"><summary>Prescrição de hemodiálise — referência<small>Parâmetros usuais de partida</small></summary><div class="bd"><table>
-<tr><td>Fluxo de sangue (Qb)</td><td>300–400 mL/min (FAV); 250–350 em cateter. 1ª sessão: 150–250 mL/min, 2 h (prevenir síndrome do desequilíbrio).</td></tr>
+<tr><td>Fluxo de sangue (Qb)</td><td>300–400 mL/min (FAV); 250–350 em cateter. <b>1ª sessão</b>: 150–250 mL/min por cerca de 2 h, mirando queda de ureia em torno de <b>40%</b>, para prevenir a síndrome do desequilíbrio. Esse alvo vem da fisiologia, não de ensaio clínico.</td></tr>
 <tr><td>Fluxo de dialisato (Qd)</td><td>500 mL/min (1,5–2× Qb).</td></tr>
 <tr><td>Tempo</td><td>≥4 h, 3x/semana.</td></tr>
-<tr><td>Banho de K</td><td>2 mEq/L se K pré &gt;5,5; 3 se K normal ou uso de digital; evitar 0–1.</td></tr>
+<tr><td><b>Banho de K</b></td><td>Em geral <b>3 mEq/L</b>; 2 apenas quando o K pré está de fato alto. <b>Evitar banhos abaixo de 2</b>, e nunca 0 ou 1: estão associados a mais parada cardíaca e morte súbita, sobretudo em quem chega com K normal ou pouco elevado. O que arritmiza é o <b>gradiente</b> e a queda rápida, não o número do banho isolado. Com digital, subir o banho.</td></tr>
 <tr><td>Banho de Na / bic.</td><td>Na 136–140; bicarbonato 32–35.</td></tr>
 <tr><td>Anticoagulação</td><td>Heparina 1.000–2.000 UI em bolus + 500–1.000 UI/h (suspender 30–60 min antes do fim); sem heparina se sangramento.</td></tr>
-<tr><td>Temperatura</td><td>35,5–36 °C se hipotensão intradialítica.</td></tr></table></div></details>`;
+<tr><td>Temperatura</td><td>35,5–36 °C se hipotensão intradialítica.</td></tr>
+<tr><td><b>Banho de cálcio</b></td><td>Evitar banhos de cálcio baixos sem indicação: também se associam a arritmia e morte súbita.</td></tr></table></div></details>`;
 
 /* ================= GUIAS ================= */
 const AEIOU=`<details class="card"><summary>Indicações de diálise de urgência (AEIOU)</summary><div class="bd"><ul>
@@ -978,7 +995,7 @@ const GUIAS=`<details class="card" data-rev="nefnefr"><summary>Síndrome nefrít
 <div class="info"><b>Somam nefrotoxicidade:</b> AINEs, aminoglicosídeos, anfotericina, contraste, vancomicina. <b>Somam mielotoxicidade</b> com micofenolato: valganciclovir, SMX-TMP, alopurinol + azatioprina (contraindicado).</div>
 <h3 style="font-size:15px;margin:12px 0 4px">Profilaxias usuais</h3><ul><li><b>Pneumocistose:</b> SMX-TMP 400/80 mg/dia por 6–12 meses.</li><li><b>CMV:</b> D+/R− → valganciclovir 3–6 meses (ajustar à TFG); R+ → profilaxia 3 meses ou terapia preemptiva por PCR.</li><li><b>Fungos:</b> nistatina oral nos primeiros meses (conforme centro).</li><li>Vacinas: sem vacinas de vírus vivo após o transplante.</li></ul>
 <h3 style="font-size:15px;margin:12px 0 4px">Disfunção do enxerto</h3><ul><li>Pré-renal/toxicidade por inibidor de calcineurina (checar nível), rejeição (celular/anticorpo — DSA), infecção (ITU, BK vírus), obstrução, estenose de artéria renal, recidiva da doença de base.</li><li>Biópsia do enxerto se causa não definida.</li></ul></div></details>
-<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 5.1 · ${new Date().getFullYear()}</p></div></details>`;
+<details class="card"><summary>Sobre o NefroClinic</summary><div class="bd"><p>Ferramenta de apoio à prática clínica em nefrologia. Fórmulas e condutas baseadas em KDIGO (DRC 2024, IRA 2012, anemia 2012, DMO 2017, transplante 2009), diretrizes europeias de hiponatremia (2014) e bulas.</p><p class="note">Não substitui o julgamento clínico, a bula nem os protocolos da instituição. Confira doses antes de prescrever.</p><p class="note">Versão 5.2 · ${new Date().getFullYear()}</p></div></details>`;
 
 
 /* ================= PERGUNTE AO CLAUDE ================= */
