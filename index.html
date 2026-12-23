@@ -204,7 +204,7 @@ prot:{t:"Proteinúria — converter para RAC",s:"Seu laboratório deu PCR ou 24 
  <p class="note" style="margin-top:8px">A1 &lt;30 · A2 30–300 · A3 &gt;300 mg/g</p></div>
  ${r.nota?`<p class="note">${r.nota}</p>`:""}
  <p class="note">O RAC é a medida preferida para definir e estadiar a DRC. A relação entre proteinúria e albuminúria não é linear: não existe fator fixo de conversão, e o valor estimado serve para classificar e acompanhar, não para substituir o exame.</p>`}},
-drc:{t:"Estadiamento da DRC (KDIGO)",s:"Mapa de risco TFG × albuminúria e condutas",f:[["tfg","TFG (mL/min/1,73 m²)"],["um","Medida da proteinúria","sel",UMED],["acr","Valor"],["dm","Diabetes tipo 2?","sel",[["n","Não"],["s","Sim"]]],["k","Potássio (mEq/L) — opcional"]],
+drc:{t:"Estadiamento da DRC (KDIGO)",s:"Mapa de risco TFG × albuminúria e condutas",f:[["TFG (mL/min/1,73 m²)"],["um","Medida da proteinúria","sel",UMED],["acr","Valor"],["dm","Diabetes tipo 2?","sel",[["n","Não"],["s","Sim"]]],["k","Potássio (mEq/L) — opcional"]],
  c:v=>{if(!ok(v.tfg,v.acr))return"";const cv=toACR(v.acr,v.um||"rac");if(!cv)return"";const ACR=cv.acr,g=gStage(v.tfg),a=aStage(ACR),ai=+a[1]-1,r=RISK[g][ai];
  const rows=["G1","G2","G3a","G3b","G4","G5"].map(G=>`<div class="h">${G}</div>`+RISK[G].map((c,i)=>`<div class="g-${c}${G===g&&i===ai?" sel":""}">${FREQ[G][i]}</div>`).join("")).join("");
  const L=[];
@@ -219,9 +219,12 @@ ira:{t:"IRA — estadiamento KDIGO",f:[["b","Creatinina basal (mg/dL)"],["a","Cr
  c:v=>{if(!ok(v.b,v.a))return"";const r=v.a/v.b;let s=0;if(r>=1.5||v.a-v.b>=.3)s=1;if(r>=2)s=2;if(r>=3||(v.a>=4&&s>0)||v.t==="s")s=3;s=Math.max(s,+v.u);
  return`<div class="out"><div class="big">${s?"Estágio "+s:"Sem critério"}</div>${tag("Cr "+F(r,1)+"× basal")} ${tag("Δ "+F(v.a-v.b,2)+" mg/dL")}</div><p class="note">Critério de Cr: aumento ≥0,3 mg/dL em 48 h ou ≥1,5× basal em 7 dias. Estágio 3: ≥3×, Cr ≥4,0 ou início de TRS.</p>`}},
 fe:{t:"FENa e FEUreia",s:"Pré-renal × necrose tubular",f:[["pna","Na plasmático (mEq/L)"],["una","Na urinário (mEq/L)"],["pcr","Creatinina plasmática"],["ucr","Creatinina urinária"],["pu","Ureia plasmática (opc.)"],["uu","Ureia urinária (opc.)"]],
- c:v=>{if(!ok(v.pna,v.una,v.pcr,v.ucr))return"";const fe=v.una*v.pcr/(v.pna*v.ucr)*100;let h=`<div class="out"><div class="big">FENa ${F(fe,2)}%</div>${fe<1?tag("Sugere pré-renal","wa"):fe>2?tag("Sugere NTA","rd"):tag("Indeterminado")}`;
- if(ok(v.pu,v.uu)){const fu=v.uu*v.pcr/(v.pu*v.ucr)*100;h+=`<div class="big" style="margin-top:6px">FEUreia ${F(fu,1)}%</div>${fu<35?tag("Sugere pré-renal","wa"):fu>50?tag("Sugere NTA","rd"):tag("Indeterminado")}`}
- return h+`</div><p class="note">FENa perde valor com diurético (prefira FEUreia), DRC, contraste, mioglobinúria e sepse precoce.</p>`}},
+ c:v=>{if(!ok(v.pna,v.una,v.pcr,v.ucr))return"";const fe=v.una*v.pcr/(v.pna*v.ucr)*100;let h=`<div class="out"><div class="big">FENa ${F(fe,2)}%</div>${fe<1?tag("Sugere pré-renal","wa"):fe>2?tag("Sugere NTA","rd"):tag("Zona cinzenta")}`;
+ if(ok(v.pu,v.uu)){const fu=v.uu*v.pcr/(v.pu*v.ucr)*100;h+=`<div class="big" style="margin-top:6px">FEUreia ${F(fu,1)}%</div>${fu<35?tag("Sugere pré-renal","wa"):fu>50?tag("Fora da faixa pré-renal","rd"):tag("Zona cinzenta")}`}
+ return h+`</div>
+ <p class="note"><b>Os cortes variam entre os estudos.</b> FENa abaixo de 1% favorece pré-renal; acima de 2% favorece NTA em boa parte da literatura, mas algumas séries só consideram intrínseco acima de 3%. A faixa do meio não decide nada sozinha.</p>
+ <p class="note"><b>FEUreia:</b> em pessoas saudáveis já fica entre 50 e 65%. Por isso um valor acima de 50% diz que <b>não</b> é pré-renal, e não que seja necrose tubular. O que tem valor é o achado baixo: abaixo de 35% a origem pré-renal é muito provável, e esse foi o ponto do estudo de Carvounis — 89% dos pré-renais <b>em uso de diurético</b> tinham FEUreia abaixo de 35%, contra apenas 48% com FENa abaixo de 1%.</p>
+ <p class="note"><b>FENa baixa sem hipovolemia:</b> síndrome hepatorrenal e glomerulonefrite aguda também cursam com FENa abaixo de 1%. E a FENa perde valor com diurético (prefira a FEUreia), DRC, contraste, mioglobinúria e sepse precoce.</p>`}},
 };
 const LIMNOTA=`<p class="note">Limites por 24 h: <b>8 mEq/L</b> em quem tem risco alto de desmielinização osmótica (Na inicial ≤105, etilismo, desnutrição, hipocalemia, cirrose, hepatopatia avançada, pós-transplante hepático) e <b>10 mEq/L</b> nos demais. Hipercorreção é emergência: o dano aparece dias depois, quando não há mais o que desfazer.</p>`;
 const CALCS2={
@@ -531,9 +534,13 @@ const REV={
  cardio:["Ensaios DOSE, ADVOR, CLOROTIC, CARRESS-HF e EMPULSE","dez/2026"],
  perit:["ISPD 2022 (peritonite em diálise peritoneal)","dez/2026"],
  peritref:["ISPD 2022 (peritonite em diálise peritoneal)","dez/2026"],
- niv:["Consenso ASHP/IDSA/PIDS/SIDP 2020 (vancomicina)","dez/2026"]};
-const SEMREV=["tfg","tfgc","cg","ira","fe","gaso","osm","ca","fwd","nac","ktv","uf","crrt",
- "hiperk","metas","hd","tx","nefnefr","sedi"];
+ niv:["Consenso ASHP/IDSA/PIDS/SIDP 2020 (vancomicina)","dez/2026"],
+ tfg:["CKD-EPI 2021 (Inker, NEJM 2021), conferida contra o NIDDK","dez/2026"],
+ tfgc:["CKD-EPI 2021 creatinina-cistatina C, conferida contra o NIDDK","dez/2026"],
+ cg:["Cockcroft & Gault, Nephron 1976;16:31-41","dez/2026"],
+ ira:["KDIGO 2012 (injúria renal aguda)","dez/2026"],
+ fe:["Espinel, JAMA 1976; Carvounis, Kidney Int 2002;62:2223-2229","dez/2026"]};
+const SEMREV=["gaso","osm","ca","fwd","nac","ktv","uf","crrt","hiperk","metas","hd","tx","nefnefr","sedi"];
 function revHTML(k){const r=REV[k];
  if(r)return `<div class="revl"><b>Fonte:</b> ${r[0]}<br><b>Conferido contra a fonte em ${r[1]}.</b></div>`;
  if(SEMREV.indexOf(k)>=0)return `<div class="revl rpend"><b>Sem conferência registrada.</b> Este cartão ainda não passou pela revisão com a fonte na mão. Confira antes de usar para decidir.</div>`;
